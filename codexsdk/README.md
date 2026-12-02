@@ -309,6 +309,26 @@ recorder and changes no application acceptance or server-request authority.
 
 ## Compatibility and evidence
 
+At the `rust-v0.173.0` baseline, `ThreadGuardianReviewResponse.Assessment`
+becomes a required `ThreadGuardianAssessment` value. Replace nullable-pointer
+construction and reads with direct struct access; missing or null assessments
+are rejected. `Config.ClientSearchProvider` and `WebSearchProvider` are removed
+with upstream. `Config` still preserves undeclared configuration entries in
+`DynamicProperties`, without assigning them the removed provider semantics.
+
+Hook command and MCP-tool handlers gain optional nullable `OnFailure` with
+`ConfiguredHookFailurePolicyContinue` / `ConfiguredHookFailurePolicyBlock`.
+`FsGetMetadataResponse.SizeBytes` is `*Nullable[uint64]`: nil preserves older
+servers' omission, null describes non-files, and a value carries the file size.
+`GatewayOAuthLoginParams.Target` accepts `NewGatewayOAuthTargetConfigServer()`
+inside `Value(...)` for the dedicated startup-OAuth connection. The standalone
+startup-OAuth notification schema is not part of the public notification union.
+These additions do not expand the live scenario guarantee.
+
+For turn Start and Steer, omitted or null `AdditionalContext` keeps the current
+context set; a map replaces it and an empty map clears it. The existing nullable
+map representation preserves each of these wire choices.
+
 At the `rust-v0.172.0` baseline, realtime history replaces
 `ThreadRealtimeItemSessionEndInputSaved` with `ThreadRealtimeItemSessionInputSaved`.
 Use `NewThreadRealtimeItemSessionInputSaved` / `AsSessionInputSaved` and supply

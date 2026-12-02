@@ -451,11 +451,13 @@ var ExperimentalJSONFields = map[string]map[string]struct{}{
 		"async":                  {},
 		"command":                {},
 		"commandWindows":         {},
+		"onFailure":              {},
 		"statusMessage":          {},
 		"timeoutSec":             {},
 	},
 	"ConfiguredHookHandlerMCPTool": {
 		"input":         {},
+		"onFailure":     {},
 		"server":        {},
 		"statusMessage": {},
 		"timeoutSec":    {},
@@ -1641,6 +1643,10 @@ var ExperimentalUnionValues = map[string]map[string]struct{}{
 		"bemTags":    {},
 		"commentary": {},
 		"thinking":   {},
+	},
+	"ConfiguredHookFailurePolicy": {
+		"block":    {},
+		"continue": {},
 	},
 	"ConfiguredHookHandler": {
 		"agent":    {},
@@ -2849,7 +2855,6 @@ var ExperimentalChildTypes = map[string]map[string]string{
 		"approvals_reviewer":                   "ApprovalsReviewer",
 		"apps":                                 "AppsConfig",
 		"browser_use":                          "BrowserUseConfig",
-		"client_search_provider":               "WebSearchProvider",
 		"computer_use":                         "ComputerUseConfig",
 		"forced_chatgpt_workspace_id":          "ForcedChatgptWorkspaceIds",
 		"forced_login_method":                  "ForcedLoginMethod",
@@ -2914,6 +2919,12 @@ var ExperimentalChildTypes = map[string]map[string]string{
 	},
 	"ConfigurationReasoning": {
 		"effort": "ReasoningEffort",
+	},
+	"ConfiguredHookHandlerCommand": {
+		"onFailure": "ConfiguredHookFailurePolicy",
+	},
+	"ConfiguredHookHandlerMCPTool": {
+		"onFailure": "ConfiguredHookFailurePolicy",
 	},
 	"ConfiguredHookMatcherGroup": {
 		"hooks": "ConfiguredHookHandler",
@@ -3044,6 +3055,9 @@ var ExperimentalChildTypes = map[string]map[string]string{
 	},
 	"GatewayOAuthChangedNotification": {
 		"status": "GatewayOAuthStatus",
+	},
+	"GatewayOAuthLoginParams": {
+		"target": "GatewayOAuthTarget",
 	},
 	"GatewayOAuthLoginResponse": {
 		"prompt": "GatewayOAuthPrompt",

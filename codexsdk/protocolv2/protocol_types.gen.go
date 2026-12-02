@@ -1869,6 +1869,44 @@ func (value *CommandExecutionStatus) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+type ConfiguredHookFailurePolicy string
+
+const (
+	ConfiguredHookFailurePolicyContinue ConfiguredHookFailurePolicy = "continue"
+	ConfiguredHookFailurePolicyBlock    ConfiguredHookFailurePolicy = "block"
+)
+
+func (value ConfiguredHookFailurePolicy) IsValid() bool {
+	switch value {
+	case ConfiguredHookFailurePolicyContinue:
+		return true
+	case ConfiguredHookFailurePolicyBlock:
+		return true
+	default:
+		return false
+	}
+}
+
+func (value ConfiguredHookFailurePolicy) MarshalJSON() ([]byte, error) {
+	if !value.IsValid() {
+		return nil, invalidEnumValue("ConfiguredHookFailurePolicy", string(value))
+	}
+	return json.Marshal(string(value))
+}
+
+func (value *ConfiguredHookFailurePolicy) UnmarshalJSON(data []byte) error {
+	var raw string
+	if err := json.Unmarshal(data, &raw); err != nil {
+		return err
+	}
+	parsed := ConfiguredHookFailurePolicy(raw)
+	if !parsed.IsValid() {
+		return invalidEnumValue("ConfiguredHookFailurePolicy", raw)
+	}
+	*value = parsed
+	return nil
+}
+
 type ConsumeAccountRateLimitResetCreditOutcome string
 
 const (
@@ -7142,44 +7180,6 @@ func (value *WebSearchMode) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-type WebSearchProvider string
-
-const (
-	WebSearchProviderStandalone WebSearchProvider = "standalone"
-	WebSearchProviderSearchMCP  WebSearchProvider = "search_mcp"
-)
-
-func (value WebSearchProvider) IsValid() bool {
-	switch value {
-	case WebSearchProviderStandalone:
-		return true
-	case WebSearchProviderSearchMCP:
-		return true
-	default:
-		return false
-	}
-}
-
-func (value WebSearchProvider) MarshalJSON() ([]byte, error) {
-	if !value.IsValid() {
-		return nil, invalidEnumValue("WebSearchProvider", string(value))
-	}
-	return json.Marshal(string(value))
-}
-
-func (value *WebSearchProvider) UnmarshalJSON(data []byte) error {
-	var raw string
-	if err := json.Unmarshal(data, &raw); err != nil {
-		return err
-	}
-	parsed := WebSearchProvider(raw)
-	if !parsed.IsValid() {
-		return invalidEnumValue("WebSearchProvider", raw)
-	}
-	*value = parsed
-	return nil
-}
-
 type WindowsSandboxImplementation string
 
 const (
@@ -11152,7 +11152,6 @@ type Config struct {
 	ApprovalsReviewer               *Nullable[ApprovalsReviewer]          `json:"approvals_reviewer,omitempty"`
 	Apps                            *Nullable[AppsConfig]                 `json:"apps,omitempty"`
 	BrowserUse                      *Nullable[BrowserUseConfig]           `json:"browser_use,omitempty"`
-	ClientSearchProvider            *Nullable[WebSearchProvider]          `json:"client_search_provider,omitempty"`
 	CompactPrompt                   *Nullable[string]                     `json:"compact_prompt,omitempty"`
 	ComputerUse                     *Nullable[ComputerUseConfig]          `json:"computer_use,omitempty"`
 	Desktop                         *Nullable[map[string]JSONValue]       `json:"desktop,omitempty"`
@@ -11184,7 +11183,6 @@ func (value Config) MarshalJSON() ([]byte, error) {
 		ApprovalsReviewer               *Nullable[ApprovalsReviewer]          `json:"approvals_reviewer,omitempty"`
 		Apps                            *Nullable[AppsConfig]                 `json:"apps,omitempty"`
 		BrowserUse                      *Nullable[BrowserUseConfig]           `json:"browser_use,omitempty"`
-		ClientSearchProvider            *Nullable[WebSearchProvider]          `json:"client_search_provider,omitempty"`
 		CompactPrompt                   *Nullable[string]                     `json:"compact_prompt,omitempty"`
 		ComputerUse                     *Nullable[ComputerUseConfig]          `json:"computer_use,omitempty"`
 		Desktop                         *Nullable[map[string]JSONValue]       `json:"desktop,omitempty"`
@@ -11213,7 +11211,6 @@ func (value Config) MarshalJSON() ([]byte, error) {
 		ApprovalsReviewer:               value.ApprovalsReviewer,
 		Apps:                            value.Apps,
 		BrowserUse:                      value.BrowserUse,
-		ClientSearchProvider:            value.ClientSearchProvider,
 		CompactPrompt:                   value.CompactPrompt,
 		ComputerUse:                     value.ComputerUse,
 		Desktop:                         value.Desktop,
@@ -11258,8 +11255,6 @@ func (value Config) MarshalJSON() ([]byte, error) {
 		case "apps":
 			return nil, fmt.Errorf("encode Config.DynamicProperties[%q]: conflicts with declared field", key)
 		case "browser_use":
-			return nil, fmt.Errorf("encode Config.DynamicProperties[%q]: conflicts with declared field", key)
-		case "client_search_provider":
 			return nil, fmt.Errorf("encode Config.DynamicProperties[%q]: conflicts with declared field", key)
 		case "compact_prompt":
 			return nil, fmt.Errorf("encode Config.DynamicProperties[%q]: conflicts with declared field", key)
@@ -11342,10 +11337,6 @@ func (value *Config) unmarshalJSON(data []byte, mode wireDecodeMode) error {
 		return err
 	}
 	_, err = decodeNullableJSONField[BrowserUseConfig](fields, "browser_use", "Config.browser_use", mode, decodeWireValue[BrowserUseConfig], &decoded.BrowserUse)
-	if err != nil {
-		return err
-	}
-	_, err = decodeNullableJSONField[WebSearchProvider](fields, "client_search_provider", "Config.client_search_provider", mode, decodeWireValue[WebSearchProvider], &decoded.ClientSearchProvider)
 	if err != nil {
 		return err
 	}
@@ -14679,11 +14670,12 @@ func (value *FsGetMetadataParams) unmarshalJSON(data []byte, mode wireDecodeMode
 }
 
 type FsGetMetadataResponse struct {
-	CreatedAtMS  int64 `json:"createdAtMs"`
-	IsDirectory  bool  `json:"isDirectory"`
-	IsFile       bool  `json:"isFile"`
-	IsSymlink    bool  `json:"isSymlink"`
-	ModifiedAtMS int64 `json:"modifiedAtMs"`
+	CreatedAtMS  int64             `json:"createdAtMs"`
+	IsDirectory  bool              `json:"isDirectory"`
+	IsFile       bool              `json:"isFile"`
+	IsSymlink    bool              `json:"isSymlink"`
+	ModifiedAtMS int64             `json:"modifiedAtMs"`
+	SizeBytes    *Nullable[uint64] `json:"sizeBytes,omitempty"`
 }
 
 func (value *FsGetMetadataResponse) UnmarshalJSON(data []byte) error {
@@ -14730,6 +14722,10 @@ func (value *FsGetMetadataResponse) unmarshalJSON(data []byte, mode wireDecodeMo
 	}
 	if !seenModifiedAtMS {
 		return missingRequiredField("FsGetMetadataResponse.modifiedAtMs")
+	}
+	_, err = decodeNullableJSONField[uint64](fields, "sizeBytes", "FsGetMetadataResponse.sizeBytes", mode, decodeWireValue[uint64], &decoded.SizeBytes)
+	if err != nil {
+		return err
 	}
 	if err := rejectUnexpectedFieldsForMode(fields, "FsGetMetadataResponse", mode); err != nil {
 		return err
@@ -15584,8 +15580,9 @@ func (value *GatewayOAuthChangedNotification) unmarshalJSON(data []byte, mode wi
 }
 
 type GatewayOAuthLoginParams struct {
-	DeviceAuth    *bool             `json:"deviceAuth,omitempty"`
-	ModelProvider *Nullable[string] `json:"modelProvider,omitempty"`
+	DeviceAuth    *bool                         `json:"deviceAuth,omitempty"`
+	ModelProvider *Nullable[string]             `json:"modelProvider,omitempty"`
+	Target        *Nullable[GatewayOAuthTarget] `json:"target,omitempty"`
 }
 
 func (value *GatewayOAuthLoginParams) UnmarshalJSON(data []byte) error {
@@ -15603,6 +15600,10 @@ func (value *GatewayOAuthLoginParams) unmarshalJSON(data []byte, mode wireDecode
 		return err
 	}
 	_, err = decodeNullableJSONField[string](fields, "modelProvider", "GatewayOAuthLoginParams.modelProvider", mode, decodeWireValue[string], &decoded.ModelProvider)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[GatewayOAuthTarget](fields, "target", "GatewayOAuthLoginParams.target", mode, decodeWireValue[GatewayOAuthTarget], &decoded.Target)
 	if err != nil {
 		return err
 	}
@@ -28592,8 +28593,8 @@ func (value *ThreadGuardianReviewParams) unmarshalJSON(data []byte, mode wireDec
 }
 
 type ThreadGuardianReviewResponse struct {
-	Assessment *Nullable[ThreadGuardianAssessment] `json:"assessment,omitempty"`
-	CallID     string                              `json:"callId"`
+	Assessment ThreadGuardianAssessment `json:"assessment"`
+	CallID     string                   `json:"callId"`
 }
 
 func (value *ThreadGuardianReviewResponse) UnmarshalJSON(data []byte) error {
@@ -28606,9 +28607,12 @@ func (value *ThreadGuardianReviewResponse) unmarshalJSON(data []byte, mode wireD
 		return err
 	}
 	var decoded ThreadGuardianReviewResponse
-	_, err = decodeNullableJSONField[ThreadGuardianAssessment](fields, "assessment", "ThreadGuardianReviewResponse.assessment", mode, decodeWireValue[ThreadGuardianAssessment], &decoded.Assessment)
+	seenAssessment, err := decodeJSONField(fields, "assessment", "ThreadGuardianReviewResponse.assessment", false, mode, decodeWireValue[ThreadGuardianAssessment], &decoded.Assessment)
 	if err != nil {
 		return err
+	}
+	if !seenAssessment {
+		return missingRequiredField("ThreadGuardianReviewResponse.assessment")
 	}
 	seenCallID, err := decodeJSONField(fields, "callId", "ThreadGuardianReviewResponse.callId", false, mode, decodeWireValue[string], &decoded.CallID)
 	if err != nil {
@@ -51979,20 +51983,22 @@ type ConfiguredHookHandler struct {
 }
 
 type ConfiguredHookHandlerCommand struct {
-	AdditionalContextLimit *Nullable[uint64] `json:"additionalContextLimit,omitempty"`
-	Async                  bool              `json:"async"`
-	Command                string            `json:"command"`
-	CommandWindows         *Nullable[string] `json:"commandWindows,omitempty"`
-	StatusMessage          *Nullable[string] `json:"statusMessage,omitempty"`
-	TimeoutSec             *Nullable[uint64] `json:"timeoutSec,omitempty"`
+	AdditionalContextLimit *Nullable[uint64]                      `json:"additionalContextLimit,omitempty"`
+	Async                  bool                                   `json:"async"`
+	Command                string                                 `json:"command"`
+	CommandWindows         *Nullable[string]                      `json:"commandWindows,omitempty"`
+	OnFailure              *Nullable[ConfiguredHookFailurePolicy] `json:"onFailure,omitempty"`
+	StatusMessage          *Nullable[string]                      `json:"statusMessage,omitempty"`
+	TimeoutSec             *Nullable[uint64]                      `json:"timeoutSec,omitempty"`
 }
 
 type ConfiguredHookHandlerMCPTool struct {
-	Input         map[string]JSONValue `json:"input"`
-	Server        string               `json:"server"`
-	StatusMessage *Nullable[string]    `json:"statusMessage,omitempty"`
-	TimeoutSec    *Nullable[uint64]    `json:"timeoutSec,omitempty"`
-	Tool          string               `json:"tool"`
+	Input         map[string]JSONValue                   `json:"input"`
+	OnFailure     *Nullable[ConfiguredHookFailurePolicy] `json:"onFailure,omitempty"`
+	Server        string                                 `json:"server"`
+	StatusMessage *Nullable[string]                      `json:"statusMessage,omitempty"`
+	TimeoutSec    *Nullable[uint64]                      `json:"timeoutSec,omitempty"`
+	Tool          string                                 `json:"tool"`
 }
 
 type ConfiguredHookHandlerPrompt struct{}
@@ -52071,18 +52077,20 @@ func (value ConfiguredHookHandler) MarshalJSON() ([]byte, error) {
 			return nil, invalidUnionVariant("ConfiguredHookHandler", "command")
 		}
 		return json.Marshal(struct {
-			AdditionalContextLimit *Nullable[uint64] `json:"additionalContextLimit,omitempty"`
-			Async                  bool              `json:"async"`
-			Command                string            `json:"command"`
-			CommandWindows         *Nullable[string] `json:"commandWindows,omitempty"`
-			StatusMessage          *Nullable[string] `json:"statusMessage,omitempty"`
-			TimeoutSec             *Nullable[uint64] `json:"timeoutSec,omitempty"`
-			Type                   string            `json:"type"`
+			AdditionalContextLimit *Nullable[uint64]                      `json:"additionalContextLimit,omitempty"`
+			Async                  bool                                   `json:"async"`
+			Command                string                                 `json:"command"`
+			CommandWindows         *Nullable[string]                      `json:"commandWindows,omitempty"`
+			OnFailure              *Nullable[ConfiguredHookFailurePolicy] `json:"onFailure,omitempty"`
+			StatusMessage          *Nullable[string]                      `json:"statusMessage,omitempty"`
+			TimeoutSec             *Nullable[uint64]                      `json:"timeoutSec,omitempty"`
+			Type                   string                                 `json:"type"`
 		}{
 			AdditionalContextLimit: value.variantCommand.AdditionalContextLimit,
 			Async:                  value.variantCommand.Async,
 			Command:                value.variantCommand.Command,
 			CommandWindows:         value.variantCommand.CommandWindows,
+			OnFailure:              value.variantCommand.OnFailure,
 			StatusMessage:          value.variantCommand.StatusMessage,
 			TimeoutSec:             value.variantCommand.TimeoutSec,
 			Type:                   "command",
@@ -52095,14 +52103,16 @@ func (value ConfiguredHookHandler) MarshalJSON() ([]byte, error) {
 			return nil, fmt.Errorf("encode ConfiguredHookHandler.mcp_tool.input: nil is not allowed")
 		}
 		return json.Marshal(struct {
-			Input         map[string]JSONValue `json:"input"`
-			Server        string               `json:"server"`
-			StatusMessage *Nullable[string]    `json:"statusMessage,omitempty"`
-			TimeoutSec    *Nullable[uint64]    `json:"timeoutSec,omitempty"`
-			Tool          string               `json:"tool"`
-			Type          string               `json:"type"`
+			Input         map[string]JSONValue                   `json:"input"`
+			OnFailure     *Nullable[ConfiguredHookFailurePolicy] `json:"onFailure,omitempty"`
+			Server        string                                 `json:"server"`
+			StatusMessage *Nullable[string]                      `json:"statusMessage,omitempty"`
+			TimeoutSec    *Nullable[uint64]                      `json:"timeoutSec,omitempty"`
+			Tool          string                                 `json:"tool"`
+			Type          string                                 `json:"type"`
 		}{
 			Input:         value.variantMCPTool.Input,
+			OnFailure:     value.variantMCPTool.OnFailure,
 			Server:        value.variantMCPTool.Server,
 			StatusMessage: value.variantMCPTool.StatusMessage,
 			TimeoutSec:    value.variantMCPTool.TimeoutSec,
@@ -52170,6 +52180,10 @@ func (value *ConfiguredHookHandler) unmarshalJSON(data []byte, mode wireDecodeMo
 		if err != nil {
 			return err
 		}
+		_, err = decodeNullableJSONField[ConfiguredHookFailurePolicy](fields, "onFailure", "ConfiguredHookHandler.onFailure", mode, decodeWireValue[ConfiguredHookFailurePolicy], &decoded.OnFailure)
+		if err != nil {
+			return err
+		}
 		_, err = decodeNullableJSONField[string](fields, "statusMessage", "ConfiguredHookHandler.statusMessage", mode, decodeWireValue[string], &decoded.StatusMessage)
 		if err != nil {
 			return err
@@ -52191,6 +52205,10 @@ func (value *ConfiguredHookHandler) unmarshalJSON(data []byte, mode wireDecodeMo
 		}
 		if !seenInput {
 			return missingRequiredField("ConfiguredHookHandler.input")
+		}
+		_, err = decodeNullableJSONField[ConfiguredHookFailurePolicy](fields, "onFailure", "ConfiguredHookHandler.onFailure", mode, decodeWireValue[ConfiguredHookFailurePolicy], &decoded.OnFailure)
+		if err != nil {
+			return err
 		}
 		seenServer, err := decodeJSONField(fields, "server", "ConfiguredHookHandler.server", false, mode, decodeWireValue[string], &decoded.Server)
 		if err != nil {
@@ -54212,6 +54230,86 @@ func (value *GatewayAuth) unmarshalJSON(data []byte, mode wireDecodeMode) error 
 		return nil
 	default:
 		return unknownUnionVariant("GatewayAuth", "mode", variant)
+	}
+}
+
+type GatewayOAuthTargetKind string
+
+const (
+	GatewayOAuthTargetKindConfigServer GatewayOAuthTargetKind = "configServer"
+)
+
+type GatewayOAuthTarget struct {
+	kind                GatewayOAuthTargetKind
+	variantConfigServer *GatewayOAuthTargetConfigServer
+}
+
+type GatewayOAuthTargetConfigServer struct{}
+
+func NewGatewayOAuthTargetConfigServer() GatewayOAuthTarget {
+	payload := GatewayOAuthTargetConfigServer{}
+	return GatewayOAuthTarget{kind: GatewayOAuthTargetKindConfigServer, variantConfigServer: &payload}
+}
+
+func (value GatewayOAuthTarget) Kind() GatewayOAuthTargetKind {
+	return value.kind
+}
+
+func (value GatewayOAuthTarget) IsValid() bool {
+	switch value.kind {
+	case GatewayOAuthTargetKindConfigServer:
+		return value.variantConfigServer != nil
+	default:
+		return false
+	}
+}
+
+func (value GatewayOAuthTarget) AsConfigServer() (GatewayOAuthTargetConfigServer, bool) {
+	if value.kind != GatewayOAuthTargetKindConfigServer || value.variantConfigServer == nil {
+		return GatewayOAuthTargetConfigServer{}, false
+	}
+	return *value.variantConfigServer, true
+}
+
+func (value GatewayOAuthTarget) MarshalJSON() ([]byte, error) {
+	switch value.kind {
+	case GatewayOAuthTargetKindConfigServer:
+		if value.variantConfigServer == nil {
+			return nil, invalidUnionVariant("GatewayOAuthTarget", "configServer")
+		}
+		return json.Marshal(struct {
+			Kind string `json:"kind"`
+		}{
+			Kind: "configServer",
+		})
+	default:
+		return nil, invalidUnionValue("GatewayOAuthTarget")
+	}
+}
+
+func (value *GatewayOAuthTarget) UnmarshalJSON(data []byte) error {
+	return value.unmarshalJSON(data, wireDecodeClosed)
+}
+
+func (value *GatewayOAuthTarget) unmarshalJSON(data []byte, mode wireDecodeMode) error {
+	fields, err := decodeObjectFields(data, "GatewayOAuthTarget")
+	if err != nil {
+		return err
+	}
+	variant, err := decodeTaggedUnionDiscriminator(fields, "kind", "GatewayOAuthTarget")
+	if err != nil {
+		return err
+	}
+	switch variant {
+	case "configServer":
+		var decoded GatewayOAuthTargetConfigServer
+		if err := rejectUnexpectedFieldsForMode(fields, "GatewayOAuthTarget.configServer", mode); err != nil {
+			return err
+		}
+		*value = GatewayOAuthTarget{kind: GatewayOAuthTargetKindConfigServer, variantConfigServer: &decoded}
+		return nil
+	default:
+		return unknownUnionVariant("GatewayOAuthTarget", "kind", variant)
 	}
 }
 

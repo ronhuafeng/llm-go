@@ -3915,6 +3915,19 @@
       "type": "FsGetMetadataResponse"
     },
     {
+      "exit_condition": "Regenerate if upstream schema drift changes FsGetMetadataResponse.sizeBytes semantics.",
+      "field": "sizeBytes",
+      "owner": "codex-go-sdk",
+      "path": "v2/FsGetMetadataResponse.json#/properties/sizeBytes",
+      "reason": "Generated as a strict typed FsGetMetadataResponse field.",
+      "required": false,
+      "revisit_trigger": "protocolv2 generation or upstream schema drift",
+      "schema": "v2/FsGetMetadataResponse.json",
+      "stability": "stable",
+      "status": "supported-generated",
+      "type": "FsGetMetadataResponse"
+    },
+    {
       "exit_condition": "Regenerate if upstream filesystem or initialize schema drift changes field shape, requiredness, nullability, allOf scalar aliases, collection items, or enum values.",
       "field": "path",
       "owner": "codex-go-sdk",
@@ -8907,6 +8920,45 @@
       "type": "SkillsListResponse"
     },
     {
+      "exit_condition": "Regenerate if upstream schema drift changes StartupGatewayOAuthChangedNotification.authUrl semantics.",
+      "field": "authUrl",
+      "owner": "codex-go-sdk",
+      "path": "v2/StartupGatewayOAuthChangedNotification.json#/properties/authUrl",
+      "reason": "Generated as a strict typed StartupGatewayOAuthChangedNotification field.",
+      "required": true,
+      "revisit_trigger": "protocolv2 generation or upstream schema drift",
+      "schema": "v2/StartupGatewayOAuthChangedNotification.json",
+      "stability": "stable",
+      "status": "supported-generated",
+      "type": "StartupGatewayOAuthChangedNotification"
+    },
+    {
+      "exit_condition": "Regenerate if upstream schema drift changes StartupGatewayOAuthChangedNotification.status semantics.",
+      "field": "status",
+      "owner": "codex-go-sdk",
+      "path": "v2/StartupGatewayOAuthChangedNotification.json#/properties/status",
+      "reason": "Generated as a strict typed StartupGatewayOAuthChangedNotification field.",
+      "required": true,
+      "revisit_trigger": "protocolv2 generation or upstream schema drift",
+      "schema": "v2/StartupGatewayOAuthChangedNotification.json",
+      "stability": "stable",
+      "status": "supported-generated",
+      "type": "StartupGatewayOAuthChangedNotification"
+    },
+    {
+      "exit_condition": "Regenerate if upstream schema drift changes StartupGatewayOAuthChangedNotification.target semantics.",
+      "field": "target",
+      "owner": "codex-go-sdk",
+      "path": "v2/StartupGatewayOAuthChangedNotification.json#/properties/target",
+      "reason": "Generated as a strict typed StartupGatewayOAuthChangedNotification field.",
+      "required": true,
+      "revisit_trigger": "protocolv2 generation or upstream schema drift",
+      "schema": "v2/StartupGatewayOAuthChangedNotification.json",
+      "stability": "stable",
+      "status": "supported-generated",
+      "type": "StartupGatewayOAuthChangedNotification"
+    },
+    {
       "exit_condition": "Regenerate if upstream schema drift changes StrictReviewRequiredNotification.startedAtMs semantics.",
       "field": "startedAtMs",
       "owner": "codex-go-sdk",
@@ -10303,7 +10355,7 @@
       "owner": "codex-go-sdk",
       "path": "v2/ThreadGuardianReviewResponse.json#/properties/assessment",
       "reason": "Generated as a strict typed ThreadGuardianReviewResponse field.",
-      "required": false,
+      "required": true,
       "revisit_trigger": "protocolv2 generation or upstream schema drift",
       "schema": "v2/ThreadGuardianReviewResponse.json",
       "stability": "experimental",
@@ -22572,6 +22624,16 @@
       "stability": "stable",
       "status": "supported-generated",
       "type": "SkillsListResponse"
+    },
+    {
+      "exit_condition": "Regenerate if upstream schema drift changes this generated protocol type.",
+      "owner": "codex-go-sdk",
+      "reason": "Generated from the checked-in upstream app-server schema baseline.",
+      "revisit_trigger": "protocolv2 generation or upstream schema drift",
+      "schema": "v2/StartupGatewayOAuthChangedNotification.json",
+      "stability": "stable",
+      "status": "supported-generated",
+      "type": "StartupGatewayOAuthChangedNotification"
     },
     {
       "exit_condition": "Regenerate if upstream schema drift changes this generated protocol type.",
