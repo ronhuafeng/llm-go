@@ -39,6 +39,17 @@ var ExperimentalJSONFields = map[string]map[string]struct{}{
 		"activeSessionId": {},
 		"sessions":        {},
 	},
+	"AccountVoiceOption": {
+		"name":  {},
+		"voice": {},
+	},
+	"AccountVoiceSettingsReadResponse": {
+		"selected": {},
+		"voices":   {},
+	},
+	"AccountVoiceSettingsWriteParams": {
+		"voice": {},
+	},
 	"AdditionalContextEntry": {
 		"kind":  {},
 		"name":  {},
@@ -126,6 +137,13 @@ var ExperimentalJSONFields = map[string]map[string]struct{}{
 		"params": {},
 	},
 	"ClientRequestAccountSessionSwitch": {
+		"id":     {},
+		"params": {},
+	},
+	"ClientRequestAccountVoiceSettingsRead": {
+		"id": {},
+	},
+	"ClientRequestAccountVoiceSettingsWrite": {
 		"id":     {},
 		"params": {},
 	},
@@ -456,12 +474,13 @@ var ExperimentalJSONFields = map[string]map[string]struct{}{
 		"timeoutSec":             {},
 	},
 	"ConfiguredHookHandlerMCPTool": {
-		"input":         {},
-		"onFailure":     {},
-		"server":        {},
-		"statusMessage": {},
-		"timeoutSec":    {},
-		"tool":          {},
+		"additionalContextLimit": {},
+		"input":                  {},
+		"onFailure":              {},
+		"server":                 {},
+		"statusMessage":          {},
+		"timeoutSec":             {},
+		"tool":                   {},
 	},
 	"ConfiguredHookMatcherGroup": {
 		"hooks":   {},
@@ -548,6 +567,17 @@ var ExperimentalJSONFields = map[string]map[string]struct{}{
 	},
 	"GetAccountResponse": {
 		"workspaceRouting": {},
+	},
+	"GuardianRootEvidence": {
+		"messages":                {},
+		"missingAssistantContext": {},
+		"missingUserInstructions": {},
+	},
+	"GuardianRootEvidenceMessageAssistant": {
+		"text": {},
+	},
+	"GuardianRootEvidenceMessageUser": {
+		"text": {},
 	},
 	"InternalChatMessageMetadataPassthrough": {
 		"turn_id": {},
@@ -1007,6 +1037,9 @@ var ExperimentalJSONFields = map[string]map[string]struct{}{
 		"count":  {},
 		"paused": {},
 	},
+	"ThreadDeleteParams": {
+		"savedSideChatIds": {},
+	},
 	"ThreadEnvironment": {
 		"cwd":                   {},
 		"environmentId":         {},
@@ -1034,11 +1067,14 @@ var ExperimentalJSONFields = map[string]map[string]struct{}{
 		"userAuthorization": {},
 	},
 	"ThreadGuardianReviewParams": {
-		"threadId": {},
+		"rootEvidence": {},
+		"threadId":     {},
+		"toolCall":     {},
 	},
 	"ThreadGuardianReviewResponse": {
-		"assessment": {},
-		"callId":     {},
+		"assessment":       {},
+		"callId":           {},
+		"usedRootEvidence": {},
 	},
 	"ThreadIncrementElicitationParams": {
 		"threadId": {},
@@ -1258,7 +1294,6 @@ var ExperimentalJSONFields = map[string]map[string]struct{}{
 		"threadId":                            {},
 		"transport":                           {},
 		"version":                             {},
-		"voice":                               {},
 		"voiceSessionId":                      {},
 	},
 	"ThreadRealtimeStartTransportExistingCall": {
@@ -1563,6 +1598,8 @@ var ExperimentalUnionValues = map[string]map[string]struct{}{
 		"account/bedrock/discover":                  {},
 		"account/bedrock/setup":                     {},
 		"account/gcp/setup":                         {},
+		"account/voiceSettings/read":                {},
+		"account/voiceSettings/write":               {},
 		"accountSession/list":                       {},
 		"accountSession/switch":                     {},
 		"collaborationMode/list":                    {},
@@ -1681,6 +1718,10 @@ var ExperimentalUnionValues = map[string]map[string]struct{}{
 	"GuardianAssessmentOutcome": {
 		"allow": {},
 		"deny":  {},
+	},
+	"GuardianRootEvidenceMessage": {
+		"assistant": {},
+		"user":      {},
 	},
 	"LocalShellAction": {
 		"exec": {},
@@ -1919,6 +1960,9 @@ var ExperimentalChildTypes = map[string]map[string]string{
 		"planType": "PlanType",
 		"reason":   "AccountUpdateReason",
 	},
+	"AccountVoiceSettingsReadResponse": {
+		"voices": "AccountVoiceOption",
+	},
 	"AdditionalContextEntry": {
 		"kind": "AdditionalContextKind",
 	},
@@ -1940,7 +1984,8 @@ var ExperimentalChildTypes = map[string]map[string]string{
 		"trustedContacts": "TrustedContacts",
 	},
 	"AgentMessageModeration": {
-		"display": "AgentMessageDisplay",
+		"display":                "AgentMessageDisplay",
+		"promptWellbeingResults": "PromptWellbeingResult",
 	},
 	"AnswerAnnotationWellbeingHelpline": {
 		"subject": "HelplineSubject",
@@ -2101,6 +2146,13 @@ var ExperimentalChildTypes = map[string]map[string]string{
 	"ClientRequestAccountUsageRead": {
 		"id":     "RequestId",
 		"params": "GetAccountTokenUsageParams",
+	},
+	"ClientRequestAccountVoiceSettingsRead": {
+		"id": "RequestId",
+	},
+	"ClientRequestAccountVoiceSettingsWrite": {
+		"id":     "RequestId",
+		"params": "AccountVoiceSettingsWriteParams",
 	},
 	"ClientRequestAccountWorkspaceMessagesRead": {
 		"id": "RequestId",
@@ -2938,7 +2990,10 @@ var ExperimentalChildTypes = map[string]map[string]string{
 	"ContentItemInputImage": {
 		"detail": "ImageDetail",
 	},
-	"DynamicToolCallResponse": {
+	"DynamicToolCallParams": {
+		"supportedResultFormat": "DynamicToolResultFormat",
+	},
+	"DynamicToolCallResult": {
 		"contentItems": "DynamicToolCallOutputContentItem",
 	},
 	"DynamicToolSpecNamespace": {
@@ -3105,6 +3160,9 @@ var ExperimentalChildTypes = map[string]map[string]string{
 	},
 	"GuardianApprovalReviewActionRequestPermissions": {
 		"permissions": "RequestPermissionProfile",
+	},
+	"GuardianRootEvidence": {
+		"messages": "GuardianRootEvidenceMessage",
 	},
 	"HookCompletedNotification": {
 		"run": "HookRunSummary",
@@ -3997,6 +4055,10 @@ var ExperimentalChildTypes = map[string]map[string]string{
 		"riskLevel":         "GuardianRiskLevel",
 		"userAuthorization": "GuardianUserAuthorization",
 	},
+	"ThreadGuardianReviewParams": {
+		"rootEvidence": "GuardianRootEvidence",
+		"toolCall":     "ResponseItem",
+	},
 	"ThreadGuardianReviewResponse": {
 		"assessment": "ThreadGuardianAssessment",
 	},
@@ -4175,7 +4237,6 @@ var ExperimentalChildTypes = map[string]map[string]string{
 		"outputModality":           "RealtimeOutputModality",
 		"transport":                "ThreadRealtimeStartTransport",
 		"version":                  "RealtimeConversationVersion",
-		"voice":                    "RealtimeVoice",
 	},
 	"ThreadRealtimeStartedNotification": {
 		"version": "RealtimeConversationVersion",

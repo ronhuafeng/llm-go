@@ -418,6 +418,19 @@
       "type": "DynamicToolCallParams"
     },
     {
+      "exit_condition": "Regenerate if upstream schema drift changes DynamicToolCallParams.supportedResultFormat semantics.",
+      "field": "supportedResultFormat",
+      "owner": "codex-go-sdk",
+      "path": "DynamicToolCallParams.json#/properties/supportedResultFormat",
+      "reason": "Generated as a strict typed DynamicToolCallParams field.",
+      "required": false,
+      "revisit_trigger": "protocolv2 generation or upstream schema drift",
+      "schema": "DynamicToolCallParams.json",
+      "stability": "stable",
+      "status": "supported-generated",
+      "type": "DynamicToolCallParams"
+    },
+    {
       "exit_condition": "Regenerate if upstream schema drift changes threadId string semantics.",
       "field": "threadId",
       "owner": "codex-go-sdk",
@@ -455,32 +468,6 @@
       "stability": "stable",
       "status": "supported-generated",
       "type": "DynamicToolCallParams"
-    },
-    {
-      "exit_condition": "Regenerate if upstream schema drift changes dynamic tool call output content item variants.",
-      "field": "contentItems",
-      "owner": "codex-go-sdk",
-      "path": "DynamicToolCallResponse.json#/properties/contentItems",
-      "reason": "Generated as a required array of strict DynamicToolCallOutputContentItem tagged union values.",
-      "required": true,
-      "revisit_trigger": "protocolv2 generation or upstream schema drift",
-      "schema": "DynamicToolCallResponse.json",
-      "stability": "stable",
-      "status": "supported-generated",
-      "type": "DynamicToolCallResponse"
-    },
-    {
-      "exit_condition": "Regenerate if upstream schema drift changes dynamic tool call response success field.",
-      "field": "success",
-      "owner": "codex-go-sdk",
-      "path": "DynamicToolCallResponse.json#/properties/success",
-      "reason": "Generated as a required strict boolean field with marshal/unmarshal validation.",
-      "required": true,
-      "revisit_trigger": "protocolv2 generation or upstream schema drift",
-      "schema": "DynamicToolCallResponse.json",
-      "stability": "stable",
-      "status": "supported-generated",
-      "type": "DynamicToolCallResponse"
     },
     {
       "exit_condition": "Regenerate if upstream schema drift changes approvalId omit/null/value semantics.",
@@ -1599,6 +1586,45 @@
       "stability": "stable",
       "status": "supported-generated",
       "type": "AccountUpdatedNotification"
+    },
+    {
+      "exit_condition": "Regenerate if upstream schema drift changes AccountVoiceSettingsReadResponse.selected semantics.",
+      "field": "selected",
+      "owner": "codex-go-sdk",
+      "path": "v2/AccountVoiceSettingsReadResponse.json#/properties/selected",
+      "reason": "Generated as a strict typed AccountVoiceSettingsReadResponse field.",
+      "required": true,
+      "revisit_trigger": "protocolv2 generation or upstream schema drift",
+      "schema": "v2/AccountVoiceSettingsReadResponse.json",
+      "stability": "experimental",
+      "status": "supported-generated",
+      "type": "AccountVoiceSettingsReadResponse"
+    },
+    {
+      "exit_condition": "Regenerate if upstream schema drift changes AccountVoiceSettingsReadResponse.voices semantics.",
+      "field": "voices",
+      "owner": "codex-go-sdk",
+      "path": "v2/AccountVoiceSettingsReadResponse.json#/properties/voices",
+      "reason": "Generated as a strict typed AccountVoiceSettingsReadResponse field.",
+      "required": true,
+      "revisit_trigger": "protocolv2 generation or upstream schema drift",
+      "schema": "v2/AccountVoiceSettingsReadResponse.json",
+      "stability": "experimental",
+      "status": "supported-generated",
+      "type": "AccountVoiceSettingsReadResponse"
+    },
+    {
+      "exit_condition": "Regenerate if upstream schema drift changes AccountVoiceSettingsWriteParams.voice semantics.",
+      "field": "voice",
+      "owner": "codex-go-sdk",
+      "path": "v2/AccountVoiceSettingsWriteParams.json#/properties/voice",
+      "reason": "Generated as a strict typed AccountVoiceSettingsWriteParams field.",
+      "required": true,
+      "revisit_trigger": "protocolv2 generation or upstream schema drift",
+      "schema": "v2/AccountVoiceSettingsWriteParams.json",
+      "stability": "experimental",
+      "status": "supported-generated",
+      "type": "AccountVoiceSettingsWriteParams"
     },
     {
       "exit_condition": "Regenerate if upstream stable notification field drift changes type, requiredness, enum values, or omit/null/value semantics.",
@@ -4981,6 +5007,19 @@
       "type": "ItemStartedNotification"
     },
     {
+      "exit_condition": "Regenerate if upstream schema drift changes ListMcpServerStatusParams.connectorId semantics.",
+      "field": "connectorId",
+      "owner": "codex-go-sdk",
+      "path": "v2/ListMcpServerStatusParams.json#/properties/connectorId",
+      "reason": "Generated as a strict typed ListMcpServerStatusParams field.",
+      "required": false,
+      "revisit_trigger": "protocolv2 generation or upstream schema drift",
+      "schema": "v2/ListMcpServerStatusParams.json",
+      "stability": "stable",
+      "status": "supported-generated",
+      "type": "ListMcpServerStatusParams"
+    },
+    {
       "exit_condition": "Regenerate if upstream schema drift changes ListMcpServerStatusParams.cursor semantics.",
       "field": "cursor",
       "owner": "codex-go-sdk",
@@ -5668,6 +5707,19 @@
       "stability": "stable",
       "status": "supported-generated",
       "type": "McpServerOauthLoginResponse"
+    },
+    {
+      "exit_condition": "Regenerate if upstream schema drift changes McpServerStatusUpdatedNotification.durationMs semantics.",
+      "field": "durationMs",
+      "owner": "codex-go-sdk",
+      "path": "v2/McpServerStatusUpdatedNotification.json#/properties/durationMs",
+      "reason": "Generated as a strict typed McpServerStatusUpdatedNotification field.",
+      "required": false,
+      "revisit_trigger": "protocolv2 generation or upstream schema drift",
+      "schema": "v2/McpServerStatusUpdatedNotification.json",
+      "stability": "stable",
+      "status": "supported-generated",
+      "type": "McpServerStatusUpdatedNotification"
     },
     {
       "exit_condition": "Regenerate if upstream schema drift changes McpServerStatusUpdatedNotification.environmentId semantics.",
@@ -9635,6 +9687,19 @@
       "type": "ThreadDecrementElicitationResponse"
     },
     {
+      "exit_condition": "Regenerate if upstream schema drift changes ThreadDeleteParams.savedSideChatIds semantics.",
+      "field": "savedSideChatIds",
+      "owner": "codex-go-sdk",
+      "path": "v2/ThreadDeleteParams.json#/properties/savedSideChatIds",
+      "reason": "Generated as a strict typed ThreadDeleteParams field.",
+      "required": false,
+      "revisit_trigger": "protocolv2 generation or upstream schema drift",
+      "schema": "v2/ThreadDeleteParams.json",
+      "stability": "experimental",
+      "status": "supported-generated",
+      "type": "ThreadDeleteParams"
+    },
+    {
       "exit_condition": "Regenerate if upstream schema drift changes ThreadDeleteParams.threadId semantics.",
       "field": "threadId",
       "owner": "codex-go-sdk",
@@ -10337,10 +10402,36 @@
       "type": "ThreadGoalUpdatedNotification"
     },
     {
+      "exit_condition": "Regenerate if upstream schema drift changes ThreadGuardianReviewParams.rootEvidence semantics.",
+      "field": "rootEvidence",
+      "owner": "codex-go-sdk",
+      "path": "v2/ThreadGuardianReviewParams.json#/properties/rootEvidence",
+      "reason": "Generated as a strict typed ThreadGuardianReviewParams field.",
+      "required": false,
+      "revisit_trigger": "protocolv2 generation or upstream schema drift",
+      "schema": "v2/ThreadGuardianReviewParams.json",
+      "stability": "experimental",
+      "status": "supported-generated",
+      "type": "ThreadGuardianReviewParams"
+    },
+    {
       "exit_condition": "Regenerate if upstream schema drift changes ThreadGuardianReviewParams.threadId semantics.",
       "field": "threadId",
       "owner": "codex-go-sdk",
       "path": "v2/ThreadGuardianReviewParams.json#/properties/threadId",
+      "reason": "Generated as a strict typed ThreadGuardianReviewParams field.",
+      "required": true,
+      "revisit_trigger": "protocolv2 generation or upstream schema drift",
+      "schema": "v2/ThreadGuardianReviewParams.json",
+      "stability": "experimental",
+      "status": "supported-generated",
+      "type": "ThreadGuardianReviewParams"
+    },
+    {
+      "exit_condition": "Regenerate if upstream schema drift changes ThreadGuardianReviewParams.toolCall semantics.",
+      "field": "toolCall",
+      "owner": "codex-go-sdk",
+      "path": "v2/ThreadGuardianReviewParams.json#/properties/toolCall",
       "reason": "Generated as a strict typed ThreadGuardianReviewParams field.",
       "required": true,
       "revisit_trigger": "protocolv2 generation or upstream schema drift",
@@ -10369,6 +10460,19 @@
       "path": "v2/ThreadGuardianReviewResponse.json#/properties/callId",
       "reason": "Generated as a strict typed ThreadGuardianReviewResponse field.",
       "required": true,
+      "revisit_trigger": "protocolv2 generation or upstream schema drift",
+      "schema": "v2/ThreadGuardianReviewResponse.json",
+      "stability": "experimental",
+      "status": "supported-generated",
+      "type": "ThreadGuardianReviewResponse"
+    },
+    {
+      "exit_condition": "Regenerate if upstream schema drift changes ThreadGuardianReviewResponse.usedRootEvidence semantics.",
+      "field": "usedRootEvidence",
+      "owner": "codex-go-sdk",
+      "path": "v2/ThreadGuardianReviewResponse.json#/properties/usedRootEvidence",
+      "reason": "Generated as a strict typed ThreadGuardianReviewResponse field.",
+      "required": false,
       "revisit_trigger": "protocolv2 generation or upstream schema drift",
       "schema": "v2/ThreadGuardianReviewResponse.json",
       "stability": "experimental",
@@ -12474,19 +12578,6 @@
       "owner": "codex-go-sdk",
       "path": "v2/ThreadRealtimeStartParams.json#/properties/version",
       "reason": "Generated as a strict typed ThreadRealtimeStartParams field.",
-      "required": false,
-      "revisit_trigger": "protocolv2 generation or upstream schema drift",
-      "schema": "v2/ThreadRealtimeStartParams.json",
-      "stability": "experimental",
-      "status": "supported-generated",
-      "type": "ThreadRealtimeStartParams"
-    },
-    {
-      "exit_condition": "Regenerate if upstream realtime start params schema drift changes field shape, requiredness, enum values, transport variants, or omit/null/value semantics.",
-      "field": "voice",
-      "owner": "codex-go-sdk",
-      "path": "v2/ThreadRealtimeStartParams.json#/properties/voice",
-      "reason": "Generated as a strict protocolv2 ThreadRealtimeStartParams field with enum, nullable scalar, nullable tagged-union transport, and focused request aggregate/realtime conformance tests.",
       "required": false,
       "revisit_trigger": "protocolv2 generation or upstream schema drift",
       "schema": "v2/ThreadRealtimeStartParams.json",
@@ -16483,6 +16574,30 @@
       "direction": "client_to_server",
       "exit_condition": "Regenerate method registry and add handwritten facade coverage only if this upstream method becomes part of the public SDK surface.",
       "kind": "request",
+      "method": "account/voiceSettings/read",
+      "owner": "codex-go-sdk",
+      "reason": "Generated protocolv2 method registry coverage for client_to_server request method; no handwritten facade is claimed until explicitly added.",
+      "revisit_trigger": "protocolv2 generation or upstream schema drift",
+      "source_schema": "ClientRequest.json",
+      "stability": "experimental",
+      "status": "supported-generated"
+    },
+    {
+      "direction": "client_to_server",
+      "exit_condition": "Regenerate method registry and add handwritten facade coverage only if this upstream method becomes part of the public SDK surface.",
+      "kind": "request",
+      "method": "account/voiceSettings/write",
+      "owner": "codex-go-sdk",
+      "reason": "Generated protocolv2 method registry coverage for client_to_server request method; no handwritten facade is claimed until explicitly added.",
+      "revisit_trigger": "protocolv2 generation or upstream schema drift",
+      "source_schema": "ClientRequest.json",
+      "stability": "experimental",
+      "status": "supported-generated"
+    },
+    {
+      "direction": "client_to_server",
+      "exit_condition": "Regenerate method registry and add handwritten facade coverage only if this upstream method becomes part of the public SDK surface.",
+      "kind": "request",
       "method": "account/workspaceMessages/read",
       "owner": "codex-go-sdk",
       "reason": "Generated protocolv2 method registry coverage for client_to_server request method; no handwritten facade is claimed until explicitly added.",
@@ -19793,7 +19908,7 @@
       "schema": "DynamicToolCallResponse.json",
       "stability": "stable",
       "status": "supported-generated",
-      "type": "DynamicToolCallResponse"
+      "type": "DynamicToolCallResult"
     },
     {
       "exit_condition": "Regenerate if upstream schema drift changes exec-command approval params or ParsedCommand tagged union dependency.",
@@ -20194,6 +20309,36 @@
       "stability": "stable",
       "status": "supported-generated",
       "type": "AccountUpdatedNotification"
+    },
+    {
+      "exit_condition": "Regenerate if upstream schema drift changes this generated protocol type.",
+      "owner": "codex-go-sdk",
+      "reason": "Generated from the checked-in upstream app-server schema baseline.",
+      "revisit_trigger": "protocolv2 generation or upstream schema drift",
+      "schema": "v2/AccountVoiceSettingsReadResponse.json",
+      "stability": "experimental",
+      "status": "supported-generated",
+      "type": "AccountVoiceSettingsReadResponse"
+    },
+    {
+      "exit_condition": "Regenerate if upstream schema drift changes this generated protocol type.",
+      "owner": "codex-go-sdk",
+      "reason": "Generated from the checked-in upstream app-server schema baseline.",
+      "revisit_trigger": "protocolv2 generation or upstream schema drift",
+      "schema": "v2/AccountVoiceSettingsWriteParams.json",
+      "stability": "experimental",
+      "status": "supported-generated",
+      "type": "AccountVoiceSettingsWriteParams"
+    },
+    {
+      "exit_condition": "Regenerate if upstream schema drift changes this generated protocol type.",
+      "owner": "codex-go-sdk",
+      "reason": "Generated from the checked-in upstream app-server schema baseline.",
+      "revisit_trigger": "protocolv2 generation or upstream schema drift",
+      "schema": "v2/AccountVoiceSettingsWriteResponse.json",
+      "stability": "experimental",
+      "status": "supported-generated",
+      "type": "AccountVoiceSettingsWriteResponse"
     },
     {
       "exit_condition": "Regenerate if upstream stable notification schema drift changes field shape, requiredness, enum values, or omit/null/value semantics.",

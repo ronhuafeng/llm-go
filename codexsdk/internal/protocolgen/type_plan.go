@@ -18,6 +18,7 @@ type ProtocolTypePlan struct {
 }
 
 type TypePlan struct {
+	ExclusiveObject       *exclusiveObject
 	Fields                []FieldPlan
 	GeneratedDefinitions  map[string]bool
 	GeneratedRoot         bool
@@ -869,6 +870,12 @@ func planType(file SchemaFile) (TypePlan, error) {
 	case isAggregateBundle(file.Path):
 		plan.Kind = TypePlanAggregateBundle
 		plan.Reason = "aggregate schema bundle is a generator input, not a public protocol type"
+	case exclusiveObjectShape(schema) != nil:
+		plan.Kind = TypePlanObjectStructCandidate
+		plan.Reason = "exclusive required keys select complete object alternatives"
+		if err := planExclusiveObjectFields(&plan, exclusiveObjectShape(schema)); err != nil {
+			return TypePlan{}, err
+		}
 	case len(schema.OneOf) > 0:
 		if !isTaggedUnionDefinitionSchema(schema) {
 			return TypePlan{}, fmt.Errorf("top-level oneOf schema %s has unsupported union shape", file.Path)
@@ -1017,6 +1024,9 @@ func planField(coverage CoverageField, schema *Schema) (FieldPlan, error) {
 	}
 	if schema.IsFalseSchema() {
 		return FieldPlan{}, fmt.Errorf("field %s uses unsupported false schema", coverage.Path)
+	}
+	if doubleMapCanPlanBeforeRecursiveConstraints(schema) {
+		return planObjectField(plan, schema)
 	}
 	if arrayCanPlanBeforeRecursiveConstraints(schema) {
 		if nullableType, ok := schema.Type.NullableSingle(); ok {
@@ -1526,6 +1536,8 @@ func mapValueType(path string, schemaPath string, schema *Schema) (string, strin
 		return "string", "", nil
 	case schema.Type.Only("boolean"):
 		return "bool", "", nil
+	case schema.Type.Only("number") && schema.Format == "double":
+		return "float64", "", nil
 	case schema.Type.Only("integer"):
 		goType, err := scalarGoType(schema, "integer")
 		return goType, "", err
@@ -1837,4 +1849,29 @@ func CountFieldPlanKinds(fields []FieldPlan) map[FieldPlanKind]int {
 
 func (f FieldPlan) IsDeferred() bool {
 	return strings.Contains(string(f.Kind), "deferred")
+}
+
+// The double format is represented by Go's existing float64 wire decoder. Do
+// not treat recursive format annotations as constraints on the containing map.
+func doubleMapCanPlanBeforeRecursiveConstraints(schema *Schema) bool {
+	if schema == nil || !schema.Type.Only("object") || schema.AdditionalProperties.Schema == nil {
+		return false
+	}
+	outer := *schema
+	outer.Type = SchemaTypeSet{}
+	outer.AdditionalProperties = AdditionalProperties{}
+	if !outer.IsUnconstrained() {
+		return false
+	}
+	inner := *schema.AdditionalProperties.Schema
+	if !inner.Type.Only("number") || inner.Format != "double" {
+		return false
+	}
+	inner.Type = SchemaTypeSet{}
+	inner.Format = ""
+	if !sameStrings(inner.UnknownKeywords, []string{"format"}) {
+		return false
+	}
+	inner.UnknownKeywords = nil
+	return inner.IsUnconstrained()
 }

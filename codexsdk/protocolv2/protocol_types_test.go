@@ -1077,8 +1077,7 @@ func TestGeneratedThreadRealtimePayloadsProtocolMarshalAndUnmarshal(t *testing.T
 			RealtimeSessionID: Value("session-1"),
 			ThreadID:          "thread-1",
 			Transport:         Value(NewThreadRealtimeStartTransportWebrtc(ThreadRealtimeStartTransportWebrtc{SDP: "offer"})),
-			Voice:             Value(RealtimeVoiceMarin),
-		}, target: &ThreadRealtimeStartParams{}, want: `{"outputModality":"audio","prompt":null,"realtimeSessionId":"session-1","threadId":"thread-1","transport":{"sdp":"offer","type":"webrtc"},"voice":"marin"}`},
+		}, target: &ThreadRealtimeStartParams{}, want: `{"outputModality":"audio","prompt":null,"realtimeSessionId":"session-1","threadId":"thread-1","transport":{"sdp":"offer","type":"webrtc"}}`},
 		{name: "start response", value: ThreadRealtimeStartResponse{}, target: &ThreadRealtimeStartResponse{}, want: `{}`},
 		{name: "started notification", value: ThreadRealtimeStartedNotification{RealtimeSessionID: Value("session-1"), ThreadID: "thread-1", Version: RealtimeConversationVersionV2}, target: &ThreadRealtimeStartedNotification{}, want: `{"realtimeSessionId":"session-1","threadId":"thread-1","version":"v2"}`},
 		{name: "stop params", value: ThreadRealtimeStopParams{ThreadID: "thread-1"}, target: &ThreadRealtimeStopParams{}, want: `{"threadId":"thread-1"}`},
@@ -1117,15 +1116,13 @@ func TestGeneratedThreadRealtimePayloadsProtocolMarshalAndUnmarshal(t *testing.T
 	}
 
 	var decodedStart ThreadRealtimeStartParams
-	if err := json.Unmarshal([]byte(`{"outputModality":"text","threadId":"thread-1","transport":{"type":"websocket"},"voice":null}`), &decodedStart); err != nil {
+	if err := json.Unmarshal([]byte(`{"outputModality":"text","threadId":"thread-1","transport":{"type":"websocket"}}`), &decodedStart); err != nil {
 		t.Fatal(err)
 	}
 	if decodedStart.OutputModality != RealtimeOutputModalityText ||
 		decodedStart.Transport == nil ||
 		decodedStart.Transport.Value == nil ||
-		decodedStart.Transport.Value.Kind() != ThreadRealtimeStartTransportKindWebsocket ||
-		decodedStart.Voice == nil ||
-		decodedStart.Voice.Value != nil {
+		decodedStart.Transport.Value.Kind() != ThreadRealtimeStartTransportKindWebsocket {
 		t.Fatalf("decoded realtime start = %#v", decodedStart)
 	}
 
@@ -1227,8 +1224,8 @@ func TestGeneratedThreadRealtimePayloadsValidateProtocol(t *testing.T) {
 	if err == nil {
 		t.Fatal("expected invalid realtime voice to fail")
 	}
-	if !strings.Contains(err.Error(), `invalid RealtimeVoice enum value "bogus"`) {
-		t.Fatalf("unexpected invalid realtime voice error: %v", err)
+	if !strings.Contains(err.Error(), `decode ThreadRealtimeStartParams: unknown field "voice"`) {
+		t.Fatalf("unexpected removed realtime voice error: %v", err)
 	}
 
 	var appendAudio ThreadRealtimeAppendAudioParams
@@ -6800,7 +6797,7 @@ func TestGeneratedDynamicToolCallResponseRejectsMalformedProtocol(t *testing.T) 
 	if err == nil {
 		t.Fatal("expected missing contentItems to fail")
 	}
-	if !strings.Contains(err.Error(), "decode DynamicToolCallResponse.contentItems: missing required field") {
+	if !strings.Contains(err.Error(), "decode DynamicToolCallResult: expected exactly one of contentItems, structuredContent, errorMessage") {
 		t.Fatalf("unexpected missing contentItems error: %v", err)
 	}
 
@@ -6808,7 +6805,7 @@ func TestGeneratedDynamicToolCallResponseRejectsMalformedProtocol(t *testing.T) 
 	if err == nil {
 		t.Fatal("expected missing success to fail")
 	}
-	if !strings.Contains(err.Error(), "decode DynamicToolCallResponse.success: missing required field") {
+	if !strings.Contains(err.Error(), "decode DynamicToolCallResult.success: missing required field") {
 		t.Fatalf("unexpected missing success error: %v", err)
 	}
 
@@ -6816,7 +6813,7 @@ func TestGeneratedDynamicToolCallResponseRejectsMalformedProtocol(t *testing.T) 
 	if err == nil {
 		t.Fatal("expected null success to fail")
 	}
-	if !strings.Contains(err.Error(), "decode DynamicToolCallResponse.success: null is not allowed") {
+	if !strings.Contains(err.Error(), "decode DynamicToolCallResult.success: null is not allowed") {
 		t.Fatalf("unexpected null success error: %v", err)
 	}
 
@@ -6824,7 +6821,7 @@ func TestGeneratedDynamicToolCallResponseRejectsMalformedProtocol(t *testing.T) 
 	if err == nil {
 		t.Fatal("expected unknown response field to fail")
 	}
-	if !strings.Contains(err.Error(), `decode DynamicToolCallResponse: unknown field "extra"`) {
+	if !strings.Contains(err.Error(), `decode DynamicToolCallResult: unknown field "extra"`) {
 		t.Fatalf("unexpected unknown response field error: %v", err)
 	}
 
@@ -6859,7 +6856,7 @@ func TestGeneratedDynamicToolCallResponseRejectsMalformedProtocol(t *testing.T) 
 	if err == nil {
 		t.Fatal("expected nil contentItems marshal to fail")
 	}
-	if !strings.Contains(err.Error(), "encode DynamicToolCallResponse.contentItems: nil is not allowed") {
+	if !strings.Contains(err.Error(), "encode DynamicToolCallResult: expected exactly one of contentItems, structuredContent, errorMessage") {
 		t.Fatalf("unexpected nil contentItems marshal error: %v", err)
 	}
 }

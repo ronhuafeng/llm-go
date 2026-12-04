@@ -309,6 +309,29 @@ recorder and changes no application acceptance or server-request authority.
 
 ## Compatibility and evidence
 
+At the `rust-v0.174.0` baseline, dynamic-tool replies use
+`DynamicToolCallResult`; `DynamicToolCallResponse` remains a type alias.
+Existing `ContentItems` / `Success` struct literals still work. Alternatively,
+set `StructuredContent` to a `*JSONValue` (including `JSONNull()` for an explicit
+null), or set `ErrorMessage` to a `*string` with `Success: false`. Exactly one
+of these three result fields must be present; nil `ContentItems` means absent,
+while a non-nil empty slice sends `[]`. `SupportedResultFormat` on tool-call
+params indicates when the runtime supports structured results.
+
+`ThreadGuardianReviewParams.ToolCall` is now a required `ResponseItem`:
+provide the plaintext function/custom tool call to assess. Optional nullable
+`RootEvidence` supplies parent messages through the `GuardianRootEvidenceMessage`
+user/assistant variants. The SDK only forwards this evidence; the application
+owns the review request and decision. `UsedRootEvidence` on the response records
+whether Codex used it.
+
+`ThreadRealtimeStartParams.Voice` is removed. Use `Accounts.VoiceSettingsRead`
+and `VoiceSettingsWrite` for account voice settings. Other additions include
+nullable `ConnectorID` on MCP status listing, `DurationMS` on MCP startup
+notifications, `SavedSideChatIDs` on thread deletion, `AdditionalContextLimit`
+on MCP hook handlers, wellbeing results with typed double scores, and image
+metadata maps. These changes do not expand the live scenario guarantee.
+
 At the `rust-v0.173.0` baseline, `ThreadGuardianReviewResponse.Assessment`
 becomes a required `ThreadGuardianAssessment` value. Replace nullable-pointer
 construction and reads with direct struct access; missing or null assessments

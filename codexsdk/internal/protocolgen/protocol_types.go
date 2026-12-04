@@ -226,7 +226,7 @@ func validateGeneratedFieldNames(fields []FieldPlan, reserved ...string) error {
 }
 
 func needsCustomStructMarshal(typ TypePlan) bool {
-	if typ.OpenDynamicProperties {
+	if typ.OpenDynamicProperties || typ.ExclusiveObject != nil {
 		return true
 	}
 	for _, field := range typ.Fields {
@@ -351,6 +351,8 @@ func classifyGeneratedDefinition(schema *Schema) generatedDefinitionKind {
 	switch {
 	case schema == nil:
 		return generatedDefinitionUnsupported
+	case exclusiveObjectShape(schema) != nil:
+		return generatedDefinitionStruct
 	case isTaggedUnionDefinitionSchema(schema):
 		return generatedDefinitionTaggedUnion
 	case isMixedUnionDefinitionSchema(schema):
@@ -1286,6 +1288,16 @@ func definitionObjectTypePlan(parent TypePlan, name string, schema *Schema, reso
 		Stability:             parent.Stability,
 		TypeName:              typeName,
 	}
+	if shape := exclusiveObjectShape(schema); shape != nil {
+		typ.Kind = TypePlanObjectStructCandidate
+		if err := planExclusiveObjectFields(&typ, shape); err != nil {
+			return TypePlan{}, err
+		}
+		for i := range typ.Fields {
+			typ.Fields[i] = resolver.ResolveField(typ.Fields[i])
+		}
+		return typ, nil
+	}
 	switch {
 	case schema.Type.Only("object") && len(schema.Properties) > 0:
 		typ.Kind = TypePlanObjectStructCandidate
@@ -1887,10 +1899,7 @@ func variantDiscriminator(schema *Schema) (fieldName string, value string, err e
 		if !required[name] || property == nil || !property.Type.Only("string") || len(property.Enum) != 1 {
 			continue
 		}
-		switch name {
-		case "type", "method", "kind", "mode", "handlerType":
-			candidates = append(candidates, name)
-		}
+		candidates = append(candidates, name)
 	}
 	sort.Strings(candidates)
 	if len(candidates) != 1 {
@@ -2313,7 +2322,7 @@ func writeStructType(out *bytes.Buffer, typ TypePlan) {
 			fieldGoName(field.FieldName),
 			generatedGoType(field.GoType),
 			field.FieldName,
-			jsonTagOmitEmpty(field),
+			structJSONTagOmit(typ, field),
 		)
 	}
 	if typ.OpenDynamicProperties {
@@ -2344,6 +2353,7 @@ func writeStructMarshal(out *bytes.Buffer, typ TypePlan, fields []FieldPlan) {
 	}
 	out.WriteString("\n")
 	fmt.Fprintf(out, "func (value %s) MarshalJSON() ([]byte, error) {\n", typ.TypeName)
+	writeExclusiveObjectValidation(out, typ, "value", "encode ", "nil, ")
 	for _, field := range fields {
 		writeIntegerEnumValidation(out, field, "value."+fieldGoName(field.FieldName), "encode "+typ.TypeName+"."+field.FieldName, "nil, ")
 	}
@@ -3555,6 +3565,7 @@ func writeStructDecoder(out *bytes.Buffer, typ TypePlan, fields []FieldPlan) {
 	for _, field := range fields {
 		writeFieldDecoder(out, typ, field)
 	}
+	writeExclusiveObjectValidation(out, typ, "decoded", "decode ", "")
 	if typ.OpenDynamicProperties {
 		out.WriteString("\tdecoded.DynamicProperties = cloneJSONValueMap(fields)\n")
 	} else {
@@ -3749,4 +3760,11 @@ func writeIntegerEnumValidation(out *bytes.Buffer, field FieldPlan, target, path
 		condition = guard + " && (" + condition + ")"
 	}
 	fmt.Fprintf(out, "\tif %s {\n\t\treturn %sfmt.Errorf(%q)\n\t}\n", condition, errorPrefix, path+": invalid integer enum value")
+}
+
+func structJSONTagOmit(typ TypePlan, field FieldPlan) string {
+	if typ.ExclusiveObject != nil && !field.Required && strings.HasPrefix(field.GoType, "[]") {
+		return ",omitzero"
+	}
+	return jsonTagOmitEmpty(field)
 }

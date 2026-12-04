@@ -496,6 +496,22 @@ func (f Accounts) UsageRead(ctx context.Context, params ...*protocolv2.Nullable[
 	return response, nil
 }
 
+func (f Accounts) VoiceSettingsRead(ctx context.Context) (protocolv2.AccountVoiceSettingsReadResponse, error) {
+	var response protocolv2.AccountVoiceSettingsReadResponse
+	if err := f.client.callProtocolNoParams(ctx, protocolv2.MethodAccountVoiceSettingsRead, &response); err != nil {
+		return protocolv2.AccountVoiceSettingsReadResponse{}, err
+	}
+	return response, nil
+}
+
+func (f Accounts) VoiceSettingsWrite(ctx context.Context, params protocolv2.AccountVoiceSettingsWriteParams) (protocolv2.AccountVoiceSettingsWriteResponse, error) {
+	var response protocolv2.AccountVoiceSettingsWriteResponse
+	if err := f.client.callProtocol(ctx, protocolv2.MethodAccountVoiceSettingsWrite, params, &response); err != nil {
+		return protocolv2.AccountVoiceSettingsWriteResponse{}, err
+	}
+	return response, nil
+}
+
 func (f Accounts) WorkspaceMessagesRead(ctx context.Context) (protocolv2.GetWorkspaceMessagesResponse, error) {
 	var response protocolv2.GetWorkspaceMessagesResponse
 	if err := f.client.callProtocolNoParams(ctx, protocolv2.MethodAccountWorkspaceMessagesRead, &response); err != nil {

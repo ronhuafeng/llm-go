@@ -13,6 +13,14 @@ changes may occur in minor releases.
 
 #### Added
 
+- Synchronize the App Server protocol with Codex `rust-v0.174.0`
+  (`2d42293d1d32079068f1e4ed8aa70fdbf146ec01`), adding account voice settings,
+  structured/error dynamic-tool results, Guardian root evidence and tool-call
+  selection, wellbeing scores, image metadata and additional optional filters.
+  Preserve `DynamicToolCallResponse` as an alias of `DynamicToolCallResult`.
+  Guardian review now requires `ToolCall`; realtime Start removes `Voice`.
+  See the SDK README for migration. Existing live scenarios remain required.
+
 - Synchronize the App Server protocol with Codex `rust-v0.173.0`
   (`fcff6f6317b59220fa4a928b10c8f75cc706960d`), adding hook failure policy,
   startup OAuth target selection, and optional nullable filesystem size.

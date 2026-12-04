@@ -111,6 +111,7 @@ func LoadSchema(path string) (*Schema, error) {
 }
 
 type Schema struct {
+	Const                json.RawMessage
 	Bool                 *bool
 	AdditionalProperties AdditionalProperties
 	AllOf                []*Schema
@@ -169,6 +170,7 @@ func (s *Schema) UnmarshalJSON(data []byte) error {
 		AdditionalProperties AdditionalProperties  `json:"additionalProperties"`
 		AllOf                []*Schema             `json:"allOf"`
 		AnyOf                []*Schema             `json:"anyOf"`
+		Const                json.RawMessage       `json:"const"`
 		Default              SchemaKeywordPresence `json:"default"`
 		Definitions          map[string]*Schema    `json:"definitions"`
 		Description          string                `json:"description"`
@@ -189,6 +191,7 @@ func (s *Schema) UnmarshalJSON(data []byte) error {
 	if err := json.Unmarshal(data, &object); err != nil {
 		return err
 	}
+	s.Const = object.Const
 	s.Bool = nil
 	s.AdditionalProperties = object.AdditionalProperties
 	s.AllOf = object.AllOf
@@ -255,7 +258,7 @@ func (s *Schema) IsUnconstrained() bool {
 	if s.IsTrueSchema() {
 		return true
 	}
-	return s.Ref == "" && s.Type.Values == nil && s.Enum == nil &&
+	return len(s.Const) == 0 && s.Ref == "" && s.Type.Values == nil && s.Enum == nil &&
 		s.AnyOf == nil && s.OneOf == nil && len(s.AllOf) == 0 &&
 		len(s.Properties) == 0 && len(s.Required) == 0 && s.Items == nil &&
 		!s.AdditionalProperties.Present && s.Format == "" && s.Minimum == nil && s.MinItems == nil && s.MinLength == nil &&

@@ -65,6 +65,8 @@ const (
 	MethodAccountSendAddCreditsNudgeEmail         = "account/sendAddCreditsNudgeEmail"
 	MethodAccountUpdated                          = "account/updated"
 	MethodAccountUsageRead                        = "account/usage/read"
+	MethodAccountVoiceSettingsRead                = "account/voiceSettings/read"
+	MethodAccountVoiceSettingsWrite               = "account/voiceSettings/write"
 	MethodAccountWorkspaceMessagesRead            = "account/workspaceMessages/read"
 	MethodAccountSessionList                      = "accountSession/list"
 	MethodAccountSessionSwitch                    = "accountSession/switch"
@@ -578,6 +580,30 @@ var methodRegistry = map[string]MethodInfo{
 		ResponseSchemaStatus:  ResponseSchemaStatusDeclared,
 		FacadeTarget:          "Accounts().UsageRead",
 		Stability:             MethodStabilityStable,
+	},
+	MethodAccountVoiceSettingsRead: {
+		Method:                MethodAccountVoiceSettingsRead,
+		Direction:             MethodDirectionClientToServer,
+		Kind:                  MethodKindRequest,
+		Family:                "account",
+		ParamsOrPayloadSchema: "",
+		ParamsOptional:        true,
+		ParamsNullable:        true,
+		ResponseSchema:        "v2/AccountVoiceSettingsReadResponse.json",
+		ResponseSchemaStatus:  ResponseSchemaStatusDeclared,
+		FacadeTarget:          "Accounts().VoiceSettingsRead",
+		Stability:             MethodStabilityExperimental,
+	},
+	MethodAccountVoiceSettingsWrite: {
+		Method:                MethodAccountVoiceSettingsWrite,
+		Direction:             MethodDirectionClientToServer,
+		Kind:                  MethodKindRequest,
+		Family:                "account",
+		ParamsOrPayloadSchema: "AccountVoiceSettingsWriteParams",
+		ResponseSchema:        "v2/AccountVoiceSettingsWriteResponse.json",
+		ResponseSchemaStatus:  ResponseSchemaStatusDeclared,
+		FacadeTarget:          "Accounts().VoiceSettingsWrite",
+		Stability:             MethodStabilityExperimental,
 	},
 	MethodAccountWorkspaceMessagesRead: {
 		Method:                MethodAccountWorkspaceMessagesRead,
