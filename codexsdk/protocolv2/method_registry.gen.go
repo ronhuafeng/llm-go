@@ -68,6 +68,7 @@ const (
 	MethodAccountVoiceSettingsRead                = "account/voiceSettings/read"
 	MethodAccountVoiceSettingsWrite               = "account/voiceSettings/write"
 	MethodAccountWorkspaceMessagesRead            = "account/workspaceMessages/read"
+	MethodAccountSessionAdd                       = "accountSession/add"
 	MethodAccountSessionList                      = "accountSession/list"
 	MethodAccountSessionSwitch                    = "accountSession/switch"
 	MethodAppInstalled                            = "app/installed"
@@ -108,6 +109,7 @@ const (
 	MethodFSChanged                               = "fs/changed"
 	MethodFSCopy                                  = "fs/copy"
 	MethodFSCreateDirectory                       = "fs/createDirectory"
+	MethodFSCreateUniqueDirectory                 = "fs/createUniqueDirectory"
 	MethodFSGetMetadata                           = "fs/getMetadata"
 	MethodFSReadDirectory                         = "fs/readDirectory"
 	MethodFSReadFile                              = "fs/readFile"
@@ -233,6 +235,7 @@ const (
 	MethodThreadDecrementElicitation              = "thread/decrement_elicitation"
 	MethodThreadDelete                            = "thread/delete"
 	MethodThreadDeleted                           = "thread/deleted"
+	MethodThreadEnvironmentAttach                 = "thread/environment/attach"
 	MethodThreadEnvironmentConnected              = "thread/environment/connected"
 	MethodThreadEnvironmentDisconnected           = "thread/environment/disconnected"
 	MethodThreadFork                              = "thread/fork"
@@ -242,6 +245,7 @@ const (
 	MethodThreadGoalSet                           = "thread/goal/set"
 	MethodThreadGoalUpdated                       = "thread/goal/updated"
 	MethodThreadGuardianReview                    = "thread/guardianReview"
+	MethodThreadImagesRead                        = "thread/images/read"
 	MethodThreadIncrementElicitation              = "thread/increment_elicitation"
 	MethodThreadInjectItems                       = "thread/inject_items"
 	MethodThreadItemsList                         = "thread/items/list"
@@ -250,6 +254,7 @@ const (
 	MethodThreadLoadedList                        = "thread/loaded/list"
 	MethodThreadMemoryRead                        = "thread/memory/read"
 	MethodThreadMemoryModeSet                     = "thread/memoryMode/set"
+	MethodThreadMetadataList                      = "thread/metadata/list"
 	MethodThreadMetadataUpdate                    = "thread/metadata/update"
 	MethodThreadNameSet                           = "thread/name/set"
 	MethodThreadNameUpdated                       = "thread/name/updated"
@@ -290,6 +295,7 @@ const (
 	MethodThreadReverted                          = "thread/reverted"
 	MethodThreadSample                            = "thread/sample"
 	MethodThreadSampleCancel                      = "thread/sample/cancel"
+	MethodThreadSampleTextDelta                   = "thread/sample/textDelta"
 	MethodThreadSearch                            = "thread/search"
 	MethodThreadSearchCancel                      = "thread/search/cancel"
 	MethodThreadSearchPartial                     = "thread/search/partial"
@@ -586,7 +592,7 @@ var methodRegistry = map[string]MethodInfo{
 		Direction:             MethodDirectionClientToServer,
 		Kind:                  MethodKindRequest,
 		Family:                "account",
-		ParamsOrPayloadSchema: "",
+		ParamsOrPayloadSchema: "AccountVoiceSettingsReadParams",
 		ParamsOptional:        true,
 		ParamsNullable:        true,
 		ResponseSchema:        "v2/AccountVoiceSettingsReadResponse.json",
@@ -617,6 +623,17 @@ var methodRegistry = map[string]MethodInfo{
 		ResponseSchemaStatus:  ResponseSchemaStatusDeclared,
 		FacadeTarget:          "Accounts().WorkspaceMessagesRead",
 		Stability:             MethodStabilityStable,
+	},
+	MethodAccountSessionAdd: {
+		Method:                MethodAccountSessionAdd,
+		Direction:             MethodDirectionClientToServer,
+		Kind:                  MethodKindRequest,
+		Family:                "accountSession",
+		ParamsOrPayloadSchema: "AccountSessionsAddParams",
+		ResponseSchema:        "v2/AccountSessionsAddResponse.json",
+		ResponseSchemaStatus:  ResponseSchemaStatusDeclared,
+		FacadeTarget:          "AccountSession().Add",
+		Stability:             MethodStabilityExperimental,
 	},
 	MethodAccountSessionList: {
 		Method:                MethodAccountSessionList,
@@ -1063,6 +1080,17 @@ var methodRegistry = map[string]MethodInfo{
 		ResponseSchemaStatus:  ResponseSchemaStatusDeclared,
 		FacadeTarget:          "FS().CreateDirectory",
 		Stability:             MethodStabilityStable,
+	},
+	MethodFSCreateUniqueDirectory: {
+		Method:                MethodFSCreateUniqueDirectory,
+		Direction:             MethodDirectionClientToServer,
+		Kind:                  MethodKindRequest,
+		Family:                "fs",
+		ParamsOrPayloadSchema: "FsCreateUniqueDirectoryParams",
+		ResponseSchema:        "v2/FsCreateUniqueDirectoryResponse.json",
+		ResponseSchemaStatus:  ResponseSchemaStatusDeclared,
+		FacadeTarget:          "FS().CreateUniqueDirectory",
+		Stability:             MethodStabilityExperimental,
 	},
 	MethodFSGetMetadata: {
 		Method:                MethodFSGetMetadata,
@@ -2449,6 +2477,17 @@ var methodRegistry = map[string]MethodInfo{
 		FacadeTarget:          "ServerNotifications().ThreadDeleted",
 		Stability:             MethodStabilityStable,
 	},
+	MethodThreadEnvironmentAttach: {
+		Method:                MethodThreadEnvironmentAttach,
+		Direction:             MethodDirectionClientToServer,
+		Kind:                  MethodKindRequest,
+		Family:                "thread",
+		ParamsOrPayloadSchema: "ThreadEnvironmentAttachParams",
+		ResponseSchema:        "v2/ThreadEnvironmentAttachResponse.json",
+		ResponseSchemaStatus:  ResponseSchemaStatusDeclared,
+		FacadeTarget:          "Threads().EnvironmentAttach",
+		Stability:             MethodStabilityExperimental,
+	},
 	MethodThreadEnvironmentConnected: {
 		Method:                MethodThreadEnvironmentConnected,
 		Direction:             MethodDirectionServerToClient,
@@ -2548,6 +2587,17 @@ var methodRegistry = map[string]MethodInfo{
 		FacadeTarget:          "Threads().GuardianReview",
 		Stability:             MethodStabilityExperimental,
 	},
+	MethodThreadImagesRead: {
+		Method:                MethodThreadImagesRead,
+		Direction:             MethodDirectionClientToServer,
+		Kind:                  MethodKindRequest,
+		Family:                "thread",
+		ParamsOrPayloadSchema: "ThreadImageReadParams",
+		ResponseSchema:        "v2/ThreadImageReadResponse.json",
+		ResponseSchemaStatus:  ResponseSchemaStatusDeclared,
+		FacadeTarget:          "Threads().ImagesRead",
+		Stability:             MethodStabilityExperimental,
+	},
 	MethodThreadIncrementElicitation: {
 		Method:                MethodThreadIncrementElicitation,
 		Direction:             MethodDirectionClientToServer,
@@ -2634,6 +2684,17 @@ var methodRegistry = map[string]MethodInfo{
 		ResponseSchema:        "v2/ThreadMemoryModeSetResponse.json",
 		ResponseSchemaStatus:  ResponseSchemaStatusDeclared,
 		FacadeTarget:          "Threads().MemoryModeSet",
+		Stability:             MethodStabilityExperimental,
+	},
+	MethodThreadMetadataList: {
+		Method:                MethodThreadMetadataList,
+		Direction:             MethodDirectionClientToServer,
+		Kind:                  MethodKindRequest,
+		Family:                "thread",
+		ParamsOrPayloadSchema: "ThreadMetadataListParams",
+		ResponseSchema:        "v2/ThreadMetadataListResponse.json",
+		ResponseSchemaStatus:  ResponseSchemaStatusDeclared,
+		FacadeTarget:          "Threads().MetadataList",
 		Stability:             MethodStabilityExperimental,
 	},
 	MethodThreadMetadataUpdate: {
@@ -3075,6 +3136,17 @@ var methodRegistry = map[string]MethodInfo{
 		ResponseSchemaStatus:  ResponseSchemaStatusDeclared,
 		FacadeTarget:          "Threads().SampleCancel",
 		Stability:             MethodStabilityExperimental,
+	},
+	MethodThreadSampleTextDelta: {
+		Method:                MethodThreadSampleTextDelta,
+		Direction:             MethodDirectionServerToClient,
+		Kind:                  MethodKindNotification,
+		Family:                "thread",
+		ParamsOrPayloadSchema: "ThreadSampleTextDeltaNotification",
+		ResponseSchema:        "",
+		ResponseSchemaStatus:  ResponseSchemaStatusNotApplicable,
+		FacadeTarget:          "ServerNotifications().ThreadSampleTextDelta",
+		Stability:             MethodStabilityStable,
 	},
 	MethodThreadSearch: {
 		Method:                MethodThreadSearch,

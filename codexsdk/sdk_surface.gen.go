@@ -324,6 +324,14 @@ func (c *Client) WindowsSandbox() WindowsSandbox {
 	return WindowsSandbox{client: c}
 }
 
+func (f AccountSession) Add(ctx context.Context, params protocolv2.AccountSessionsAddParams) (protocolv2.AccountSessionsAddResponse, error) {
+	var response protocolv2.AccountSessionsAddResponse
+	if err := f.client.callProtocol(ctx, protocolv2.MethodAccountSessionAdd, params, &response); err != nil {
+		return protocolv2.AccountSessionsAddResponse{}, err
+	}
+	return response, nil
+}
+
 func (f AccountSession) List(ctx context.Context, params protocolv2.AccountSessionsListParams) (protocolv2.AccountSessionsResponse, error) {
 	var response protocolv2.AccountSessionsResponse
 	if err := f.client.callProtocol(ctx, protocolv2.MethodAccountSessionList, params, &response); err != nil {
@@ -499,6 +507,21 @@ func (f Accounts) UsageRead(ctx context.Context, params ...*protocolv2.Nullable[
 func (f Accounts) VoiceSettingsRead(ctx context.Context) (protocolv2.AccountVoiceSettingsReadResponse, error) {
 	var response protocolv2.AccountVoiceSettingsReadResponse
 	if err := f.client.callProtocolNoParams(ctx, protocolv2.MethodAccountVoiceSettingsRead, &response); err != nil {
+		return protocolv2.AccountVoiceSettingsReadResponse{}, err
+	}
+	return response, nil
+}
+
+func (f Accounts) VoiceSettingsReadWithParams(ctx context.Context, params ...*protocolv2.Nullable[protocolv2.AccountVoiceSettingsReadParams]) (protocolv2.AccountVoiceSettingsReadResponse, error) {
+	var response protocolv2.AccountVoiceSettingsReadResponse
+	if len(params) > 1 {
+		return response, fmt.Errorf("codexsdk: account/voiceSettings/read accepts at most one params value")
+	}
+	var supplied any
+	if len(params) == 1 {
+		supplied = params[0]
+	}
+	if err := f.client.callProtocol(ctx, protocolv2.MethodAccountVoiceSettingsRead, supplied, &response); err != nil {
 		return protocolv2.AccountVoiceSettingsReadResponse{}, err
 	}
 	return response, nil
@@ -708,6 +731,14 @@ func (f FS) CreateDirectory(ctx context.Context, params protocolv2.FsCreateDirec
 	var response protocolv2.FsCreateDirectoryResponse
 	if err := f.client.callProtocol(ctx, protocolv2.MethodFSCreateDirectory, params, &response); err != nil {
 		return protocolv2.FsCreateDirectoryResponse{}, err
+	}
+	return response, nil
+}
+
+func (f FS) CreateUniqueDirectory(ctx context.Context, params protocolv2.FsCreateUniqueDirectoryParams) (protocolv2.FsCreateUniqueDirectoryResponse, error) {
+	var response protocolv2.FsCreateUniqueDirectoryResponse
+	if err := f.client.callProtocol(ctx, protocolv2.MethodFSCreateUniqueDirectory, params, &response); err != nil {
+		return protocolv2.FsCreateUniqueDirectoryResponse{}, err
 	}
 	return response, nil
 }
@@ -1406,6 +1437,14 @@ func (f Threads) Delete(ctx context.Context, params protocolv2.ThreadDeleteParam
 	return response, nil
 }
 
+func (f Threads) EnvironmentAttach(ctx context.Context, params protocolv2.ThreadEnvironmentAttachParams) (protocolv2.ThreadEnvironmentAttachResponse, error) {
+	var response protocolv2.ThreadEnvironmentAttachResponse
+	if err := f.client.callProtocol(ctx, protocolv2.MethodThreadEnvironmentAttach, params, &response); err != nil {
+		return protocolv2.ThreadEnvironmentAttachResponse{}, err
+	}
+	return response, nil
+}
+
 func (f Threads) Fork(ctx context.Context, params protocolv2.ThreadForkParams) (protocolv2.ThreadForkResponse, error) {
 	var response protocolv2.ThreadForkResponse
 	if err := f.client.callProtocol(ctx, protocolv2.MethodThreadFork, params, &response); err != nil {
@@ -1446,6 +1485,14 @@ func (f Threads) GuardianReview(ctx context.Context, params protocolv2.ThreadGua
 	return response, nil
 }
 
+func (f Threads) ImagesRead(ctx context.Context, params protocolv2.ThreadImageReadParams) (protocolv2.ThreadImageReadResponse, error) {
+	var response protocolv2.ThreadImageReadResponse
+	if err := f.client.callProtocol(ctx, protocolv2.MethodThreadImagesRead, params, &response); err != nil {
+		return protocolv2.ThreadImageReadResponse{}, err
+	}
+	return response, nil
+}
+
 func (f Threads) IncrementElicitation(ctx context.Context, params protocolv2.ThreadIncrementElicitationParams) (protocolv2.ThreadIncrementElicitationResponse, error) {
 	var response protocolv2.ThreadIncrementElicitationResponse
 	if err := f.client.callProtocol(ctx, protocolv2.MethodThreadIncrementElicitation, params, &response); err != nil {
@@ -1464,16 +1511,58 @@ func (f Threads) InjectItems(ctx context.Context, params protocolv2.ThreadInject
 
 func (f Threads) ItemsList(ctx context.Context, params protocolv2.ThreadItemsListParams) (protocolv2.ThreadItemsListResponse, error) {
 	var response protocolv2.ThreadItemsListResponse
+	if err := f.client.checkOpen(); err != nil {
+		return response, err
+	}
+	if params.DeferImages != nil && *params.DeferImages {
+		return response, fmt.Errorf("codexsdk: use ItemsListExtended for deferred images")
+	}
 	if err := f.client.callProtocol(ctx, protocolv2.MethodThreadItemsList, params, &response); err != nil {
 		return protocolv2.ThreadItemsListResponse{}, err
 	}
 	return response, nil
 }
 
+// ItemsListExtended reads the experimental history view; set DeferImages to receive image references.
+func (f Threads) ItemsListExtended(ctx context.Context, params protocolv2.ThreadItemsListParams) (protocolv2.ThreadItemsListResponseExtended, error) {
+	var response protocolv2.ThreadItemsListResponseExtended
+	if err := f.client.checkOpen(); err != nil {
+		return response, err
+	}
+	if !f.client.experimentalAPIEnabled() {
+		return response, fmt.Errorf("codexsdk: extended history requires ClientCapabilities.ExperimentalAPI")
+	}
+	if err := f.client.callProtocol(ctx, protocolv2.MethodThreadItemsList, params, &response); err != nil {
+		return protocolv2.ThreadItemsListResponseExtended{}, err
+	}
+	return response, nil
+}
+
 func (f Threads) ItemsRead(ctx context.Context, params protocolv2.ThreadItemsReadParams) (protocolv2.ThreadItemsReadResponse, error) {
 	var response protocolv2.ThreadItemsReadResponse
+	if err := f.client.checkOpen(); err != nil {
+		return response, err
+	}
+	if params.DeferImages != nil && *params.DeferImages {
+		return response, fmt.Errorf("codexsdk: use ItemsReadExtended for deferred images")
+	}
 	if err := f.client.callProtocol(ctx, protocolv2.MethodThreadItemsRead, params, &response); err != nil {
 		return protocolv2.ThreadItemsReadResponse{}, err
+	}
+	return response, nil
+}
+
+// ItemsReadExtended reads the experimental history view; set DeferImages to receive image references.
+func (f Threads) ItemsReadExtended(ctx context.Context, params protocolv2.ThreadItemsReadParams) (protocolv2.ThreadItemsReadResponseExtended, error) {
+	var response protocolv2.ThreadItemsReadResponseExtended
+	if err := f.client.checkOpen(); err != nil {
+		return response, err
+	}
+	if !f.client.experimentalAPIEnabled() {
+		return response, fmt.Errorf("codexsdk: extended history requires ClientCapabilities.ExperimentalAPI")
+	}
+	if err := f.client.callProtocol(ctx, protocolv2.MethodThreadItemsRead, params, &response); err != nil {
+		return protocolv2.ThreadItemsReadResponseExtended{}, err
 	}
 	return response, nil
 }
@@ -1506,6 +1595,14 @@ func (f Threads) MemoryRead(ctx context.Context, params protocolv2.ThreadMemoryR
 	var response protocolv2.ThreadMemoryReadResponse
 	if err := f.client.callProtocol(ctx, protocolv2.MethodThreadMemoryRead, params, &response); err != nil {
 		return protocolv2.ThreadMemoryReadResponse{}, err
+	}
+	return response, nil
+}
+
+func (f Threads) MetadataList(ctx context.Context, params protocolv2.ThreadMetadataListParams) (protocolv2.ThreadMetadataListResponse, error) {
+	var response protocolv2.ThreadMetadataListResponse
+	if err := f.client.callProtocol(ctx, protocolv2.MethodThreadMetadataList, params, &response); err != nil {
+		return protocolv2.ThreadMetadataListResponse{}, err
 	}
 	return response, nil
 }
@@ -1776,8 +1873,29 @@ func (f Threads) TimelineList(ctx context.Context, params protocolv2.ThreadTimel
 
 func (f Threads) TurnsList(ctx context.Context, params protocolv2.ThreadTurnsListParams) (protocolv2.ThreadTurnsListResponse, error) {
 	var response protocolv2.ThreadTurnsListResponse
+	if err := f.client.checkOpen(); err != nil {
+		return response, err
+	}
+	if params.DeferImages != nil && *params.DeferImages {
+		return response, fmt.Errorf("codexsdk: use TurnsListExtended for deferred images")
+	}
 	if err := f.client.callProtocol(ctx, protocolv2.MethodThreadTurnsList, params, &response); err != nil {
 		return protocolv2.ThreadTurnsListResponse{}, err
+	}
+	return response, nil
+}
+
+// TurnsListExtended reads the experimental history view; set DeferImages to receive image references.
+func (f Threads) TurnsListExtended(ctx context.Context, params protocolv2.ThreadTurnsListParams) (protocolv2.ThreadTurnsListResponseExtended, error) {
+	var response protocolv2.ThreadTurnsListResponseExtended
+	if err := f.client.checkOpen(); err != nil {
+		return response, err
+	}
+	if !f.client.experimentalAPIEnabled() {
+		return response, fmt.Errorf("codexsdk: extended history requires ClientCapabilities.ExperimentalAPI")
+	}
+	if err := f.client.callProtocol(ctx, protocolv2.MethodThreadTurnsList, params, &response); err != nil {
+		return protocolv2.ThreadTurnsListResponseExtended{}, err
 	}
 	return response, nil
 }

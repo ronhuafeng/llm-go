@@ -254,12 +254,13 @@ func TestGeneratedDefinitionSourcesStayCanonical(t *testing.T) {
 
 	byName := map[string]source{}
 	selectedCount := 0
-	for _, typ := range plan.Types {
+	lowered := lowerTaggedChoices(plan)
+	for index, typ := range plan.Types {
 		if typ.Schema == nil || len(typ.Schema.Definitions) == 0 {
 			continue
 		}
 		for name, schema := range typ.Schema.Definitions {
-			kind, ok := selectedGeneratedDefinitionKindForTest(typ, name, schema)
+			kind, ok := selectedGeneratedDefinitionKindForTest(typ, name, lowered.Types[index].Schema.Definitions[name])
 			if !ok {
 				continue
 			}
@@ -630,6 +631,7 @@ func TestSelectGeneratedTaggedUnions(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	lowered := lowerTaggedChoices(plan)
 	seen := map[string]bool{}
 	for _, union := range unions {
 		if union.TypeName == "" || union.SchemaPath == "" || union.Discriminator == "" {
@@ -639,7 +641,7 @@ func TestSelectGeneratedTaggedUnions(t *testing.T) {
 			t.Fatalf("generated tagged union %s appears more than once", union.TypeName)
 		}
 		seen[union.TypeName] = true
-		schema := schemaForGeneratedPlanPath(plan, union.SchemaPath)
+		schema := schemaForGeneratedPlanPath(lowered, union.SchemaPath)
 		if schema == nil || len(schema.OneOf) == 0 {
 			t.Fatalf("generated tagged union %s source %s is not a oneOf schema", union.TypeName, union.SchemaPath)
 		}

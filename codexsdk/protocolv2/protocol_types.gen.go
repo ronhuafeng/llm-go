@@ -39,6 +39,8 @@ func init() {
 
 func decodeWireProtocolValue(data []byte, target any, role wirejson.Role) error {
 	switch typed := target.(type) {
+	case *AccountSessionsAddResponse:
+		return decodeWireMessageRoot(data, typed, role, wireMessageRoleServerObservation)
 	case *AccountSessionsResponse:
 		return decodeWireMessageRoot(data, typed, role, wireMessageRoleServerObservation)
 	case *AccountSessionsSwitchResponse:
@@ -122,6 +124,8 @@ func decodeWireProtocolValue(data []byte, target any, role wirejson.Role) error 
 	case *FsCopyResponse:
 		return decodeWireMessageRoot(data, typed, role, wireMessageRoleServerObservation)
 	case *FsCreateDirectoryResponse:
+		return decodeWireMessageRoot(data, typed, role, wireMessageRoleServerObservation)
+	case *FsCreateUniqueDirectoryResponse:
 		return decodeWireMessageRoot(data, typed, role, wireMessageRoleServerObservation)
 	case *FsGetMetadataResponse:
 		return decodeWireMessageRoot(data, typed, role, wireMessageRoleServerObservation)
@@ -315,6 +319,8 @@ func decodeWireProtocolValue(data []byte, target any, role wirejson.Role) error 
 		return decodeWireMessageRoot(data, typed, role, wireMessageRoleServerObservation)
 	case *ThreadDeleteResponse:
 		return decodeWireMessageRoot(data, typed, role, wireMessageRoleServerObservation)
+	case *ThreadEnvironmentAttachResponse:
+		return decodeWireMessageRoot(data, typed, role, wireMessageRoleServerObservation)
 	case *ThreadForkResponse:
 		return decodeWireMessageRoot(data, typed, role, wireMessageRoleServerObservation)
 	case *ThreadGoalClearResponse:
@@ -325,13 +331,19 @@ func decodeWireProtocolValue(data []byte, target any, role wirejson.Role) error 
 		return decodeWireMessageRoot(data, typed, role, wireMessageRoleServerObservation)
 	case *ThreadGuardianReviewResponse:
 		return decodeWireMessageRoot(data, typed, role, wireMessageRoleServerObservation)
+	case *ThreadImageReadResponse:
+		return decodeWireMessageRoot(data, typed, role, wireMessageRoleServerObservation)
 	case *ThreadIncrementElicitationResponse:
 		return decodeWireMessageRoot(data, typed, role, wireMessageRoleServerObservation)
 	case *ThreadInjectItemsResponse:
 		return decodeWireMessageRoot(data, typed, role, wireMessageRoleServerObservation)
 	case *ThreadItemsListResponse:
 		return decodeWireMessageRoot(data, typed, role, wireMessageRoleServerObservation)
+	case *ThreadItemsListResponseExtended:
+		return decodeWireMessageRoot(data, typed, role, wireMessageRoleServerObservation)
 	case *ThreadItemsReadResponse:
+		return decodeWireMessageRoot(data, typed, role, wireMessageRoleServerObservation)
+	case *ThreadItemsReadResponseExtended:
 		return decodeWireMessageRoot(data, typed, role, wireMessageRoleServerObservation)
 	case *ThreadListResponse:
 		return decodeWireMessageRoot(data, typed, role, wireMessageRoleServerObservation)
@@ -340,6 +352,8 @@ func decodeWireProtocolValue(data []byte, target any, role wirejson.Role) error 
 	case *ThreadMemoryModeSetResponse:
 		return decodeWireMessageRoot(data, typed, role, wireMessageRoleServerObservation)
 	case *ThreadMemoryReadResponse:
+		return decodeWireMessageRoot(data, typed, role, wireMessageRoleServerObservation)
+	case *ThreadMetadataListResponse:
 		return decodeWireMessageRoot(data, typed, role, wireMessageRoleServerObservation)
 	case *ThreadMetadataUpdateResponse:
 		return decodeWireMessageRoot(data, typed, role, wireMessageRoleServerObservation)
@@ -412,6 +426,8 @@ func decodeWireProtocolValue(data []byte, target any, role wirejson.Role) error 
 	case *ThreadTimelineListResponse:
 		return decodeWireMessageRoot(data, typed, role, wireMessageRoleServerObservation)
 	case *ThreadTurnsListResponse:
+		return decodeWireMessageRoot(data, typed, role, wireMessageRoleServerObservation)
+	case *ThreadTurnsListResponseExtended:
 		return decodeWireMessageRoot(data, typed, role, wireMessageRoleServerObservation)
 	case *ThreadUnarchiveResponse:
 		return decodeWireMessageRoot(data, typed, role, wireMessageRoleServerObservation)
@@ -1273,6 +1289,82 @@ func (value *AutoReviewDecisionSource) UnmarshalJSON(data []byte) error {
 	parsed := AutoReviewDecisionSource(raw)
 	if !parsed.IsValid() {
 		return invalidEnumValue("AutoReviewDecisionSource", raw)
+	}
+	*value = parsed
+	return nil
+}
+
+type AutomationDeleteStatus string
+
+const (
+	AutomationDeleteStatusDeleted  AutomationDeleteStatus = "deleted"
+	AutomationDeleteStatusNotFound AutomationDeleteStatus = "not_found"
+)
+
+func (value AutomationDeleteStatus) IsValid() bool {
+	switch value {
+	case AutomationDeleteStatusDeleted:
+		return true
+	case AutomationDeleteStatusNotFound:
+		return true
+	default:
+		return false
+	}
+}
+
+func (value AutomationDeleteStatus) MarshalJSON() ([]byte, error) {
+	if !value.IsValid() {
+		return nil, invalidEnumValue("AutomationDeleteStatus", string(value))
+	}
+	return json.Marshal(string(value))
+}
+
+func (value *AutomationDeleteStatus) UnmarshalJSON(data []byte) error {
+	var raw string
+	if err := json.Unmarshal(data, &raw); err != nil {
+		return err
+	}
+	parsed := AutomationDeleteStatus(raw)
+	if !parsed.IsValid() {
+		return invalidEnumValue("AutomationDeleteStatus", raw)
+	}
+	*value = parsed
+	return nil
+}
+
+type AutomationKind string
+
+const (
+	AutomationKindCron      AutomationKind = "cron"
+	AutomationKindHeartbeat AutomationKind = "heartbeat"
+)
+
+func (value AutomationKind) IsValid() bool {
+	switch value {
+	case AutomationKindCron:
+		return true
+	case AutomationKindHeartbeat:
+		return true
+	default:
+		return false
+	}
+}
+
+func (value AutomationKind) MarshalJSON() ([]byte, error) {
+	if !value.IsValid() {
+		return nil, invalidEnumValue("AutomationKind", string(value))
+	}
+	return json.Marshal(string(value))
+}
+
+func (value *AutomationKind) UnmarshalJSON(data []byte) error {
+	var raw string
+	if err := json.Unmarshal(data, &raw); err != nil {
+		return err
+	}
+	parsed := AutomationKind(raw)
+	if !parsed.IsValid() {
+		return invalidEnumValue("AutomationKind", raw)
 	}
 	*value = parsed
 	return nil
@@ -4518,6 +4610,9 @@ const (
 	PlanTypeSelfServeBusinessUsageBased PlanType = "self_serve_business_usage_based"
 	PlanTypeBusiness                    PlanType = "business"
 	PlanTypeEnt26                       PlanType = "ent26"
+	PlanTypeHcConsumption               PlanType = "hc_consumption"
+	PlanTypeLaw                         PlanType = "law"
+	PlanTypeFinserv                     PlanType = "finserv"
 	PlanTypeEnterpriseCbpAutomation     PlanType = "enterprise_cbp_automation"
 	PlanTypeEnterpriseCbpUsageBased     PlanType = "enterprise_cbp_usage_based"
 	PlanTypeEnterprise                  PlanType = "enterprise"
@@ -4552,6 +4647,12 @@ func (value PlanType) IsValid() bool {
 	case PlanTypeBusiness:
 		return true
 	case PlanTypeEnt26:
+		return true
+	case PlanTypeHcConsumption:
+		return true
+	case PlanTypeLaw:
+		return true
+	case PlanTypeFinserv:
 		return true
 	case PlanTypeEnterpriseCbpAutomation:
 		return true
@@ -5919,6 +6020,44 @@ func (value *SortDirection) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+type SpendControlUnit string
+
+const (
+	SpendControlUnitCredit SpendControlUnit = "credit"
+	SpendControlUnitUsd    SpendControlUnit = "usd"
+)
+
+func (value SpendControlUnit) IsValid() bool {
+	switch value {
+	case SpendControlUnitCredit:
+		return true
+	case SpendControlUnitUsd:
+		return true
+	default:
+		return false
+	}
+}
+
+func (value SpendControlUnit) MarshalJSON() ([]byte, error) {
+	if !value.IsValid() {
+		return nil, invalidEnumValue("SpendControlUnit", string(value))
+	}
+	return json.Marshal(string(value))
+}
+
+func (value *SpendControlUnit) UnmarshalJSON(data []byte) error {
+	var raw string
+	if err := json.Unmarshal(data, &raw); err != nil {
+		return err
+	}
+	parsed := SpendControlUnit(raw)
+	if !parsed.IsValid() {
+		return invalidEnumValue("SpendControlUnit", raw)
+	}
+	*value = parsed
+	return nil
+}
+
 type SubAgentActivityKind string
 
 const (
@@ -6657,6 +6796,47 @@ func (value *ThreadStartSource) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+type ThreadTurnMetadataResourceActivity string
+
+const (
+	ThreadTurnMetadataResourceActivityRead    ThreadTurnMetadataResourceActivity = "read"
+	ThreadTurnMetadataResourceActivityCreated ThreadTurnMetadataResourceActivity = "created"
+	ThreadTurnMetadataResourceActivityUpdated ThreadTurnMetadataResourceActivity = "updated"
+)
+
+func (value ThreadTurnMetadataResourceActivity) IsValid() bool {
+	switch value {
+	case ThreadTurnMetadataResourceActivityRead:
+		return true
+	case ThreadTurnMetadataResourceActivityCreated:
+		return true
+	case ThreadTurnMetadataResourceActivityUpdated:
+		return true
+	default:
+		return false
+	}
+}
+
+func (value ThreadTurnMetadataResourceActivity) MarshalJSON() ([]byte, error) {
+	if !value.IsValid() {
+		return nil, invalidEnumValue("ThreadTurnMetadataResourceActivity", string(value))
+	}
+	return json.Marshal(string(value))
+}
+
+func (value *ThreadTurnMetadataResourceActivity) UnmarshalJSON(data []byte) error {
+	var raw string
+	if err := json.Unmarshal(data, &raw); err != nil {
+		return err
+	}
+	parsed := ThreadTurnMetadataResourceActivity(raw)
+	if !parsed.IsValid() {
+		return invalidEnumValue("ThreadTurnMetadataResourceActivity", raw)
+	}
+	*value = parsed
+	return nil
+}
+
 type ThreadUnsubscribeStatus string
 
 const (
@@ -7129,6 +7309,44 @@ func (value *Verbosity) UnmarshalJSON(data []byte) error {
 	parsed := Verbosity(raw)
 	if !parsed.IsValid() {
 		return invalidEnumValue("Verbosity", raw)
+	}
+	*value = parsed
+	return nil
+}
+
+type WebMcpCallKind string
+
+const (
+	WebMcpCallKindListTools  WebMcpCallKind = "listTools"
+	WebMcpCallKindInvokeTool WebMcpCallKind = "invokeTool"
+)
+
+func (value WebMcpCallKind) IsValid() bool {
+	switch value {
+	case WebMcpCallKindListTools:
+		return true
+	case WebMcpCallKindInvokeTool:
+		return true
+	default:
+		return false
+	}
+}
+
+func (value WebMcpCallKind) MarshalJSON() ([]byte, error) {
+	if !value.IsValid() {
+		return nil, invalidEnumValue("WebMcpCallKind", string(value))
+	}
+	return json.Marshal(string(value))
+}
+
+func (value *WebMcpCallKind) UnmarshalJSON(data []byte) error {
+	var raw string
+	if err := json.Unmarshal(data, &raw); err != nil {
+		return err
+	}
+	parsed := WebMcpCallKind(raw)
+	if !parsed.IsValid() {
+		return invalidEnumValue("WebMcpCallKind", raw)
 	}
 	*value = parsed
 	return nil
@@ -7723,10 +7941,13 @@ func (value *AccountSession) unmarshalJSON(data []byte, mode wireDecodeMode) err
 }
 
 type AccountSessionWorkspace struct {
-	AccountID string                                 `json:"accountId"`
-	ImageURL  *Nullable[string]                      `json:"imageUrl,omitempty"`
-	Kind      *Nullable[AccountSessionWorkspaceKind] `json:"kind,omitempty"`
-	Name      *Nullable[string]                      `json:"name,omitempty"`
+	AccountID                   string                                 `json:"accountId"`
+	CanAccessWithSession        *Nullable[bool]                        `json:"canAccessWithSession,omitempty"`
+	ImageURL                    *Nullable[string]                      `json:"imageUrl,omitempty"`
+	IsDeactivated               *bool                                  `json:"isDeactivated,omitempty"`
+	IsFedrampCompliantWorkspace *bool                                  `json:"isFedrampCompliantWorkspace,omitempty"`
+	Kind                        *Nullable[AccountSessionWorkspaceKind] `json:"kind,omitempty"`
+	Name                        *Nullable[string]                      `json:"name,omitempty"`
 }
 
 func (value *AccountSessionWorkspace) UnmarshalJSON(data []byte) error {
@@ -7746,7 +7967,19 @@ func (value *AccountSessionWorkspace) unmarshalJSON(data []byte, mode wireDecode
 	if !seenAccountID {
 		return missingRequiredField("AccountSessionWorkspace.accountId")
 	}
+	_, err = decodeNullableJSONField[bool](fields, "canAccessWithSession", "AccountSessionWorkspace.canAccessWithSession", mode, decodeWireValue[bool], &decoded.CanAccessWithSession)
+	if err != nil {
+		return err
+	}
 	_, err = decodeNullableJSONField[string](fields, "imageUrl", "AccountSessionWorkspace.imageUrl", mode, decodeWireValue[string], &decoded.ImageURL)
+	if err != nil {
+		return err
+	}
+	_, err = decodeJSONField(fields, "isDeactivated", "AccountSessionWorkspace.isDeactivated", false, mode, wirePointerDecoder(decodeWireValue[bool]), &decoded.IsDeactivated)
+	if err != nil {
+		return err
+	}
+	_, err = decodeJSONField(fields, "isFedrampCompliantWorkspace", "AccountSessionWorkspace.isFedrampCompliantWorkspace", false, mode, wirePointerDecoder(decodeWireValue[bool]), &decoded.IsFedrampCompliantWorkspace)
 	if err != nil {
 		return err
 	}
@@ -7759,6 +7992,67 @@ func (value *AccountSessionWorkspace) unmarshalJSON(data []byte, mode wireDecode
 		return err
 	}
 	if err := rejectUnexpectedFieldsForMode(fields, "AccountSessionWorkspace", mode); err != nil {
+		return err
+	}
+	*value = decoded
+	return nil
+}
+
+type AccountSessionsAddParams struct {
+	SwitchToAddedAccount *bool `json:"switchToAddedAccount,omitempty"`
+}
+
+func (value *AccountSessionsAddParams) UnmarshalJSON(data []byte) error {
+	return value.unmarshalJSON(data, wireDecodeClosed)
+}
+
+func (value *AccountSessionsAddParams) unmarshalJSON(data []byte, mode wireDecodeMode) error {
+	fields, err := decodeObjectFields(data, "AccountSessionsAddParams")
+	if err != nil {
+		return err
+	}
+	var decoded AccountSessionsAddParams
+	_, err = decodeJSONField(fields, "switchToAddedAccount", "AccountSessionsAddParams.switchToAddedAccount", false, mode, wirePointerDecoder(decodeWireValue[bool]), &decoded.SwitchToAddedAccount)
+	if err != nil {
+		return err
+	}
+	if err := rejectUnexpectedFieldsForMode(fields, "AccountSessionsAddParams", mode); err != nil {
+		return err
+	}
+	*value = decoded
+	return nil
+}
+
+type AccountSessionsAddResponse struct {
+	AuthURL string `json:"authUrl"`
+	LoginID string `json:"loginId"`
+}
+
+func (value *AccountSessionsAddResponse) UnmarshalJSON(data []byte) error {
+	return value.unmarshalJSON(data, wireDecodeClosed)
+}
+
+func (value *AccountSessionsAddResponse) unmarshalJSON(data []byte, mode wireDecodeMode) error {
+	fields, err := decodeObjectFields(data, "AccountSessionsAddResponse")
+	if err != nil {
+		return err
+	}
+	var decoded AccountSessionsAddResponse
+	seenAuthURL, err := decodeJSONField(fields, "authUrl", "AccountSessionsAddResponse.authUrl", false, mode, decodeWireValue[string], &decoded.AuthURL)
+	if err != nil {
+		return err
+	}
+	if !seenAuthURL {
+		return missingRequiredField("AccountSessionsAddResponse.authUrl")
+	}
+	seenLoginID, err := decodeJSONField(fields, "loginId", "AccountSessionsAddResponse.loginId", false, mode, decodeWireValue[string], &decoded.LoginID)
+	if err != nil {
+		return err
+	}
+	if !seenLoginID {
+		return missingRequiredField("AccountSessionsAddResponse.loginId")
+	}
+	if err := rejectUnexpectedFieldsForMode(fields, "AccountSessionsAddResponse", mode); err != nil {
 		return err
 	}
 	*value = decoded
@@ -7791,8 +8085,9 @@ func (value *AccountSessionsListParams) unmarshalJSON(data []byte, mode wireDeco
 }
 
 type AccountSessionsResponse struct {
-	ActiveSessionID *Nullable[string] `json:"activeSessionId,omitempty"`
-	Sessions        []AccountSession  `json:"sessions"`
+	ActiveSessionID                 *Nullable[string] `json:"activeSessionId,omitempty"`
+	Sessions                        []AccountSession  `json:"sessions"`
+	SupportsChatGPTAccountSwitching *bool             `json:"supportsChatgptAccountSwitching,omitempty"`
 }
 
 func (value AccountSessionsResponse) MarshalJSON() ([]byte, error) {
@@ -7823,6 +8118,10 @@ func (value *AccountSessionsResponse) unmarshalJSON(data []byte, mode wireDecode
 	}
 	if !seenSessions {
 		return missingRequiredField("AccountSessionsResponse.sessions")
+	}
+	_, err = decodeJSONField(fields, "supportsChatgptAccountSwitching", "AccountSessionsResponse.supportsChatgptAccountSwitching", false, mode, wirePointerDecoder(decodeWireValue[bool]), &decoded.SupportsChatGPTAccountSwitching)
+	if err != nil {
+		return err
 	}
 	if err := rejectUnexpectedFieldsForMode(fields, "AccountSessionsResponse", mode); err != nil {
 		return err
@@ -7989,8 +8288,11 @@ func (value *AccountUpdatedNotification) unmarshalJSON(data []byte, mode wireDec
 }
 
 type AccountVoiceOption struct {
-	Name  string `json:"name"`
-	Voice string `json:"voice"`
+	Accent      *Nullable[string] `json:"accent,omitempty"`
+	Description *Nullable[string] `json:"description,omitempty"`
+	Name        string            `json:"name"`
+	PreviewURL  *Nullable[string] `json:"previewUrl,omitempty"`
+	Voice       string            `json:"voice"`
 }
 
 func (value *AccountVoiceOption) UnmarshalJSON(data []byte) error {
@@ -8003,12 +8305,24 @@ func (value *AccountVoiceOption) unmarshalJSON(data []byte, mode wireDecodeMode)
 		return err
 	}
 	var decoded AccountVoiceOption
+	_, err = decodeNullableJSONField[string](fields, "accent", "AccountVoiceOption.accent", mode, decodeWireValue[string], &decoded.Accent)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[string](fields, "description", "AccountVoiceOption.description", mode, decodeWireValue[string], &decoded.Description)
+	if err != nil {
+		return err
+	}
 	seenName, err := decodeJSONField(fields, "name", "AccountVoiceOption.name", false, mode, decodeWireValue[string], &decoded.Name)
 	if err != nil {
 		return err
 	}
 	if !seenName {
 		return missingRequiredField("AccountVoiceOption.name")
+	}
+	_, err = decodeNullableJSONField[string](fields, "previewUrl", "AccountVoiceOption.previewUrl", mode, decodeWireValue[string], &decoded.PreviewURL)
+	if err != nil {
+		return err
 	}
 	seenVoice, err := decodeJSONField(fields, "voice", "AccountVoiceOption.voice", false, mode, decodeWireValue[string], &decoded.Voice)
 	if err != nil {
@@ -8018,6 +8332,31 @@ func (value *AccountVoiceOption) unmarshalJSON(data []byte, mode wireDecodeMode)
 		return missingRequiredField("AccountVoiceOption.voice")
 	}
 	if err := rejectUnexpectedFieldsForMode(fields, "AccountVoiceOption", mode); err != nil {
+		return err
+	}
+	*value = decoded
+	return nil
+}
+
+type AccountVoiceSettingsReadParams struct {
+	SpokenLanguage *Nullable[string] `json:"spokenLanguage,omitempty"`
+}
+
+func (value *AccountVoiceSettingsReadParams) UnmarshalJSON(data []byte) error {
+	return value.unmarshalJSON(data, wireDecodeClosed)
+}
+
+func (value *AccountVoiceSettingsReadParams) unmarshalJSON(data []byte, mode wireDecodeMode) error {
+	fields, err := decodeObjectFields(data, "AccountVoiceSettingsReadParams")
+	if err != nil {
+		return err
+	}
+	var decoded AccountVoiceSettingsReadParams
+	_, err = decodeNullableJSONField[string](fields, "spokenLanguage", "AccountVoiceSettingsReadParams.spokenLanguage", mode, decodeWireValue[string], &decoded.SpokenLanguage)
+	if err != nil {
+		return err
+	}
+	if err := rejectUnexpectedFieldsForMode(fields, "AccountVoiceSettingsReadParams", mode); err != nil {
 		return err
 	}
 	*value = decoded
@@ -9627,6 +9966,50 @@ func (value *AutoReviewRequirements) unmarshalJSON(data []byte, mode wireDecodeM
 	return nil
 }
 
+type AutomationSnapshot struct {
+	Kind  AutomationKind `json:"kind"`
+	Name  string         `json:"name"`
+	Rrule string         `json:"rrule"`
+}
+
+func (value *AutomationSnapshot) UnmarshalJSON(data []byte) error {
+	return value.unmarshalJSON(data, wireDecodeClosed)
+}
+
+func (value *AutomationSnapshot) unmarshalJSON(data []byte, mode wireDecodeMode) error {
+	fields, err := decodeObjectFields(data, "AutomationSnapshot")
+	if err != nil {
+		return err
+	}
+	var decoded AutomationSnapshot
+	seenKind, err := decodeJSONField(fields, "kind", "AutomationSnapshot.kind", false, mode, decodeWireValue[AutomationKind], &decoded.Kind)
+	if err != nil {
+		return err
+	}
+	if !seenKind {
+		return missingRequiredField("AutomationSnapshot.kind")
+	}
+	seenName, err := decodeJSONField(fields, "name", "AutomationSnapshot.name", false, mode, decodeWireValue[string], &decoded.Name)
+	if err != nil {
+		return err
+	}
+	if !seenName {
+		return missingRequiredField("AutomationSnapshot.name")
+	}
+	seenRrule, err := decodeJSONField(fields, "rrule", "AutomationSnapshot.rrule", false, mode, decodeWireValue[string], &decoded.Rrule)
+	if err != nil {
+		return err
+	}
+	if !seenRrule {
+		return missingRequiredField("AutomationSnapshot.rrule")
+	}
+	if err := rejectUnexpectedFieldsForMode(fields, "AutomationSnapshot", mode); err != nil {
+		return err
+	}
+	*value = decoded
+	return nil
+}
+
 type BedrockAwsProfile struct {
 	Name   string            `json:"name"`
 	Region *Nullable[string] `json:"region,omitempty"`
@@ -9827,6 +10210,85 @@ func (value *BedrockSetupResponse) unmarshalJSON(data []byte, mode wireDecodeMod
 		return err
 	}
 	*value = BedrockSetupResponse{}
+	return nil
+}
+
+type BrowserHistory struct {
+	BrowserID string `json:"browser_id"`
+	Provider  string `json:"provider"`
+}
+
+func (value *BrowserHistory) UnmarshalJSON(data []byte) error {
+	return value.unmarshalJSON(data, wireDecodeClosed)
+}
+
+func (value *BrowserHistory) unmarshalJSON(data []byte, mode wireDecodeMode) error {
+	fields, err := decodeObjectFields(data, "BrowserHistory")
+	if err != nil {
+		return err
+	}
+	var decoded BrowserHistory
+	seenBrowserID, err := decodeJSONField(fields, "browser_id", "BrowserHistory.browser_id", false, mode, decodeWireValue[string], &decoded.BrowserID)
+	if err != nil {
+		return err
+	}
+	if !seenBrowserID {
+		return missingRequiredField("BrowserHistory.browser_id")
+	}
+	seenProvider, err := decodeJSONField(fields, "provider", "BrowserHistory.provider", false, mode, decodeWireValue[string], &decoded.Provider)
+	if err != nil {
+		return err
+	}
+	if !seenProvider {
+		return missingRequiredField("BrowserHistory.provider")
+	}
+	if err := rejectUnexpectedFieldsForMode(fields, "BrowserHistory", mode); err != nil {
+		return err
+	}
+	*value = decoded
+	return nil
+}
+
+type BrowserTab struct {
+	FaviconURL *Nullable[string] `json:"faviconUrl,omitempty"`
+	ID         uint64            `json:"id"`
+	Title      *Nullable[string] `json:"title,omitempty"`
+	URL        *Nullable[string] `json:"url,omitempty"`
+}
+
+func (value *BrowserTab) UnmarshalJSON(data []byte) error {
+	return value.unmarshalJSON(data, wireDecodeClosed)
+}
+
+func (value *BrowserTab) unmarshalJSON(data []byte, mode wireDecodeMode) error {
+	fields, err := decodeObjectFields(data, "BrowserTab")
+	if err != nil {
+		return err
+	}
+	var decoded BrowserTab
+	_, err = decodeNullableJSONField[string](fields, "faviconUrl", "BrowserTab.faviconUrl", mode, decodeWireValue[string], &decoded.FaviconURL)
+	if err != nil {
+		return err
+	}
+	seenID, err := decodeJSONField(fields, "id", "BrowserTab.id", false, mode, decodeWireValue[uint64], &decoded.ID)
+	if err != nil {
+		return err
+	}
+	if !seenID {
+		return missingRequiredField("BrowserTab.id")
+	}
+	_, err = decodeNullableJSONField[string](fields, "title", "BrowserTab.title", mode, decodeWireValue[string], &decoded.Title)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[string](fields, "url", "BrowserTab.url", mode, decodeWireValue[string], &decoded.URL)
+	if err != nil {
+		return err
+	}
+	if err := rejectUnexpectedFieldsForMode(fields, "BrowserTab", mode); err != nil {
+		return err
+	}
+	*value = decoded
 	return nil
 }
 
@@ -11862,12 +12324,14 @@ type ConfigRequirements struct {
 	AdditionalDeveloperInstructions      *Nullable[string]                         `json:"additionalDeveloperInstructions,omitempty"`
 	AllowAppshots                        *Nullable[bool]                           `json:"allowAppshots,omitempty"`
 	AllowBrowserAndComputerUse           *Nullable[bool]                           `json:"allowBrowserAndComputerUse,omitempty"`
+	AllowLocal                           *bool                                     `json:"allowLocal,omitempty"`
 	AllowLoginShell                      *Nullable[bool]                           `json:"allowLoginShell,omitempty"`
 	AllowManagedHooksOnly                *Nullable[bool]                           `json:"allowManagedHooksOnly,omitempty"`
 	AllowRemoteControl                   *Nullable[bool]                           `json:"allowRemoteControl,omitempty"`
 	AllowedApprovalPolicies              *Nullable[[]AskForApproval]               `json:"allowedApprovalPolicies,omitempty"`
 	AllowedApprovalsReviewers            *Nullable[[]ApprovalsReviewer]            `json:"allowedApprovalsReviewers,omitempty"`
 	AllowedLoginMethods                  *Nullable[[]ForcedLoginMethod]            `json:"allowedLoginMethods,omitempty"`
+	AllowedModelProviders                *Nullable[[]string]                       `json:"allowedModelProviders,omitempty"`
 	AllowedPermissionProfiles            *Nullable[map[string]bool]                `json:"allowedPermissionProfiles,omitempty"`
 	AllowedSandboxModes                  *Nullable[[]SandboxMode]                  `json:"allowedSandboxModes,omitempty"`
 	AllowedWebSearchModes                *Nullable[[]WebSearchMode]                `json:"allowedWebSearchModes,omitempty"`
@@ -11893,6 +12357,7 @@ type ConfigRequirements struct {
 	Network                              *Nullable[NetworkRequirements]            `json:"network,omitempty"`
 	Otel                                 *Nullable[OtelRequirements]               `json:"otel,omitempty"`
 	SqliteHome                           *Nullable[string]                         `json:"sqliteHome,omitempty"`
+	WorkspaceAnnouncements               *Nullable[[]WorkspaceAnnouncement]        `json:"workspaceAnnouncements,omitempty"`
 }
 
 func (value *ConfigRequirements) UnmarshalJSON(data []byte) error {
@@ -11917,6 +12382,10 @@ func (value *ConfigRequirements) unmarshalJSON(data []byte, mode wireDecodeMode)
 	if err != nil {
 		return err
 	}
+	_, err = decodeJSONField(fields, "allowLocal", "ConfigRequirements.allowLocal", false, mode, wirePointerDecoder(decodeWireValue[bool]), &decoded.AllowLocal)
+	if err != nil {
+		return err
+	}
 	_, err = decodeNullableJSONField[bool](fields, "allowLoginShell", "ConfigRequirements.allowLoginShell", mode, decodeWireValue[bool], &decoded.AllowLoginShell)
 	if err != nil {
 		return err
@@ -11938,6 +12407,10 @@ func (value *ConfigRequirements) unmarshalJSON(data []byte, mode wireDecodeMode)
 		return err
 	}
 	_, err = decodeNullableJSONField[[]ForcedLoginMethod](fields, "allowedLoginMethods", "ConfigRequirements.allowedLoginMethods", mode, wireSliceDecoder(decodeWireValue[ForcedLoginMethod]), &decoded.AllowedLoginMethods)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[[]string](fields, "allowedModelProviders", "ConfigRequirements.allowedModelProviders", mode, wireSliceDecoder(decodeWireValue[string]), &decoded.AllowedModelProviders)
 	if err != nil {
 		return err
 	}
@@ -12038,6 +12511,10 @@ func (value *ConfigRequirements) unmarshalJSON(data []byte, mode wireDecodeMode)
 		return err
 	}
 	_, err = decodeNullableJSONField[string](fields, "sqliteHome", "ConfigRequirements.sqliteHome", mode, decodeWireValue[string], &decoded.SqliteHome)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[[]WorkspaceAnnouncement](fields, "workspaceAnnouncements", "ConfigRequirements.workspaceAnnouncements", mode, wireSliceDecoder(decodeWireValue[WorkspaceAnnouncement]), &decoded.WorkspaceAnnouncements)
 	if err != nil {
 		return err
 	}
@@ -14852,6 +15329,80 @@ func (value *FsCreateDirectoryResponse) unmarshalJSON(data []byte, mode wireDeco
 	return nil
 }
 
+type FsCreateUniqueDirectoryParams struct {
+	Path                   string              `json:"path"`
+	ResolveSymlinksThrough *Nullable[string]   `json:"resolveSymlinksThrough,omitempty"`
+	Subdirectories         *Nullable[[]string] `json:"subdirectories,omitempty"`
+}
+
+func (value *FsCreateUniqueDirectoryParams) UnmarshalJSON(data []byte) error {
+	return value.unmarshalJSON(data, wireDecodeClosed)
+}
+
+func (value *FsCreateUniqueDirectoryParams) unmarshalJSON(data []byte, mode wireDecodeMode) error {
+	fields, err := decodeObjectFields(data, "FsCreateUniqueDirectoryParams")
+	if err != nil {
+		return err
+	}
+	var decoded FsCreateUniqueDirectoryParams
+	seenPath, err := decodeJSONField(fields, "path", "FsCreateUniqueDirectoryParams.path", false, mode, decodeWireValue[string], &decoded.Path)
+	if err != nil {
+		return err
+	}
+	if !seenPath {
+		return missingRequiredField("FsCreateUniqueDirectoryParams.path")
+	}
+	_, err = decodeNullableJSONField[string](fields, "resolveSymlinksThrough", "FsCreateUniqueDirectoryParams.resolveSymlinksThrough", mode, decodeWireValue[string], &decoded.ResolveSymlinksThrough)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[[]string](fields, "subdirectories", "FsCreateUniqueDirectoryParams.subdirectories", mode, wireSliceDecoder(decodeWireValue[string]), &decoded.Subdirectories)
+	if err != nil {
+		return err
+	}
+	if err := rejectUnexpectedFieldsForMode(fields, "FsCreateUniqueDirectoryParams", mode); err != nil {
+		return err
+	}
+	*value = decoded
+	return nil
+}
+
+type FsCreateUniqueDirectoryResponse struct {
+	Path                  string `json:"path"`
+	SubdirectoriesCreated bool   `json:"subdirectoriesCreated"`
+}
+
+func (value *FsCreateUniqueDirectoryResponse) UnmarshalJSON(data []byte) error {
+	return value.unmarshalJSON(data, wireDecodeClosed)
+}
+
+func (value *FsCreateUniqueDirectoryResponse) unmarshalJSON(data []byte, mode wireDecodeMode) error {
+	fields, err := decodeObjectFields(data, "FsCreateUniqueDirectoryResponse")
+	if err != nil {
+		return err
+	}
+	var decoded FsCreateUniqueDirectoryResponse
+	seenPath, err := decodeJSONField(fields, "path", "FsCreateUniqueDirectoryResponse.path", false, mode, decodeWireValue[string], &decoded.Path)
+	if err != nil {
+		return err
+	}
+	if !seenPath {
+		return missingRequiredField("FsCreateUniqueDirectoryResponse.path")
+	}
+	seenSubdirectoriesCreated, err := decodeJSONField(fields, "subdirectoriesCreated", "FsCreateUniqueDirectoryResponse.subdirectoriesCreated", false, mode, decodeWireValue[bool], &decoded.SubdirectoriesCreated)
+	if err != nil {
+		return err
+	}
+	if !seenSubdirectoriesCreated {
+		return missingRequiredField("FsCreateUniqueDirectoryResponse.subdirectoriesCreated")
+	}
+	if err := rejectUnexpectedFieldsForMode(fields, "FsCreateUniqueDirectoryResponse", mode); err != nil {
+		return err
+	}
+	*value = decoded
+	return nil
+}
+
 type FsGetMetadataParams struct {
 	Path string `json:"path"`
 }
@@ -16060,8 +16611,9 @@ func (value *GetAccountParams) unmarshalJSON(data []byte, mode wireDecodeMode) e
 }
 
 type GetAccountRateLimitsParams struct {
-	ExcludeResetCreditDetails *bool `json:"excludeResetCreditDetails,omitempty"`
-	SupportsLunaReserve       *bool `json:"supportsLunaReserve,omitempty"`
+	ExcludeResetCreditDetails *bool             `json:"excludeResetCreditDetails,omitempty"`
+	SupportsLunaReserve       *bool             `json:"supportsLunaReserve,omitempty"`
+	ThreadID                  *Nullable[string] `json:"threadId,omitempty"`
 }
 
 func (value *GetAccountRateLimitsParams) UnmarshalJSON(data []byte) error {
@@ -16079,6 +16631,10 @@ func (value *GetAccountRateLimitsParams) unmarshalJSON(data []byte, mode wireDec
 		return err
 	}
 	_, err = decodeJSONField(fields, "supportsLunaReserve", "GetAccountRateLimitsParams.supportsLunaReserve", false, mode, wirePointerDecoder(decodeWireValue[bool]), &decoded.SupportsLunaReserve)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[string](fields, "threadId", "GetAccountRateLimitsParams.threadId", mode, decodeWireValue[string], &decoded.ThreadID)
 	if err != nil {
 		return err
 	}
@@ -18854,6 +19410,7 @@ type McpServerStatus struct {
 	AuthStatus         McpAuthStatus                        `json:"authStatus"`
 	EnvironmentID      *Nullable[string]                    `json:"environmentId,omitempty"`
 	HTTPOrigin         *Nullable[string]                    `json:"httpOrigin,omitempty"`
+	HTTPURL            *Nullable[string]                    `json:"httpUrl,omitempty"`
 	Name               string                               `json:"name"`
 	PluginID           *Nullable[string]                    `json:"pluginId,omitempty"`
 	ResourceTemplates  []ResourceTemplate                   `json:"resourceTemplates"`
@@ -18902,6 +19459,10 @@ func (value *McpServerStatus) unmarshalJSON(data []byte, mode wireDecodeMode) er
 		return err
 	}
 	_, err = decodeNullableJSONField[string](fields, "httpOrigin", "McpServerStatus.httpOrigin", mode, decodeWireValue[string], &decoded.HTTPOrigin)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[string](fields, "httpUrl", "McpServerStatus.httpUrl", mode, decodeWireValue[string], &decoded.HTTPURL)
 	if err != nil {
 		return err
 	}
@@ -25968,6 +26529,349 @@ func (value *Settings) unmarshalJSON(data []byte, mode wireDecodeMode) error {
 	return nil
 }
 
+type SiteAutomation struct {
+	DisplaySchedule *Nullable[string]   `json:"display_schedule,omitempty"`
+	ID              string              `json:"id"`
+	IsEnabled       bool                `json:"is_enabled"`
+	NextRunTimes    *Nullable[[]string] `json:"next_run_times,omitempty"`
+	Schedule        string              `json:"schedule"`
+	Title           string              `json:"title"`
+}
+
+func (value *SiteAutomation) UnmarshalJSON(data []byte) error {
+	return value.unmarshalJSON(data, wireDecodeClosed)
+}
+
+func (value *SiteAutomation) unmarshalJSON(data []byte, mode wireDecodeMode) error {
+	fields, err := decodeObjectFields(data, "SiteAutomation")
+	if err != nil {
+		return err
+	}
+	var decoded SiteAutomation
+	_, err = decodeNullableJSONField[string](fields, "display_schedule", "SiteAutomation.display_schedule", mode, decodeWireValue[string], &decoded.DisplaySchedule)
+	if err != nil {
+		return err
+	}
+	seenID, err := decodeJSONField(fields, "id", "SiteAutomation.id", false, mode, decodeWireValue[string], &decoded.ID)
+	if err != nil {
+		return err
+	}
+	if !seenID {
+		return missingRequiredField("SiteAutomation.id")
+	}
+	seenIsEnabled, err := decodeJSONField(fields, "is_enabled", "SiteAutomation.is_enabled", false, mode, decodeWireValue[bool], &decoded.IsEnabled)
+	if err != nil {
+		return err
+	}
+	if !seenIsEnabled {
+		return missingRequiredField("SiteAutomation.is_enabled")
+	}
+	_, err = decodeNullableJSONField[[]string](fields, "next_run_times", "SiteAutomation.next_run_times", mode, wireSliceDecoder(decodeWireValue[string]), &decoded.NextRunTimes)
+	if err != nil {
+		return err
+	}
+	seenSchedule, err := decodeJSONField(fields, "schedule", "SiteAutomation.schedule", false, mode, decodeWireValue[string], &decoded.Schedule)
+	if err != nil {
+		return err
+	}
+	if !seenSchedule {
+		return missingRequiredField("SiteAutomation.schedule")
+	}
+	seenTitle, err := decodeJSONField(fields, "title", "SiteAutomation.title", false, mode, decodeWireValue[string], &decoded.Title)
+	if err != nil {
+		return err
+	}
+	if !seenTitle {
+		return missingRequiredField("SiteAutomation.title")
+	}
+	if err := rejectUnexpectedFieldsForMode(fields, "SiteAutomation", mode); err != nil {
+		return err
+	}
+	*value = decoded
+	return nil
+}
+
+type SiteMcpConnection struct{}
+
+func (value *SiteMcpConnection) UnmarshalJSON(data []byte) error {
+	return value.unmarshalJSON(data, wireDecodeClosed)
+}
+
+func (value *SiteMcpConnection) unmarshalJSON(data []byte, mode wireDecodeMode) error {
+	fields, err := decodeObjectFields(data, "SiteMcpConnection")
+	if err != nil {
+		return err
+	}
+	if err := rejectUnexpectedFieldsForMode(fields, "SiteMcpConnection", mode); err != nil {
+		return err
+	}
+	*value = SiteMcpConnection{}
+	return nil
+}
+
+type SitePublication struct {
+	CurrentLiveURL     *Nullable[string]            `json:"current_live_url,omitempty"`
+	CurrentPreviewURL  *Nullable[string]            `json:"current_preview_url,omitempty"`
+	DeploymentURL      *Nullable[string]            `json:"deployment_url,omitempty"`
+	Error              *Nullable[bool]              `json:"error,omitempty"`
+	HasMCP             *Nullable[bool]              `json:"has_mcp,omitempty"`
+	ID                 *Nullable[string]            `json:"id,omitempty"`
+	IsAsyncPublication *Nullable[bool]              `json:"is_async_publication,omitempty"`
+	IsCurrent          *Nullable[bool]              `json:"is_current,omitempty"`
+	Kind               *Nullable[string]            `json:"kind,omitempty"`
+	MCPConnection      *Nullable[SiteMcpConnection] `json:"mcp_connection,omitempty"`
+	ProjectID          *Nullable[string]            `json:"project_id,omitempty"`
+	Slug               *Nullable[string]            `json:"slug,omitempty"`
+	Status             *Nullable[string]            `json:"status,omitempty"`
+	Title              *Nullable[string]            `json:"title,omitempty"`
+	Type               *Nullable[string]            `json:"type,omitempty"`
+	UpdatedAt          *Nullable[string]            `json:"updated_at,omitempty"`
+	URL                *Nullable[string]            `json:"url,omitempty"`
+	VersionID          *Nullable[string]            `json:"version_id,omitempty"`
+}
+
+func (value *SitePublication) UnmarshalJSON(data []byte) error {
+	return value.unmarshalJSON(data, wireDecodeClosed)
+}
+
+func (value *SitePublication) unmarshalJSON(data []byte, mode wireDecodeMode) error {
+	fields, err := decodeObjectFields(data, "SitePublication")
+	if err != nil {
+		return err
+	}
+	var decoded SitePublication
+	_, err = decodeNullableJSONField[string](fields, "current_live_url", "SitePublication.current_live_url", mode, decodeWireValue[string], &decoded.CurrentLiveURL)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[string](fields, "current_preview_url", "SitePublication.current_preview_url", mode, decodeWireValue[string], &decoded.CurrentPreviewURL)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[string](fields, "deployment_url", "SitePublication.deployment_url", mode, decodeWireValue[string], &decoded.DeploymentURL)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[bool](fields, "error", "SitePublication.error", mode, decodeWireValue[bool], &decoded.Error)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[bool](fields, "has_mcp", "SitePublication.has_mcp", mode, decodeWireValue[bool], &decoded.HasMCP)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[string](fields, "id", "SitePublication.id", mode, decodeWireValue[string], &decoded.ID)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[bool](fields, "is_async_publication", "SitePublication.is_async_publication", mode, decodeWireValue[bool], &decoded.IsAsyncPublication)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[bool](fields, "is_current", "SitePublication.is_current", mode, decodeWireValue[bool], &decoded.IsCurrent)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[string](fields, "kind", "SitePublication.kind", mode, decodeWireValue[string], &decoded.Kind)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[SiteMcpConnection](fields, "mcp_connection", "SitePublication.mcp_connection", mode, decodeWireValue[SiteMcpConnection], &decoded.MCPConnection)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[string](fields, "project_id", "SitePublication.project_id", mode, decodeWireValue[string], &decoded.ProjectID)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[string](fields, "slug", "SitePublication.slug", mode, decodeWireValue[string], &decoded.Slug)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[string](fields, "status", "SitePublication.status", mode, decodeWireValue[string], &decoded.Status)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[string](fields, "title", "SitePublication.title", mode, decodeWireValue[string], &decoded.Title)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[string](fields, "type", "SitePublication.type", mode, decodeWireValue[string], &decoded.Type)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[string](fields, "updated_at", "SitePublication.updated_at", mode, decodeWireValue[string], &decoded.UpdatedAt)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[string](fields, "url", "SitePublication.url", mode, decodeWireValue[string], &decoded.URL)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[string](fields, "version_id", "SitePublication.version_id", mode, decodeWireValue[string], &decoded.VersionID)
+	if err != nil {
+		return err
+	}
+	if err := rejectUnexpectedFieldsForMode(fields, "SitePublication", mode); err != nil {
+		return err
+	}
+	*value = decoded
+	return nil
+}
+
+type SiteReceipt struct {
+	CurrentLiveURL     *Nullable[string]                 `json:"current_live_url,omitempty"`
+	CurrentPreviewURL  *Nullable[string]                 `json:"current_preview_url,omitempty"`
+	Deployment         *Nullable[SitePublication]        `json:"deployment,omitempty"`
+	DeploymentURL      *Nullable[string]                 `json:"deployment_url,omitempty"`
+	Error              *Nullable[bool]                   `json:"error,omitempty"`
+	HasMCP             *Nullable[bool]                   `json:"has_mcp,omitempty"`
+	ID                 *Nullable[string]                 `json:"id,omitempty"`
+	IsAsyncPublication *Nullable[bool]                   `json:"is_async_publication,omitempty"`
+	IsCurrent          *Nullable[bool]                   `json:"is_current,omitempty"`
+	Kind               *Nullable[string]                 `json:"kind,omitempty"`
+	MCPConnection      *Nullable[SiteMcpConnection]      `json:"mcp_connection,omitempty"`
+	ProjectID          *Nullable[string]                 `json:"project_id,omitempty"`
+	ScheduleSuggestion *Nullable[SiteScheduleSuggestion] `json:"schedule_suggestion,omitempty"`
+	Slug               *Nullable[string]                 `json:"slug,omitempty"`
+	Status             *Nullable[string]                 `json:"status,omitempty"`
+	Title              *Nullable[string]                 `json:"title,omitempty"`
+	Type               *Nullable[string]                 `json:"type,omitempty"`
+	UpdatedAt          *Nullable[string]                 `json:"updated_at,omitempty"`
+	URL                *Nullable[string]                 `json:"url,omitempty"`
+	VersionID          *Nullable[string]                 `json:"version_id,omitempty"`
+}
+
+func (value *SiteReceipt) UnmarshalJSON(data []byte) error {
+	return value.unmarshalJSON(data, wireDecodeClosed)
+}
+
+func (value *SiteReceipt) unmarshalJSON(data []byte, mode wireDecodeMode) error {
+	fields, err := decodeObjectFields(data, "SiteReceipt")
+	if err != nil {
+		return err
+	}
+	var decoded SiteReceipt
+	_, err = decodeNullableJSONField[string](fields, "current_live_url", "SiteReceipt.current_live_url", mode, decodeWireValue[string], &decoded.CurrentLiveURL)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[string](fields, "current_preview_url", "SiteReceipt.current_preview_url", mode, decodeWireValue[string], &decoded.CurrentPreviewURL)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[SitePublication](fields, "deployment", "SiteReceipt.deployment", mode, decodeWireValue[SitePublication], &decoded.Deployment)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[string](fields, "deployment_url", "SiteReceipt.deployment_url", mode, decodeWireValue[string], &decoded.DeploymentURL)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[bool](fields, "error", "SiteReceipt.error", mode, decodeWireValue[bool], &decoded.Error)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[bool](fields, "has_mcp", "SiteReceipt.has_mcp", mode, decodeWireValue[bool], &decoded.HasMCP)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[string](fields, "id", "SiteReceipt.id", mode, decodeWireValue[string], &decoded.ID)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[bool](fields, "is_async_publication", "SiteReceipt.is_async_publication", mode, decodeWireValue[bool], &decoded.IsAsyncPublication)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[bool](fields, "is_current", "SiteReceipt.is_current", mode, decodeWireValue[bool], &decoded.IsCurrent)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[string](fields, "kind", "SiteReceipt.kind", mode, decodeWireValue[string], &decoded.Kind)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[SiteMcpConnection](fields, "mcp_connection", "SiteReceipt.mcp_connection", mode, decodeWireValue[SiteMcpConnection], &decoded.MCPConnection)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[string](fields, "project_id", "SiteReceipt.project_id", mode, decodeWireValue[string], &decoded.ProjectID)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[SiteScheduleSuggestion](fields, "schedule_suggestion", "SiteReceipt.schedule_suggestion", mode, decodeWireValue[SiteScheduleSuggestion], &decoded.ScheduleSuggestion)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[string](fields, "slug", "SiteReceipt.slug", mode, decodeWireValue[string], &decoded.Slug)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[string](fields, "status", "SiteReceipt.status", mode, decodeWireValue[string], &decoded.Status)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[string](fields, "title", "SiteReceipt.title", mode, decodeWireValue[string], &decoded.Title)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[string](fields, "type", "SiteReceipt.type", mode, decodeWireValue[string], &decoded.Type)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[string](fields, "updated_at", "SiteReceipt.updated_at", mode, decodeWireValue[string], &decoded.UpdatedAt)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[string](fields, "url", "SiteReceipt.url", mode, decodeWireValue[string], &decoded.URL)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[string](fields, "version_id", "SiteReceipt.version_id", mode, decodeWireValue[string], &decoded.VersionID)
+	if err != nil {
+		return err
+	}
+	if err := rejectUnexpectedFieldsForMode(fields, "SiteReceipt", mode); err != nil {
+		return err
+	}
+	*value = decoded
+	return nil
+}
+
+type SiteScheduleSuggestion struct {
+	Schedule *Nullable[string] `json:"schedule,omitempty"`
+	Title    string            `json:"title"`
+}
+
+func (value *SiteScheduleSuggestion) UnmarshalJSON(data []byte) error {
+	return value.unmarshalJSON(data, wireDecodeClosed)
+}
+
+func (value *SiteScheduleSuggestion) unmarshalJSON(data []byte, mode wireDecodeMode) error {
+	fields, err := decodeObjectFields(data, "SiteScheduleSuggestion")
+	if err != nil {
+		return err
+	}
+	var decoded SiteScheduleSuggestion
+	_, err = decodeNullableJSONField[string](fields, "schedule", "SiteScheduleSuggestion.schedule", mode, decodeWireValue[string], &decoded.Schedule)
+	if err != nil {
+		return err
+	}
+	seenTitle, err := decodeJSONField(fields, "title", "SiteScheduleSuggestion.title", false, mode, decodeWireValue[string], &decoded.Title)
+	if err != nil {
+		return err
+	}
+	if !seenTitle {
+		return missingRequiredField("SiteScheduleSuggestion.title")
+	}
+	if err := rejectUnexpectedFieldsForMode(fields, "SiteScheduleSuggestion", mode); err != nil {
+		return err
+	}
+	*value = decoded
+	return nil
+}
+
 type SkillDependencies struct {
 	Tools []SkillToolDependency `json:"tools"`
 }
@@ -26583,10 +27487,11 @@ func (value *SkillsListResponse) unmarshalJSON(data []byte, mode wireDecodeMode)
 }
 
 type SpendControlLimitSnapshot struct {
-	Limit            string `json:"limit"`
-	RemainingPercent int32  `json:"remainingPercent"`
-	ResetsAt         int64  `json:"resetsAt"`
-	Used             string `json:"used"`
+	Limit            string            `json:"limit"`
+	RemainingPercent int32             `json:"remainingPercent"`
+	ResetsAt         int64             `json:"resetsAt"`
+	Unit             *SpendControlUnit `json:"unit,omitempty"`
+	Used             string            `json:"used"`
 }
 
 func (value *SpendControlLimitSnapshot) UnmarshalJSON(data []byte) error {
@@ -26619,6 +27524,10 @@ func (value *SpendControlLimitSnapshot) unmarshalJSON(data []byte, mode wireDeco
 	}
 	if !seenResetsAt {
 		return missingRequiredField("SpendControlLimitSnapshot.resetsAt")
+	}
+	_, err = decodeJSONField(fields, "unit", "SpendControlLimitSnapshot.unit", false, mode, wirePointerDecoder(decodeWireValue[SpendControlUnit]), &decoded.Unit)
+	if err != nil {
+		return err
 	}
 	seenUsed, err := decodeJSONField(fields, "used", "SpendControlLimitSnapshot.used", false, mode, decodeWireValue[string], &decoded.Used)
 	if err != nil {
@@ -28238,6 +29147,76 @@ func (value *ThreadEnvironment) unmarshalJSON(data []byte, mode wireDecodeMode) 
 	return nil
 }
 
+type ThreadEnvironmentAttachParams struct {
+	CWD           string `json:"cwd"`
+	EnvironmentID string `json:"environmentId"`
+	ThreadID      string `json:"threadId"`
+	TurnID        string `json:"turnId"`
+}
+
+func (value *ThreadEnvironmentAttachParams) UnmarshalJSON(data []byte) error {
+	return value.unmarshalJSON(data, wireDecodeClosed)
+}
+
+func (value *ThreadEnvironmentAttachParams) unmarshalJSON(data []byte, mode wireDecodeMode) error {
+	fields, err := decodeObjectFields(data, "ThreadEnvironmentAttachParams")
+	if err != nil {
+		return err
+	}
+	var decoded ThreadEnvironmentAttachParams
+	seenCWD, err := decodeJSONField(fields, "cwd", "ThreadEnvironmentAttachParams.cwd", false, mode, decodeWireValue[string], &decoded.CWD)
+	if err != nil {
+		return err
+	}
+	if !seenCWD {
+		return missingRequiredField("ThreadEnvironmentAttachParams.cwd")
+	}
+	seenEnvironmentID, err := decodeJSONField(fields, "environmentId", "ThreadEnvironmentAttachParams.environmentId", false, mode, decodeWireValue[string], &decoded.EnvironmentID)
+	if err != nil {
+		return err
+	}
+	if !seenEnvironmentID {
+		return missingRequiredField("ThreadEnvironmentAttachParams.environmentId")
+	}
+	seenThreadID, err := decodeJSONField(fields, "threadId", "ThreadEnvironmentAttachParams.threadId", false, mode, decodeWireValue[string], &decoded.ThreadID)
+	if err != nil {
+		return err
+	}
+	if !seenThreadID {
+		return missingRequiredField("ThreadEnvironmentAttachParams.threadId")
+	}
+	seenTurnID, err := decodeJSONField(fields, "turnId", "ThreadEnvironmentAttachParams.turnId", false, mode, decodeWireValue[string], &decoded.TurnID)
+	if err != nil {
+		return err
+	}
+	if !seenTurnID {
+		return missingRequiredField("ThreadEnvironmentAttachParams.turnId")
+	}
+	if err := rejectUnexpectedFieldsForMode(fields, "ThreadEnvironmentAttachParams", mode); err != nil {
+		return err
+	}
+	*value = decoded
+	return nil
+}
+
+type ThreadEnvironmentAttachResponse struct{}
+
+func (value *ThreadEnvironmentAttachResponse) UnmarshalJSON(data []byte) error {
+	return value.unmarshalJSON(data, wireDecodeClosed)
+}
+
+func (value *ThreadEnvironmentAttachResponse) unmarshalJSON(data []byte, mode wireDecodeMode) error {
+	fields, err := decodeObjectFields(data, "ThreadEnvironmentAttachResponse")
+	if err != nil {
+		return err
+	}
+	if err := rejectUnexpectedFieldsForMode(fields, "ThreadEnvironmentAttachResponse", mode); err != nil {
+		return err
+	}
+	*value = ThreadEnvironmentAttachResponse{}
+	return nil
+}
+
 type ThreadExtra struct{}
 
 func (value *ThreadExtra) UnmarshalJSON(data []byte) error {
@@ -28280,6 +29259,7 @@ type ThreadForkParams struct {
 	ServiceTier                      *Nullable[string]               `json:"serviceTier,omitempty"`
 	ThreadID                         string                          `json:"threadId"`
 	ThreadSource                     *Nullable[ThreadSource]         `json:"threadSource,omitempty"`
+	UseSearchMCP                     *Nullable[bool]                 `json:"useSearchMcp,omitempty"`
 }
 
 func (value *ThreadForkParams) UnmarshalJSON(data []byte) error {
@@ -28384,6 +29364,10 @@ func (value *ThreadForkParams) unmarshalJSON(data []byte, mode wireDecodeMode) e
 		return missingRequiredField("ThreadForkParams.threadId")
 	}
 	_, err = decodeNullableJSONField[ThreadSource](fields, "threadSource", "ThreadForkParams.threadSource", mode, decodeWireValue[ThreadSource], &decoded.ThreadSource)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[bool](fields, "useSearchMcp", "ThreadForkParams.useSearchMcp", mode, decodeWireValue[bool], &decoded.UseSearchMCP)
 	if err != nil {
 		return err
 	}
@@ -28979,6 +29963,122 @@ func (value *ThreadGuardianReviewResponse) unmarshalJSON(data []byte, mode wireD
 	return nil
 }
 
+type ThreadImageReadParams struct {
+	Index     uint32            `json:"index"`
+	ItemID    string            `json:"itemId"`
+	SourceKey *Nullable[string] `json:"sourceKey,omitempty"`
+	ThreadID  string            `json:"threadId"`
+	TurnID    string            `json:"turnId"`
+}
+
+func (value *ThreadImageReadParams) UnmarshalJSON(data []byte) error {
+	return value.unmarshalJSON(data, wireDecodeClosed)
+}
+
+func (value *ThreadImageReadParams) unmarshalJSON(data []byte, mode wireDecodeMode) error {
+	fields, err := decodeObjectFields(data, "ThreadImageReadParams")
+	if err != nil {
+		return err
+	}
+	var decoded ThreadImageReadParams
+	seenIndex, err := decodeJSONField(fields, "index", "ThreadImageReadParams.index", false, mode, decodeWireValue[uint32], &decoded.Index)
+	if err != nil {
+		return err
+	}
+	if !seenIndex {
+		return missingRequiredField("ThreadImageReadParams.index")
+	}
+	seenItemID, err := decodeJSONField(fields, "itemId", "ThreadImageReadParams.itemId", false, mode, decodeWireValue[string], &decoded.ItemID)
+	if err != nil {
+		return err
+	}
+	if !seenItemID {
+		return missingRequiredField("ThreadImageReadParams.itemId")
+	}
+	_, err = decodeNullableJSONField[string](fields, "sourceKey", "ThreadImageReadParams.sourceKey", mode, decodeWireValue[string], &decoded.SourceKey)
+	if err != nil {
+		return err
+	}
+	seenThreadID, err := decodeJSONField(fields, "threadId", "ThreadImageReadParams.threadId", false, mode, decodeWireValue[string], &decoded.ThreadID)
+	if err != nil {
+		return err
+	}
+	if !seenThreadID {
+		return missingRequiredField("ThreadImageReadParams.threadId")
+	}
+	seenTurnID, err := decodeJSONField(fields, "turnId", "ThreadImageReadParams.turnId", false, mode, decodeWireValue[string], &decoded.TurnID)
+	if err != nil {
+		return err
+	}
+	if !seenTurnID {
+		return missingRequiredField("ThreadImageReadParams.turnId")
+	}
+	if err := rejectUnexpectedFieldsForMode(fields, "ThreadImageReadParams", mode); err != nil {
+		return err
+	}
+	*value = decoded
+	return nil
+}
+
+type ThreadImageRef struct {
+	Height    *Nullable[uint32] `json:"height,omitempty"`
+	Index     uint32            `json:"index"`
+	ItemID    string            `json:"itemId"`
+	SourceKey *Nullable[string] `json:"sourceKey,omitempty"`
+	TurnID    string            `json:"turnId"`
+	Width     *Nullable[uint32] `json:"width,omitempty"`
+}
+
+func (value *ThreadImageRef) UnmarshalJSON(data []byte) error {
+	return value.unmarshalJSON(data, wireDecodeClosed)
+}
+
+func (value *ThreadImageRef) unmarshalJSON(data []byte, mode wireDecodeMode) error {
+	fields, err := decodeObjectFields(data, "ThreadImageRef")
+	if err != nil {
+		return err
+	}
+	var decoded ThreadImageRef
+	_, err = decodeNullableJSONField[uint32](fields, "height", "ThreadImageRef.height", mode, decodeWireValue[uint32], &decoded.Height)
+	if err != nil {
+		return err
+	}
+	seenIndex, err := decodeJSONField(fields, "index", "ThreadImageRef.index", false, mode, decodeWireValue[uint32], &decoded.Index)
+	if err != nil {
+		return err
+	}
+	if !seenIndex {
+		return missingRequiredField("ThreadImageRef.index")
+	}
+	seenItemID, err := decodeJSONField(fields, "itemId", "ThreadImageRef.itemId", false, mode, decodeWireValue[string], &decoded.ItemID)
+	if err != nil {
+		return err
+	}
+	if !seenItemID {
+		return missingRequiredField("ThreadImageRef.itemId")
+	}
+	_, err = decodeNullableJSONField[string](fields, "sourceKey", "ThreadImageRef.sourceKey", mode, decodeWireValue[string], &decoded.SourceKey)
+	if err != nil {
+		return err
+	}
+	seenTurnID, err := decodeJSONField(fields, "turnId", "ThreadImageRef.turnId", false, mode, decodeWireValue[string], &decoded.TurnID)
+	if err != nil {
+		return err
+	}
+	if !seenTurnID {
+		return missingRequiredField("ThreadImageRef.turnId")
+	}
+	_, err = decodeNullableJSONField[uint32](fields, "width", "ThreadImageRef.width", mode, decodeWireValue[uint32], &decoded.Width)
+	if err != nil {
+		return err
+	}
+	if err := rejectUnexpectedFieldsForMode(fields, "ThreadImageRef", mode); err != nil {
+		return err
+	}
+	*value = decoded
+	return nil
+}
+
 type ThreadIncrementElicitationParams struct {
 	ThreadID string `json:"threadId"`
 }
@@ -29188,6 +30288,7 @@ func (value *ThreadItemOutputDeferral) unmarshalJSON(data []byte, mode wireDecod
 
 type ThreadItemsListParams struct {
 	Cursor        *Nullable[ThreadItemsListCursor]    `json:"cursor,omitempty"`
+	DeferImages   *bool                               `json:"deferImages,omitempty"`
 	DeferOutput   *Nullable[ThreadItemOutputDeferral] `json:"deferOutput,omitempty"`
 	Limit         *Nullable[uint32]                   `json:"limit,omitempty"`
 	SortDirection *Nullable[SortDirection]            `json:"sortDirection,omitempty"`
@@ -29206,6 +30307,10 @@ func (value *ThreadItemsListParams) unmarshalJSON(data []byte, mode wireDecodeMo
 	}
 	var decoded ThreadItemsListParams
 	_, err = decodeNullableJSONField[ThreadItemsListCursor](fields, "cursor", "ThreadItemsListParams.cursor", mode, decodeWireValue[ThreadItemsListCursor], &decoded.Cursor)
+	if err != nil {
+		return err
+	}
+	_, err = decodeJSONField(fields, "deferImages", "ThreadItemsListParams.deferImages", false, mode, wirePointerDecoder(decodeWireValue[bool]), &decoded.DeferImages)
 	if err != nil {
 		return err
 	}
@@ -29285,10 +30390,58 @@ func (value *ThreadItemsListResponse) unmarshalJSON(data []byte, mode wireDecode
 	return nil
 }
 
+type ThreadItemsListResponseExtended struct {
+	BackwardsCursor *Nullable[string] `json:"backwardsCursor,omitempty"`
+	Data            []ThreadListEntry `json:"data"`
+	NextCursor      *Nullable[string] `json:"nextCursor,omitempty"`
+}
+
+func (value ThreadItemsListResponseExtended) MarshalJSON() ([]byte, error) {
+	if value.Data == nil {
+		return nil, fmt.Errorf("encode ThreadItemsListResponseExtended.data: nil is not allowed")
+	}
+	type wire ThreadItemsListResponseExtended
+	return json.Marshal(wire(value))
+}
+
+func (value *ThreadItemsListResponseExtended) UnmarshalJSON(data []byte) error {
+	return value.unmarshalJSON(data, wireDecodeClosed)
+}
+
+func (value *ThreadItemsListResponseExtended) unmarshalJSON(data []byte, mode wireDecodeMode) error {
+	fields, err := decodeObjectFields(data, "ThreadItemsListResponseExtended")
+	if err != nil {
+		return err
+	}
+	var decoded ThreadItemsListResponseExtended
+	_, err = decodeNullableJSONField[string](fields, "backwardsCursor", "ThreadItemsListResponseExtended.backwardsCursor", mode, decodeWireValue[string], &decoded.BackwardsCursor)
+	if err != nil {
+		return err
+	}
+	seenData, err := decodeJSONField(fields, "data", "ThreadItemsListResponseExtended.data", false, mode, wireSliceDecoder(decodeWireValue[ThreadListEntry]), &decoded.Data)
+	if err != nil {
+		return err
+	}
+	if !seenData {
+		return missingRequiredField("ThreadItemsListResponseExtended.data")
+	}
+	_, err = decodeNullableJSONField[string](fields, "nextCursor", "ThreadItemsListResponseExtended.nextCursor", mode, decodeWireValue[string], &decoded.NextCursor)
+	if err != nil {
+		return err
+	}
+	if err := rejectUnexpectedFieldsForMode(fields, "ThreadItemsListResponseExtended", mode); err != nil {
+		return err
+	}
+	*value = decoded
+	return nil
+}
+
 type ThreadItemsReadParams struct {
-	ItemIDs  []string `json:"itemIds"`
-	ThreadID string   `json:"threadId"`
-	TurnID   string   `json:"turnId"`
+	DeferImages *bool                               `json:"deferImages,omitempty"`
+	DeferOutput *Nullable[ThreadItemOutputDeferral] `json:"deferOutput,omitempty"`
+	ItemIDs     []string                            `json:"itemIds"`
+	ThreadID    string                              `json:"threadId"`
+	TurnID      string                              `json:"turnId"`
 }
 
 func (value ThreadItemsReadParams) MarshalJSON() ([]byte, error) {
@@ -29309,6 +30462,14 @@ func (value *ThreadItemsReadParams) unmarshalJSON(data []byte, mode wireDecodeMo
 		return err
 	}
 	var decoded ThreadItemsReadParams
+	_, err = decodeJSONField(fields, "deferImages", "ThreadItemsReadParams.deferImages", false, mode, wirePointerDecoder(decodeWireValue[bool]), &decoded.DeferImages)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[ThreadItemOutputDeferral](fields, "deferOutput", "ThreadItemsReadParams.deferOutput", mode, decodeWireValue[ThreadItemOutputDeferral], &decoded.DeferOutput)
+	if err != nil {
+		return err
+	}
 	seenItemIDs, err := decodeJSONField(fields, "itemIds", "ThreadItemsReadParams.itemIds", false, mode, wireSliceDecoder(decodeWireValue[string]), &decoded.ItemIDs)
 	if err != nil {
 		return err
@@ -29367,6 +30528,93 @@ func (value *ThreadItemsReadResponse) unmarshalJSON(data []byte, mode wireDecode
 		return missingRequiredField("ThreadItemsReadResponse.data")
 	}
 	if err := rejectUnexpectedFieldsForMode(fields, "ThreadItemsReadResponse", mode); err != nil {
+		return err
+	}
+	*value = decoded
+	return nil
+}
+
+type ThreadItemsReadResponseExtended struct {
+	Data []ThreadListEntry `json:"data"`
+}
+
+func (value ThreadItemsReadResponseExtended) MarshalJSON() ([]byte, error) {
+	if value.Data == nil {
+		return nil, fmt.Errorf("encode ThreadItemsReadResponseExtended.data: nil is not allowed")
+	}
+	type wire ThreadItemsReadResponseExtended
+	return json.Marshal(wire(value))
+}
+
+func (value *ThreadItemsReadResponseExtended) UnmarshalJSON(data []byte) error {
+	return value.unmarshalJSON(data, wireDecodeClosed)
+}
+
+func (value *ThreadItemsReadResponseExtended) unmarshalJSON(data []byte, mode wireDecodeMode) error {
+	fields, err := decodeObjectFields(data, "ThreadItemsReadResponseExtended")
+	if err != nil {
+		return err
+	}
+	var decoded ThreadItemsReadResponseExtended
+	seenData, err := decodeJSONField(fields, "data", "ThreadItemsReadResponseExtended.data", false, mode, wireSliceDecoder(decodeWireValue[ThreadListEntry]), &decoded.Data)
+	if err != nil {
+		return err
+	}
+	if !seenData {
+		return missingRequiredField("ThreadItemsReadResponseExtended.data")
+	}
+	if err := rejectUnexpectedFieldsForMode(fields, "ThreadItemsReadResponseExtended", mode); err != nil {
+		return err
+	}
+	*value = decoded
+	return nil
+}
+
+type ThreadListEntry struct {
+	CompletedAtMS  *Nullable[int64] `json:"completedAtMs,omitempty"`
+	Item           ThreadListItem   `json:"item"`
+	OutputDeferred *bool            `json:"outputDeferred,omitempty"`
+	StartedAtMS    *Nullable[int64] `json:"startedAtMs,omitempty"`
+	TurnID         string           `json:"turnId"`
+}
+
+func (value *ThreadListEntry) UnmarshalJSON(data []byte) error {
+	return value.unmarshalJSON(data, wireDecodeClosed)
+}
+
+func (value *ThreadListEntry) unmarshalJSON(data []byte, mode wireDecodeMode) error {
+	fields, err := decodeObjectFields(data, "ThreadListEntry")
+	if err != nil {
+		return err
+	}
+	var decoded ThreadListEntry
+	_, err = decodeNullableJSONField[int64](fields, "completedAtMs", "ThreadListEntry.completedAtMs", mode, decodeWireValue[int64], &decoded.CompletedAtMS)
+	if err != nil {
+		return err
+	}
+	seenItem, err := decodeJSONField(fields, "item", "ThreadListEntry.item", false, mode, decodeWireValue[ThreadListItem], &decoded.Item)
+	if err != nil {
+		return err
+	}
+	if !seenItem {
+		return missingRequiredField("ThreadListEntry.item")
+	}
+	_, err = decodeJSONField(fields, "outputDeferred", "ThreadListEntry.outputDeferred", false, mode, wirePointerDecoder(decodeWireValue[bool]), &decoded.OutputDeferred)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[int64](fields, "startedAtMs", "ThreadListEntry.startedAtMs", mode, decodeWireValue[int64], &decoded.StartedAtMS)
+	if err != nil {
+		return err
+	}
+	seenTurnID, err := decodeJSONField(fields, "turnId", "ThreadListEntry.turnId", false, mode, decodeWireValue[string], &decoded.TurnID)
+	if err != nil {
+		return err
+	}
+	if !seenTurnID {
+		return missingRequiredField("ThreadListEntry.turnId")
+	}
+	if err := rejectUnexpectedFieldsForMode(fields, "ThreadListEntry", mode); err != nil {
 		return err
 	}
 	*value = decoded
@@ -29538,6 +30786,98 @@ func (value *ThreadListResponse) unmarshalJSON(data []byte, mode wireDecodeMode)
 		return err
 	}
 	if err := rejectUnexpectedFieldsForMode(fields, "ThreadListResponse", mode); err != nil {
+		return err
+	}
+	*value = decoded
+	return nil
+}
+
+type ThreadListTurn struct {
+	ClientTurnID *Nullable[string]                 `json:"clientTurnId,omitempty"`
+	CompletedAt  *Nullable[int64]                  `json:"completedAt,omitempty"`
+	DurationMS   *Nullable[int64]                  `json:"durationMs,omitempty"`
+	Error        *Nullable[TurnError]              `json:"error,omitempty"`
+	ID           string                            `json:"id"`
+	Items        []ThreadListItem                  `json:"items"`
+	ItemsView    *TurnItemsView                    `json:"itemsView,omitempty"`
+	Metadata     *Nullable[ThreadTurnMetadataPage] `json:"metadata,omitempty"`
+	RootTurnID   *Nullable[string]                 `json:"rootTurnId,omitempty"`
+	StartedAt    *Nullable[int64]                  `json:"startedAt,omitempty"`
+	Status       TurnStatus                        `json:"status"`
+}
+
+func (value ThreadListTurn) MarshalJSON() ([]byte, error) {
+	if value.Items == nil {
+		return nil, fmt.Errorf("encode ThreadListTurn.items: nil is not allowed")
+	}
+	type wire ThreadListTurn
+	return json.Marshal(wire(value))
+}
+
+func (value *ThreadListTurn) UnmarshalJSON(data []byte) error {
+	return value.unmarshalJSON(data, wireDecodeClosed)
+}
+
+func (value *ThreadListTurn) unmarshalJSON(data []byte, mode wireDecodeMode) error {
+	fields, err := decodeObjectFields(data, "ThreadListTurn")
+	if err != nil {
+		return err
+	}
+	var decoded ThreadListTurn
+	_, err = decodeNullableJSONField[string](fields, "clientTurnId", "ThreadListTurn.clientTurnId", mode, decodeWireValue[string], &decoded.ClientTurnID)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[int64](fields, "completedAt", "ThreadListTurn.completedAt", mode, decodeWireValue[int64], &decoded.CompletedAt)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[int64](fields, "durationMs", "ThreadListTurn.durationMs", mode, decodeWireValue[int64], &decoded.DurationMS)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[TurnError](fields, "error", "ThreadListTurn.error", mode, decodeWireValue[TurnError], &decoded.Error)
+	if err != nil {
+		return err
+	}
+	seenID, err := decodeJSONField(fields, "id", "ThreadListTurn.id", false, mode, decodeWireValue[string], &decoded.ID)
+	if err != nil {
+		return err
+	}
+	if !seenID {
+		return missingRequiredField("ThreadListTurn.id")
+	}
+	seenItems, err := decodeJSONField(fields, "items", "ThreadListTurn.items", false, mode, wireSliceDecoder(decodeWireValue[ThreadListItem]), &decoded.Items)
+	if err != nil {
+		return err
+	}
+	if !seenItems {
+		return missingRequiredField("ThreadListTurn.items")
+	}
+	_, err = decodeJSONField(fields, "itemsView", "ThreadListTurn.itemsView", false, mode, wirePointerDecoder(decodeWireValue[TurnItemsView]), &decoded.ItemsView)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[ThreadTurnMetadataPage](fields, "metadata", "ThreadListTurn.metadata", mode, decodeWireValue[ThreadTurnMetadataPage], &decoded.Metadata)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[string](fields, "rootTurnId", "ThreadListTurn.rootTurnId", mode, decodeWireValue[string], &decoded.RootTurnID)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[int64](fields, "startedAt", "ThreadListTurn.startedAt", mode, decodeWireValue[int64], &decoded.StartedAt)
+	if err != nil {
+		return err
+	}
+	seenStatus, err := decodeJSONField(fields, "status", "ThreadListTurn.status", false, mode, decodeWireValue[TurnStatus], &decoded.Status)
+	if err != nil {
+		return err
+	}
+	if !seenStatus {
+		return missingRequiredField("ThreadListTurn.status")
+	}
+	if err := rejectUnexpectedFieldsForMode(fields, "ThreadListTurn", mode); err != nil {
 		return err
 	}
 	*value = decoded
@@ -29722,6 +31062,55 @@ func (value *ThreadMemoryReadResponse) unmarshalJSON(data []byte, mode wireDecod
 	return nil
 }
 
+type ThreadMetadataEntry struct {
+	FirstSeenOrdinal int64                    `json:"firstSeenOrdinal"`
+	Record           ThreadTurnMetadataRecord `json:"record"`
+	SourceItemID     *Nullable[string]        `json:"sourceItemId,omitempty"`
+	TurnID           string                   `json:"turnId"`
+}
+
+func (value *ThreadMetadataEntry) UnmarshalJSON(data []byte) error {
+	return value.unmarshalJSON(data, wireDecodeClosed)
+}
+
+func (value *ThreadMetadataEntry) unmarshalJSON(data []byte, mode wireDecodeMode) error {
+	fields, err := decodeObjectFields(data, "ThreadMetadataEntry")
+	if err != nil {
+		return err
+	}
+	var decoded ThreadMetadataEntry
+	seenFirstSeenOrdinal, err := decodeJSONField(fields, "firstSeenOrdinal", "ThreadMetadataEntry.firstSeenOrdinal", false, mode, decodeWireValue[int64], &decoded.FirstSeenOrdinal)
+	if err != nil {
+		return err
+	}
+	if !seenFirstSeenOrdinal {
+		return missingRequiredField("ThreadMetadataEntry.firstSeenOrdinal")
+	}
+	seenRecord, err := decodeJSONField(fields, "record", "ThreadMetadataEntry.record", false, mode, decodeWireValue[ThreadTurnMetadataRecord], &decoded.Record)
+	if err != nil {
+		return err
+	}
+	if !seenRecord {
+		return missingRequiredField("ThreadMetadataEntry.record")
+	}
+	_, err = decodeNullableJSONField[string](fields, "sourceItemId", "ThreadMetadataEntry.sourceItemId", mode, decodeWireValue[string], &decoded.SourceItemID)
+	if err != nil {
+		return err
+	}
+	seenTurnID, err := decodeJSONField(fields, "turnId", "ThreadMetadataEntry.turnId", false, mode, decodeWireValue[string], &decoded.TurnID)
+	if err != nil {
+		return err
+	}
+	if !seenTurnID {
+		return missingRequiredField("ThreadMetadataEntry.turnId")
+	}
+	if err := rejectUnexpectedFieldsForMode(fields, "ThreadMetadataEntry", mode); err != nil {
+		return err
+	}
+	*value = decoded
+	return nil
+}
+
 type ThreadMetadataGitInfoUpdateParams struct {
 	Branch    *Nullable[string] `json:"branch,omitempty"`
 	OriginURL *Nullable[string] `json:"originUrl,omitempty"`
@@ -29751,6 +31140,101 @@ func (value *ThreadMetadataGitInfoUpdateParams) unmarshalJSON(data []byte, mode 
 		return err
 	}
 	if err := rejectUnexpectedFieldsForMode(fields, "ThreadMetadataGitInfoUpdateParams", mode); err != nil {
+		return err
+	}
+	*value = decoded
+	return nil
+}
+
+type ThreadMetadataListParams struct {
+	Cursor   *Nullable[string] `json:"cursor,omitempty"`
+	Limit    *Nullable[uint32] `json:"limit,omitempty"`
+	ThreadID string            `json:"threadId"`
+	TurnID   *Nullable[string] `json:"turnId,omitempty"`
+}
+
+func (value *ThreadMetadataListParams) UnmarshalJSON(data []byte) error {
+	return value.unmarshalJSON(data, wireDecodeClosed)
+}
+
+func (value *ThreadMetadataListParams) unmarshalJSON(data []byte, mode wireDecodeMode) error {
+	fields, err := decodeObjectFields(data, "ThreadMetadataListParams")
+	if err != nil {
+		return err
+	}
+	var decoded ThreadMetadataListParams
+	_, err = decodeNullableJSONField[string](fields, "cursor", "ThreadMetadataListParams.cursor", mode, decodeWireValue[string], &decoded.Cursor)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[uint32](fields, "limit", "ThreadMetadataListParams.limit", mode, decodeWireValue[uint32], &decoded.Limit)
+	if err != nil {
+		return err
+	}
+	seenThreadID, err := decodeJSONField(fields, "threadId", "ThreadMetadataListParams.threadId", false, mode, decodeWireValue[string], &decoded.ThreadID)
+	if err != nil {
+		return err
+	}
+	if !seenThreadID {
+		return missingRequiredField("ThreadMetadataListParams.threadId")
+	}
+	_, err = decodeNullableJSONField[string](fields, "turnId", "ThreadMetadataListParams.turnId", mode, decodeWireValue[string], &decoded.TurnID)
+	if err != nil {
+		return err
+	}
+	if err := rejectUnexpectedFieldsForMode(fields, "ThreadMetadataListParams", mode); err != nil {
+		return err
+	}
+	*value = decoded
+	return nil
+}
+
+type ThreadMetadataListResponse struct {
+	Data               []ThreadMetadataEntry `json:"data"`
+	NextCursor         *Nullable[string]     `json:"nextCursor,omitempty"`
+	UnavailableTurnIDs []string              `json:"unavailableTurnIds"`
+}
+
+func (value ThreadMetadataListResponse) MarshalJSON() ([]byte, error) {
+	if value.Data == nil {
+		return nil, fmt.Errorf("encode ThreadMetadataListResponse.data: nil is not allowed")
+	}
+	if value.UnavailableTurnIDs == nil {
+		return nil, fmt.Errorf("encode ThreadMetadataListResponse.unavailableTurnIds: nil is not allowed")
+	}
+	type wire ThreadMetadataListResponse
+	return json.Marshal(wire(value))
+}
+
+func (value *ThreadMetadataListResponse) UnmarshalJSON(data []byte) error {
+	return value.unmarshalJSON(data, wireDecodeClosed)
+}
+
+func (value *ThreadMetadataListResponse) unmarshalJSON(data []byte, mode wireDecodeMode) error {
+	fields, err := decodeObjectFields(data, "ThreadMetadataListResponse")
+	if err != nil {
+		return err
+	}
+	var decoded ThreadMetadataListResponse
+	seenData, err := decodeJSONField(fields, "data", "ThreadMetadataListResponse.data", false, mode, wireSliceDecoder(decodeWireValue[ThreadMetadataEntry]), &decoded.Data)
+	if err != nil {
+		return err
+	}
+	if !seenData {
+		return missingRequiredField("ThreadMetadataListResponse.data")
+	}
+	_, err = decodeNullableJSONField[string](fields, "nextCursor", "ThreadMetadataListResponse.nextCursor", mode, decodeWireValue[string], &decoded.NextCursor)
+	if err != nil {
+		return err
+	}
+	seenUnavailableTurnIDs, err := decodeJSONField(fields, "unavailableTurnIds", "ThreadMetadataListResponse.unavailableTurnIds", false, mode, wireSliceDecoder(decodeWireValue[string]), &decoded.UnavailableTurnIDs)
+	if err != nil {
+		return err
+	}
+	if !seenUnavailableTurnIDs {
+		return missingRequiredField("ThreadMetadataListResponse.unavailableTurnIds")
+	}
+	if err := rejectUnexpectedFieldsForMode(fields, "ThreadMetadataListResponse", mode); err != nil {
 		return err
 	}
 	*value = decoded
@@ -31947,6 +33431,7 @@ type ThreadResumeParams struct {
 	Sandbox               *Nullable[SandboxMode]                        `json:"sandbox,omitempty"`
 	ServiceTier           *Nullable[string]                             `json:"serviceTier,omitempty"`
 	ThreadID              string                                        `json:"threadId"`
+	UseSearchMCP          *Nullable[bool]                               `json:"useSearchMcp,omitempty"`
 }
 
 func (value *ThreadResumeParams) UnmarshalJSON(data []byte) error {
@@ -32034,6 +33519,10 @@ func (value *ThreadResumeParams) unmarshalJSON(data []byte, mode wireDecodeMode)
 	if !seenThreadID {
 		return missingRequiredField("ThreadResumeParams.threadId")
 	}
+	_, err = decodeNullableJSONField[bool](fields, "useSearchMcp", "ThreadResumeParams.useSearchMcp", mode, decodeWireValue[bool], &decoded.UseSearchMCP)
+	if err != nil {
+		return err
+	}
 	if err := rejectUnexpectedFieldsForMode(fields, "ThreadResumeParams", mode); err != nil {
 		return err
 	}
@@ -32051,6 +33540,7 @@ type ThreadResumeResponse struct {
 	InitialTurnsPage        *Nullable[TurnsPage]               `json:"initialTurnsPage,omitempty"`
 	InstructionSources      *[]string                          `json:"instructionSources,omitempty"`
 	ItemsBackwardsCursor    *Nullable[string]                  `json:"itemsBackwardsCursor,omitempty"`
+	ItemsRevision           *Nullable[string]                  `json:"itemsRevision,omitempty"`
 	Model                   string                             `json:"model"`
 	ModelProvider           string                             `json:"modelProvider"`
 	MultiAgentMode          *MultiAgentMode                    `json:"multiAgentMode,omitempty"`
@@ -32114,6 +33604,10 @@ func (value *ThreadResumeResponse) unmarshalJSON(data []byte, mode wireDecodeMod
 		return err
 	}
 	_, err = decodeNullableJSONField[string](fields, "itemsBackwardsCursor", "ThreadResumeResponse.itemsBackwardsCursor", mode, decodeWireValue[string], &decoded.ItemsBackwardsCursor)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[string](fields, "itemsRevision", "ThreadResumeResponse.itemsRevision", mode, decodeWireValue[string], &decoded.ItemsRevision)
 	if err != nil {
 		return err
 	}
@@ -32329,6 +33823,7 @@ type ThreadSampleParams struct {
 	Model                      *Nullable[string]            `json:"model,omitempty"`
 	Prompt                     string                       `json:"prompt"`
 	ResponsesapiClientMetadata *Nullable[map[string]string] `json:"responsesapiClientMetadata,omitempty"`
+	Stream                     *bool                        `json:"stream,omitempty"`
 	ThreadID                   string                       `json:"threadId"`
 	ThreadSource               *Nullable[ThreadSource]      `json:"threadSource,omitempty"`
 	TurnTrigger                *Nullable[string]            `json:"turnTrigger,omitempty"`
@@ -32379,6 +33874,10 @@ func (value *ThreadSampleParams) unmarshalJSON(data []byte, mode wireDecodeMode)
 		return missingRequiredField("ThreadSampleParams.prompt")
 	}
 	_, err = decodeNullableJSONField[map[string]string](fields, "responsesapiClientMetadata", "ThreadSampleParams.responsesapiClientMetadata", mode, wireMapDecoder(decodeWireValue[string]), &decoded.ResponsesapiClientMetadata)
+	if err != nil {
+		return err
+	}
+	_, err = decodeJSONField(fields, "stream", "ThreadSampleParams.stream", false, mode, wirePointerDecoder(decodeWireValue[bool]), &decoded.Stream)
 	if err != nil {
 		return err
 	}
@@ -32454,6 +33953,42 @@ func (value *ThreadSampleResponse) unmarshalJSON(data []byte, mode wireDecodeMod
 		return err
 	}
 	if err := rejectUnexpectedFieldsForMode(fields, "ThreadSampleResponse", mode); err != nil {
+		return err
+	}
+	*value = decoded
+	return nil
+}
+
+type ThreadSampleTextDeltaNotification struct {
+	Delta     string    `json:"delta"`
+	RequestID RequestId `json:"requestId"`
+}
+
+func (value *ThreadSampleTextDeltaNotification) UnmarshalJSON(data []byte) error {
+	return value.unmarshalJSON(data, wireDecodeClosed)
+}
+
+func (value *ThreadSampleTextDeltaNotification) unmarshalJSON(data []byte, mode wireDecodeMode) error {
+	fields, err := decodeObjectFields(data, "ThreadSampleTextDeltaNotification")
+	if err != nil {
+		return err
+	}
+	var decoded ThreadSampleTextDeltaNotification
+	seenDelta, err := decodeJSONField(fields, "delta", "ThreadSampleTextDeltaNotification.delta", false, mode, decodeWireValue[string], &decoded.Delta)
+	if err != nil {
+		return err
+	}
+	if !seenDelta {
+		return missingRequiredField("ThreadSampleTextDeltaNotification.delta")
+	}
+	seenRequestID, err := decodeJSONField(fields, "requestId", "ThreadSampleTextDeltaNotification.requestId", false, mode, decodeWireValue[RequestId], &decoded.RequestID)
+	if err != nil {
+		return err
+	}
+	if !seenRequestID {
+		return missingRequiredField("ThreadSampleTextDeltaNotification.requestId")
+	}
+	if err := rejectUnexpectedFieldsForMode(fields, "ThreadSampleTextDeltaNotification", mode); err != nil {
 		return err
 	}
 	*value = decoded
@@ -33692,6 +35227,7 @@ type ThreadStartParams struct {
 	Ephemeral                          *Nullable[bool]                     `json:"ephemeral,omitempty"`
 	ExperimentalRawEvents              *bool                               `json:"experimentalRawEvents,omitempty"`
 	HistoryMode                        *Nullable[ThreadHistoryMode]        `json:"historyMode,omitempty"`
+	IsolatedDynamicTools               *bool                               `json:"isolatedDynamicTools,omitempty"`
 	MockExperimentalField              *Nullable[string]                   `json:"mockExperimentalField,omitempty"`
 	Model                              *Nullable[string]                   `json:"model,omitempty"`
 	ModelProvider                      *Nullable[string]                   `json:"modelProvider,omitempty"`
@@ -33706,6 +35242,7 @@ type ThreadStartParams struct {
 	ServiceTier                        *Nullable[string]                   `json:"serviceTier,omitempty"`
 	SessionStartSource                 *Nullable[ThreadStartSource]        `json:"sessionStartSource,omitempty"`
 	ThreadSource                       *Nullable[ThreadSource]             `json:"threadSource,omitempty"`
+	UseSearchMCP                       *Nullable[bool]                     `json:"useSearchMcp,omitempty"`
 }
 
 func (value *ThreadStartParams) UnmarshalJSON(data []byte) error {
@@ -33774,6 +35311,10 @@ func (value *ThreadStartParams) unmarshalJSON(data []byte, mode wireDecodeMode) 
 	if err != nil {
 		return err
 	}
+	_, err = decodeJSONField(fields, "isolatedDynamicTools", "ThreadStartParams.isolatedDynamicTools", false, mode, wirePointerDecoder(decodeWireValue[bool]), &decoded.IsolatedDynamicTools)
+	if err != nil {
+		return err
+	}
 	_, err = decodeNullableJSONField[string](fields, "mockExperimentalField", "ThreadStartParams.mockExperimentalField", mode, decodeWireValue[string], &decoded.MockExperimentalField)
 	if err != nil {
 		return err
@@ -33830,6 +35371,10 @@ func (value *ThreadStartParams) unmarshalJSON(data []byte, mode wireDecodeMode) 
 	if err != nil {
 		return err
 	}
+	_, err = decodeNullableJSONField[bool](fields, "useSearchMcp", "ThreadStartParams.useSearchMcp", mode, decodeWireValue[bool], &decoded.UseSearchMCP)
+	if err != nil {
+		return err
+	}
 	if err := rejectUnexpectedFieldsForMode(fields, "ThreadStartParams", mode); err != nil {
 		return err
 	}
@@ -33844,6 +35389,7 @@ type ThreadStartResponse struct {
 	CWD                     string                             `json:"cwd"`
 	DisabledPluginIDs       *[]string                          `json:"disabledPluginIds,omitempty"`
 	InstructionSources      *[]string                          `json:"instructionSources,omitempty"`
+	IsolatedDynamicTools    *bool                              `json:"isolatedDynamicTools,omitempty"`
 	Model                   string                             `json:"model"`
 	ModelProvider           string                             `json:"modelProvider"`
 	MultiAgentMode          *MultiAgentMode                    `json:"multiAgentMode,omitempty"`
@@ -33894,6 +35440,10 @@ func (value *ThreadStartResponse) unmarshalJSON(data []byte, mode wireDecodeMode
 		return err
 	}
 	_, err = decodeJSONField(fields, "instructionSources", "ThreadStartResponse.instructionSources", false, mode, wirePointerDecoder(wireSliceDecoder(decodeWireValue[string])), &decoded.InstructionSources)
+	if err != nil {
+		return err
+	}
+	_, err = decodeJSONField(fields, "isolatedDynamicTools", "ThreadStartResponse.isolatedDynamicTools", false, mode, wirePointerDecoder(decodeWireValue[bool]), &decoded.IsolatedDynamicTools)
 	if err != nil {
 		return err
 	}
@@ -34181,8 +35731,272 @@ func (value *ThreadTokenUsageUpdatedNotification) unmarshalJSON(data []byte, mod
 	return nil
 }
 
+type ThreadTurnMetadataExternalResource struct {
+	Activities []ThreadTurnMetadataResourceActivity `json:"activities"`
+	ID         string                               `json:"id"`
+	MimeType   *Nullable[string]                    `json:"mimeType,omitempty"`
+	Title      *Nullable[string]                    `json:"title,omitempty"`
+	URL        string                               `json:"url"`
+}
+
+func (value ThreadTurnMetadataExternalResource) MarshalJSON() ([]byte, error) {
+	if value.Activities == nil {
+		return nil, fmt.Errorf("encode ThreadTurnMetadataExternalResource.activities: nil is not allowed")
+	}
+	type wire ThreadTurnMetadataExternalResource
+	return json.Marshal(wire(value))
+}
+
+func (value *ThreadTurnMetadataExternalResource) UnmarshalJSON(data []byte) error {
+	return value.unmarshalJSON(data, wireDecodeClosed)
+}
+
+func (value *ThreadTurnMetadataExternalResource) unmarshalJSON(data []byte, mode wireDecodeMode) error {
+	fields, err := decodeObjectFields(data, "ThreadTurnMetadataExternalResource")
+	if err != nil {
+		return err
+	}
+	var decoded ThreadTurnMetadataExternalResource
+	seenActivities, err := decodeJSONField(fields, "activities", "ThreadTurnMetadataExternalResource.activities", false, mode, wireSliceDecoder(decodeWireValue[ThreadTurnMetadataResourceActivity]), &decoded.Activities)
+	if err != nil {
+		return err
+	}
+	if !seenActivities {
+		return missingRequiredField("ThreadTurnMetadataExternalResource.activities")
+	}
+	seenID, err := decodeJSONField(fields, "id", "ThreadTurnMetadataExternalResource.id", false, mode, decodeWireValue[string], &decoded.ID)
+	if err != nil {
+		return err
+	}
+	if !seenID {
+		return missingRequiredField("ThreadTurnMetadataExternalResource.id")
+	}
+	_, err = decodeNullableJSONField[string](fields, "mimeType", "ThreadTurnMetadataExternalResource.mimeType", mode, decodeWireValue[string], &decoded.MimeType)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[string](fields, "title", "ThreadTurnMetadataExternalResource.title", mode, decodeWireValue[string], &decoded.Title)
+	if err != nil {
+		return err
+	}
+	seenURL, err := decodeJSONField(fields, "url", "ThreadTurnMetadataExternalResource.url", false, mode, decodeWireValue[string], &decoded.URL)
+	if err != nil {
+		return err
+	}
+	if !seenURL {
+		return missingRequiredField("ThreadTurnMetadataExternalResource.url")
+	}
+	if err := rejectUnexpectedFieldsForMode(fields, "ThreadTurnMetadataExternalResource", mode); err != nil {
+		return err
+	}
+	*value = decoded
+	return nil
+}
+
+type ThreadTurnMetadataFileEdit struct {
+	Added     *Nullable[uint32] `json:"added,omitempty"`
+	Path      string            `json:"path"`
+	Removed   *Nullable[uint32] `json:"removed,omitempty"`
+	RenamedTo *Nullable[string] `json:"renamedTo,omitempty"`
+}
+
+func (value *ThreadTurnMetadataFileEdit) UnmarshalJSON(data []byte) error {
+	return value.unmarshalJSON(data, wireDecodeClosed)
+}
+
+func (value *ThreadTurnMetadataFileEdit) unmarshalJSON(data []byte, mode wireDecodeMode) error {
+	fields, err := decodeObjectFields(data, "ThreadTurnMetadataFileEdit")
+	if err != nil {
+		return err
+	}
+	var decoded ThreadTurnMetadataFileEdit
+	_, err = decodeNullableJSONField[uint32](fields, "added", "ThreadTurnMetadataFileEdit.added", mode, decodeWireValue[uint32], &decoded.Added)
+	if err != nil {
+		return err
+	}
+	seenPath, err := decodeJSONField(fields, "path", "ThreadTurnMetadataFileEdit.path", false, mode, decodeWireValue[string], &decoded.Path)
+	if err != nil {
+		return err
+	}
+	if !seenPath {
+		return missingRequiredField("ThreadTurnMetadataFileEdit.path")
+	}
+	_, err = decodeNullableJSONField[uint32](fields, "removed", "ThreadTurnMetadataFileEdit.removed", mode, decodeWireValue[uint32], &decoded.Removed)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[string](fields, "renamedTo", "ThreadTurnMetadataFileEdit.renamedTo", mode, decodeWireValue[string], &decoded.RenamedTo)
+	if err != nil {
+		return err
+	}
+	if err := rejectUnexpectedFieldsForMode(fields, "ThreadTurnMetadataFileEdit", mode); err != nil {
+		return err
+	}
+	*value = decoded
+	return nil
+}
+
+type ThreadTurnMetadataPage struct {
+	Data       []ThreadMetadataEntry `json:"data"`
+	NextCursor *Nullable[string]     `json:"nextCursor,omitempty"`
+}
+
+func (value ThreadTurnMetadataPage) MarshalJSON() ([]byte, error) {
+	if value.Data == nil {
+		return nil, fmt.Errorf("encode ThreadTurnMetadataPage.data: nil is not allowed")
+	}
+	type wire ThreadTurnMetadataPage
+	return json.Marshal(wire(value))
+}
+
+func (value *ThreadTurnMetadataPage) UnmarshalJSON(data []byte) error {
+	return value.unmarshalJSON(data, wireDecodeClosed)
+}
+
+func (value *ThreadTurnMetadataPage) unmarshalJSON(data []byte, mode wireDecodeMode) error {
+	fields, err := decodeObjectFields(data, "ThreadTurnMetadataPage")
+	if err != nil {
+		return err
+	}
+	var decoded ThreadTurnMetadataPage
+	seenData, err := decodeJSONField(fields, "data", "ThreadTurnMetadataPage.data", false, mode, wireSliceDecoder(decodeWireValue[ThreadMetadataEntry]), &decoded.Data)
+	if err != nil {
+		return err
+	}
+	if !seenData {
+		return missingRequiredField("ThreadTurnMetadataPage.data")
+	}
+	_, err = decodeNullableJSONField[string](fields, "nextCursor", "ThreadTurnMetadataPage.nextCursor", mode, decodeWireValue[string], &decoded.NextCursor)
+	if err != nil {
+		return err
+	}
+	if err := rejectUnexpectedFieldsForMode(fields, "ThreadTurnMetadataPage", mode); err != nil {
+		return err
+	}
+	*value = decoded
+	return nil
+}
+
+type ThreadTurnProviderCredit struct {
+	AccessMode   *Nullable[string]                   `json:"accessMode,omitempty"`
+	DelayMinutes *Nullable[uint32]                   `json:"delayMinutes,omitempty"`
+	Icons        *Nullable[[]ThreadTurnProviderIcon] `json:"icons,omitempty"`
+	ID           string                              `json:"id"`
+	Title        string                              `json:"title"`
+}
+
+func (value *ThreadTurnProviderCredit) UnmarshalJSON(data []byte) error {
+	return value.unmarshalJSON(data, wireDecodeClosed)
+}
+
+func (value *ThreadTurnProviderCredit) unmarshalJSON(data []byte, mode wireDecodeMode) error {
+	fields, err := decodeObjectFields(data, "ThreadTurnProviderCredit")
+	if err != nil {
+		return err
+	}
+	var decoded ThreadTurnProviderCredit
+	_, err = decodeNullableJSONField[string](fields, "accessMode", "ThreadTurnProviderCredit.accessMode", mode, decodeWireValue[string], &decoded.AccessMode)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[uint32](fields, "delayMinutes", "ThreadTurnProviderCredit.delayMinutes", mode, decodeWireValue[uint32], &decoded.DelayMinutes)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[[]ThreadTurnProviderIcon](fields, "icons", "ThreadTurnProviderCredit.icons", mode, wireSliceDecoder(decodeWireValue[ThreadTurnProviderIcon]), &decoded.Icons)
+	if err != nil {
+		return err
+	}
+	seenID, err := decodeJSONField(fields, "id", "ThreadTurnProviderCredit.id", false, mode, decodeWireValue[string], &decoded.ID)
+	if err != nil {
+		return err
+	}
+	if !seenID {
+		return missingRequiredField("ThreadTurnProviderCredit.id")
+	}
+	seenTitle, err := decodeJSONField(fields, "title", "ThreadTurnProviderCredit.title", false, mode, decodeWireValue[string], &decoded.Title)
+	if err != nil {
+		return err
+	}
+	if !seenTitle {
+		return missingRequiredField("ThreadTurnProviderCredit.title")
+	}
+	if err := rejectUnexpectedFieldsForMode(fields, "ThreadTurnProviderCredit", mode); err != nil {
+		return err
+	}
+	*value = decoded
+	return nil
+}
+
+type ThreadTurnProviderIcon struct {
+	Src   string            `json:"src"`
+	Theme *Nullable[string] `json:"theme,omitempty"`
+}
+
+func (value *ThreadTurnProviderIcon) UnmarshalJSON(data []byte) error {
+	return value.unmarshalJSON(data, wireDecodeClosed)
+}
+
+func (value *ThreadTurnProviderIcon) unmarshalJSON(data []byte, mode wireDecodeMode) error {
+	fields, err := decodeObjectFields(data, "ThreadTurnProviderIcon")
+	if err != nil {
+		return err
+	}
+	var decoded ThreadTurnProviderIcon
+	seenSrc, err := decodeJSONField(fields, "src", "ThreadTurnProviderIcon.src", false, mode, decodeWireValue[string], &decoded.Src)
+	if err != nil {
+		return err
+	}
+	if !seenSrc {
+		return missingRequiredField("ThreadTurnProviderIcon.src")
+	}
+	_, err = decodeNullableJSONField[string](fields, "theme", "ThreadTurnProviderIcon.theme", mode, decodeWireValue[string], &decoded.Theme)
+	if err != nil {
+		return err
+	}
+	if err := rejectUnexpectedFieldsForMode(fields, "ThreadTurnProviderIcon", mode); err != nil {
+		return err
+	}
+	*value = decoded
+	return nil
+}
+
+type ThreadTurnSearchLink struct {
+	Title *Nullable[string] `json:"title,omitempty"`
+	URL   string            `json:"url"`
+}
+
+func (value *ThreadTurnSearchLink) UnmarshalJSON(data []byte) error {
+	return value.unmarshalJSON(data, wireDecodeClosed)
+}
+
+func (value *ThreadTurnSearchLink) unmarshalJSON(data []byte, mode wireDecodeMode) error {
+	fields, err := decodeObjectFields(data, "ThreadTurnSearchLink")
+	if err != nil {
+		return err
+	}
+	var decoded ThreadTurnSearchLink
+	_, err = decodeNullableJSONField[string](fields, "title", "ThreadTurnSearchLink.title", mode, decodeWireValue[string], &decoded.Title)
+	if err != nil {
+		return err
+	}
+	seenURL, err := decodeJSONField(fields, "url", "ThreadTurnSearchLink.url", false, mode, decodeWireValue[string], &decoded.URL)
+	if err != nil {
+		return err
+	}
+	if !seenURL {
+		return missingRequiredField("ThreadTurnSearchLink.url")
+	}
+	if err := rejectUnexpectedFieldsForMode(fields, "ThreadTurnSearchLink", mode); err != nil {
+		return err
+	}
+	*value = decoded
+	return nil
+}
+
 type ThreadTurnsListParams struct {
 	Cursor        *Nullable[string]        `json:"cursor,omitempty"`
+	DeferImages   *bool                    `json:"deferImages,omitempty"`
 	ItemsView     *Nullable[TurnItemsView] `json:"itemsView,omitempty"`
 	Limit         *Nullable[uint32]        `json:"limit,omitempty"`
 	SortDirection *Nullable[SortDirection] `json:"sortDirection,omitempty"`
@@ -34200,6 +36014,10 @@ func (value *ThreadTurnsListParams) unmarshalJSON(data []byte, mode wireDecodeMo
 	}
 	var decoded ThreadTurnsListParams
 	_, err = decodeNullableJSONField[string](fields, "cursor", "ThreadTurnsListParams.cursor", mode, decodeWireValue[string], &decoded.Cursor)
+	if err != nil {
+		return err
+	}
+	_, err = decodeJSONField(fields, "deferImages", "ThreadTurnsListParams.deferImages", false, mode, wirePointerDecoder(decodeWireValue[bool]), &decoded.DeferImages)
 	if err != nil {
 		return err
 	}
@@ -34232,6 +36050,7 @@ func (value *ThreadTurnsListParams) unmarshalJSON(data []byte, mode wireDecodeMo
 type ThreadTurnsListResponse struct {
 	BackwardsCursor *Nullable[string] `json:"backwardsCursor,omitempty"`
 	Data            []Turn            `json:"data"`
+	ItemsRevision   *Nullable[string] `json:"itemsRevision,omitempty"`
 	NextCursor      *Nullable[string] `json:"nextCursor,omitempty"`
 }
 
@@ -34264,11 +36083,66 @@ func (value *ThreadTurnsListResponse) unmarshalJSON(data []byte, mode wireDecode
 	if !seenData {
 		return missingRequiredField("ThreadTurnsListResponse.data")
 	}
+	_, err = decodeNullableJSONField[string](fields, "itemsRevision", "ThreadTurnsListResponse.itemsRevision", mode, decodeWireValue[string], &decoded.ItemsRevision)
+	if err != nil {
+		return err
+	}
 	_, err = decodeNullableJSONField[string](fields, "nextCursor", "ThreadTurnsListResponse.nextCursor", mode, decodeWireValue[string], &decoded.NextCursor)
 	if err != nil {
 		return err
 	}
 	if err := rejectUnexpectedFieldsForMode(fields, "ThreadTurnsListResponse", mode); err != nil {
+		return err
+	}
+	*value = decoded
+	return nil
+}
+
+type ThreadTurnsListResponseExtended struct {
+	BackwardsCursor *Nullable[string] `json:"backwardsCursor,omitempty"`
+	Data            []ThreadListTurn  `json:"data"`
+	ItemsRevision   *Nullable[string] `json:"itemsRevision,omitempty"`
+	NextCursor      *Nullable[string] `json:"nextCursor,omitempty"`
+}
+
+func (value ThreadTurnsListResponseExtended) MarshalJSON() ([]byte, error) {
+	if value.Data == nil {
+		return nil, fmt.Errorf("encode ThreadTurnsListResponseExtended.data: nil is not allowed")
+	}
+	type wire ThreadTurnsListResponseExtended
+	return json.Marshal(wire(value))
+}
+
+func (value *ThreadTurnsListResponseExtended) UnmarshalJSON(data []byte) error {
+	return value.unmarshalJSON(data, wireDecodeClosed)
+}
+
+func (value *ThreadTurnsListResponseExtended) unmarshalJSON(data []byte, mode wireDecodeMode) error {
+	fields, err := decodeObjectFields(data, "ThreadTurnsListResponseExtended")
+	if err != nil {
+		return err
+	}
+	var decoded ThreadTurnsListResponseExtended
+	_, err = decodeNullableJSONField[string](fields, "backwardsCursor", "ThreadTurnsListResponseExtended.backwardsCursor", mode, decodeWireValue[string], &decoded.BackwardsCursor)
+	if err != nil {
+		return err
+	}
+	seenData, err := decodeJSONField(fields, "data", "ThreadTurnsListResponseExtended.data", false, mode, wireSliceDecoder(decodeWireValue[ThreadListTurn]), &decoded.Data)
+	if err != nil {
+		return err
+	}
+	if !seenData {
+		return missingRequiredField("ThreadTurnsListResponseExtended.data")
+	}
+	_, err = decodeNullableJSONField[string](fields, "itemsRevision", "ThreadTurnsListResponseExtended.itemsRevision", mode, decodeWireValue[string], &decoded.ItemsRevision)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[string](fields, "nextCursor", "ThreadTurnsListResponseExtended.nextCursor", mode, decodeWireValue[string], &decoded.NextCursor)
+	if err != nil {
+		return err
+	}
+	if err := rejectUnexpectedFieldsForMode(fields, "ThreadTurnsListResponseExtended", mode); err != nil {
 		return err
 	}
 	*value = decoded
@@ -34942,15 +36816,16 @@ func (value *ToolsV2) unmarshalJSON(data []byte, mode wireDecodeMode) error {
 }
 
 type Turn struct {
-	CompletedAt *Nullable[int64]     `json:"completedAt,omitempty"`
-	DurationMS  *Nullable[int64]     `json:"durationMs,omitempty"`
-	Error       *Nullable[TurnError] `json:"error,omitempty"`
-	ID          string               `json:"id"`
-	Items       []ThreadItem         `json:"items"`
-	ItemsView   *TurnItemsView       `json:"itemsView,omitempty"`
-	RootTurnID  *Nullable[string]    `json:"rootTurnId,omitempty"`
-	StartedAt   *Nullable[int64]     `json:"startedAt,omitempty"`
-	Status      TurnStatus           `json:"status"`
+	ClientTurnID *Nullable[string]    `json:"clientTurnId,omitempty"`
+	CompletedAt  *Nullable[int64]     `json:"completedAt,omitempty"`
+	DurationMS   *Nullable[int64]     `json:"durationMs,omitempty"`
+	Error        *Nullable[TurnError] `json:"error,omitempty"`
+	ID           string               `json:"id"`
+	Items        []ThreadItem         `json:"items"`
+	ItemsView    *TurnItemsView       `json:"itemsView,omitempty"`
+	RootTurnID   *Nullable[string]    `json:"rootTurnId,omitempty"`
+	StartedAt    *Nullable[int64]     `json:"startedAt,omitempty"`
+	Status       TurnStatus           `json:"status"`
 }
 
 func (value Turn) MarshalJSON() ([]byte, error) {
@@ -34971,6 +36846,10 @@ func (value *Turn) unmarshalJSON(data []byte, mode wireDecodeMode) error {
 		return err
 	}
 	var decoded Turn
+	_, err = decodeNullableJSONField[string](fields, "clientTurnId", "Turn.clientTurnId", mode, decodeWireValue[string], &decoded.ClientTurnID)
+	if err != nil {
+		return err
+	}
 	_, err = decodeNullableJSONField[int64](fields, "completedAt", "Turn.completedAt", mode, decodeWireValue[int64], &decoded.CompletedAt)
 	if err != nil {
 		return err
@@ -36313,6 +38192,57 @@ func (value *WarningNotification) unmarshalJSON(data []byte, mode wireDecodeMode
 	return nil
 }
 
+type WebMcpCall struct {
+	HasDetails     *bool             `json:"hasDetails,omitempty"`
+	Kind           WebMcpCallKind    `json:"kind"`
+	Name           string            `json:"name"`
+	SourceHostname *Nullable[string] `json:"sourceHostname,omitempty"`
+	Title          *Nullable[string] `json:"title,omitempty"`
+}
+
+func (value *WebMcpCall) UnmarshalJSON(data []byte) error {
+	return value.unmarshalJSON(data, wireDecodeClosed)
+}
+
+func (value *WebMcpCall) unmarshalJSON(data []byte, mode wireDecodeMode) error {
+	fields, err := decodeObjectFields(data, "WebMcpCall")
+	if err != nil {
+		return err
+	}
+	var decoded WebMcpCall
+	_, err = decodeJSONField(fields, "hasDetails", "WebMcpCall.hasDetails", false, mode, wirePointerDecoder(decodeWireValue[bool]), &decoded.HasDetails)
+	if err != nil {
+		return err
+	}
+	seenKind, err := decodeJSONField(fields, "kind", "WebMcpCall.kind", false, mode, decodeWireValue[WebMcpCallKind], &decoded.Kind)
+	if err != nil {
+		return err
+	}
+	if !seenKind {
+		return missingRequiredField("WebMcpCall.kind")
+	}
+	seenName, err := decodeJSONField(fields, "name", "WebMcpCall.name", false, mode, decodeWireValue[string], &decoded.Name)
+	if err != nil {
+		return err
+	}
+	if !seenName {
+		return missingRequiredField("WebMcpCall.name")
+	}
+	_, err = decodeNullableJSONField[string](fields, "sourceHostname", "WebMcpCall.sourceHostname", mode, decodeWireValue[string], &decoded.SourceHostname)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[string](fields, "title", "WebMcpCall.title", mode, decodeWireValue[string], &decoded.Title)
+	if err != nil {
+		return err
+	}
+	if err := rejectUnexpectedFieldsForMode(fields, "WebMcpCall", mode); err != nil {
+		return err
+	}
+	*value = decoded
+	return nil
+}
+
 type WebSearchLocation struct {
 	City     *Nullable[string] `json:"city,omitempty"`
 	Country  *Nullable[string] `json:"country,omitempty"`
@@ -36564,6 +38494,52 @@ func (value *WindowsWorldWritableWarningNotification) unmarshalJSON(data []byte,
 		return missingRequiredField("WindowsWorldWritableWarningNotification.samplePaths")
 	}
 	if err := rejectUnexpectedFieldsForMode(fields, "WindowsWorldWritableWarningNotification", mode); err != nil {
+		return err
+	}
+	*value = decoded
+	return nil
+}
+
+type WorkspaceAnnouncement struct {
+	ButtonLabel *Nullable[string] `json:"buttonLabel,omitempty"`
+	ID          string            `json:"id"`
+	Message     string            `json:"message"`
+	Title       *Nullable[string] `json:"title,omitempty"`
+}
+
+func (value *WorkspaceAnnouncement) UnmarshalJSON(data []byte) error {
+	return value.unmarshalJSON(data, wireDecodeClosed)
+}
+
+func (value *WorkspaceAnnouncement) unmarshalJSON(data []byte, mode wireDecodeMode) error {
+	fields, err := decodeObjectFields(data, "WorkspaceAnnouncement")
+	if err != nil {
+		return err
+	}
+	var decoded WorkspaceAnnouncement
+	_, err = decodeNullableJSONField[string](fields, "buttonLabel", "WorkspaceAnnouncement.buttonLabel", mode, decodeWireValue[string], &decoded.ButtonLabel)
+	if err != nil {
+		return err
+	}
+	seenID, err := decodeJSONField(fields, "id", "WorkspaceAnnouncement.id", false, mode, decodeWireValue[string], &decoded.ID)
+	if err != nil {
+		return err
+	}
+	if !seenID {
+		return missingRequiredField("WorkspaceAnnouncement.id")
+	}
+	seenMessage, err := decodeJSONField(fields, "message", "WorkspaceAnnouncement.message", false, mode, decodeWireValue[string], &decoded.Message)
+	if err != nil {
+		return err
+	}
+	if !seenMessage {
+		return missingRequiredField("WorkspaceAnnouncement.message")
+	}
+	_, err = decodeNullableJSONField[string](fields, "title", "WorkspaceAnnouncement.title", mode, decodeWireValue[string], &decoded.Title)
+	if err != nil {
+		return err
+	}
+	if err := rejectUnexpectedFieldsForMode(fields, "WorkspaceAnnouncement", mode); err != nil {
 		return err
 	}
 	*value = decoded
@@ -37324,6 +39300,7 @@ const (
 	CodexErrorInfoKindAPIKeySpendLimitExceeded       CodexErrorInfoKind = "apiKeySpendLimitExceeded"
 	CodexErrorInfoKindProjectSpendLimitExceeded      CodexErrorInfoKind = "projectSpendLimitExceeded"
 	CodexErrorInfoKindOrganizationSpendLimitExceeded CodexErrorInfoKind = "organizationSpendLimitExceeded"
+	CodexErrorInfoKindGatewaySpendLimitExceeded      CodexErrorInfoKind = "gatewaySpendLimitExceeded"
 	CodexErrorInfoKindRateLimitExceeded              CodexErrorInfoKind = "rateLimitExceeded"
 	CodexErrorInfoKindFlexUnavailable                CodexErrorInfoKind = "flexUnavailable"
 	CodexErrorInfoKindServerOverloaded               CodexErrorInfoKind = "serverOverloaded"
@@ -37356,6 +39333,7 @@ type CodexErrorInfo struct {
 	variantAPIKeySpendLimitExceeded       *CodexErrorInfoAPIKeySpendLimitExceeded
 	variantProjectSpendLimitExceeded      *CodexErrorInfoProjectSpendLimitExceeded
 	variantOrganizationSpendLimitExceeded *CodexErrorInfoOrganizationSpendLimitExceeded
+	variantGatewaySpendLimitExceeded      *CodexErrorInfoGatewaySpendLimitExceeded
 	variantRateLimitExceeded              *CodexErrorInfoRateLimitExceeded
 	variantFlexUnavailable                *CodexErrorInfoFlexUnavailable
 	variantServerOverloaded               *CodexErrorInfoServerOverloaded
@@ -37391,6 +39369,8 @@ type CodexErrorInfoAPIKeySpendLimitExceeded struct{}
 type CodexErrorInfoProjectSpendLimitExceeded struct{}
 
 type CodexErrorInfoOrganizationSpendLimitExceeded struct{}
+
+type CodexErrorInfoGatewaySpendLimitExceeded struct{}
 
 type CodexErrorInfoRateLimitExceeded struct{}
 
@@ -37476,6 +39456,11 @@ func NewCodexErrorInfoProjectSpendLimitExceeded() CodexErrorInfo {
 func NewCodexErrorInfoOrganizationSpendLimitExceeded() CodexErrorInfo {
 	payload := CodexErrorInfoOrganizationSpendLimitExceeded{}
 	return CodexErrorInfo{kind: CodexErrorInfoKindOrganizationSpendLimitExceeded, variantOrganizationSpendLimitExceeded: &payload}
+}
+
+func NewCodexErrorInfoGatewaySpendLimitExceeded() CodexErrorInfo {
+	payload := CodexErrorInfoGatewaySpendLimitExceeded{}
+	return CodexErrorInfo{kind: CodexErrorInfoKindGatewaySpendLimitExceeded, variantGatewaySpendLimitExceeded: &payload}
 }
 
 func NewCodexErrorInfoRateLimitExceeded() CodexErrorInfo {
@@ -37600,6 +39585,8 @@ func (value CodexErrorInfo) IsValid() bool {
 		return value.variantProjectSpendLimitExceeded != nil
 	case CodexErrorInfoKindOrganizationSpendLimitExceeded:
 		return value.variantOrganizationSpendLimitExceeded != nil
+	case CodexErrorInfoKindGatewaySpendLimitExceeded:
+		return value.variantGatewaySpendLimitExceeded != nil
 	case CodexErrorInfoKindRateLimitExceeded:
 		return value.variantRateLimitExceeded != nil
 	case CodexErrorInfoKindFlexUnavailable:
@@ -37689,6 +39676,13 @@ func (value CodexErrorInfo) AsOrganizationSpendLimitExceeded() (CodexErrorInfoOr
 		return CodexErrorInfoOrganizationSpendLimitExceeded{}, false
 	}
 	return *value.variantOrganizationSpendLimitExceeded, true
+}
+
+func (value CodexErrorInfo) AsGatewaySpendLimitExceeded() (CodexErrorInfoGatewaySpendLimitExceeded, bool) {
+	if value.kind != CodexErrorInfoKindGatewaySpendLimitExceeded || value.variantGatewaySpendLimitExceeded == nil {
+		return CodexErrorInfoGatewaySpendLimitExceeded{}, false
+	}
+	return *value.variantGatewaySpendLimitExceeded, true
 }
 
 func (value CodexErrorInfo) AsRateLimitExceeded() (CodexErrorInfoRateLimitExceeded, bool) {
@@ -37877,6 +39871,11 @@ func (value CodexErrorInfo) MarshalJSON() ([]byte, error) {
 			return nil, invalidUnionVariant("CodexErrorInfo", "organizationSpendLimitExceeded")
 		}
 		return json.Marshal("organizationSpendLimitExceeded")
+	case CodexErrorInfoKindGatewaySpendLimitExceeded:
+		if value.variantGatewaySpendLimitExceeded == nil {
+			return nil, invalidUnionVariant("CodexErrorInfo", "gatewaySpendLimitExceeded")
+		}
+		return json.Marshal("gatewaySpendLimitExceeded")
 	case CodexErrorInfoKindRateLimitExceeded:
 		if value.variantRateLimitExceeded == nil {
 			return nil, invalidUnionVariant("CodexErrorInfo", "rateLimitExceeded")
@@ -38069,6 +40068,10 @@ func (value *CodexErrorInfo) unmarshalKnownJSON(data []byte, mode wireDecodeMode
 		case "organizationSpendLimitExceeded":
 			payload := CodexErrorInfoOrganizationSpendLimitExceeded{}
 			*value = CodexErrorInfo{kind: CodexErrorInfoKindOrganizationSpendLimitExceeded, variantOrganizationSpendLimitExceeded: &payload}
+			return nil
+		case "gatewaySpendLimitExceeded":
+			payload := CodexErrorInfoGatewaySpendLimitExceeded{}
+			*value = CodexErrorInfo{kind: CodexErrorInfoKindGatewaySpendLimitExceeded, variantGatewaySpendLimitExceeded: &payload}
 			return nil
 		case "rateLimitExceeded":
 			payload := CodexErrorInfoRateLimitExceeded{}
@@ -38679,6 +40682,7 @@ type OtelExporterKind string
 const (
 	OtelExporterKindNone     OtelExporterKind = "none"
 	OtelExporterKindStatsig  OtelExporterKind = "statsig"
+	OtelExporterKindGateway  OtelExporterKind = "gateway"
 	OtelExporterKindOtlpHTTP OtelExporterKind = "otlp-http"
 	OtelExporterKindOtlpGrpc OtelExporterKind = "otlp-grpc"
 )
@@ -38687,6 +40691,7 @@ type OtelExporter struct {
 	kind            OtelExporterKind
 	variantNone     *OtelExporterNone
 	variantStatsig  *OtelExporterStatsig
+	variantGateway  *OtelExporterGateway
 	variantOtlpHTTP *OtelExporterOtlpHTTP
 	variantOtlpGrpc *OtelExporterOtlpGrpc
 }
@@ -38694,6 +40699,8 @@ type OtelExporter struct {
 type OtelExporterNone struct{}
 
 type OtelExporterStatsig struct{}
+
+type OtelExporterGateway struct{}
 
 type OtelExporterOtlpHTTP struct {
 	Endpoint string                   `json:"endpoint"`
@@ -38718,6 +40725,11 @@ func NewOtelExporterStatsig() OtelExporter {
 	return OtelExporter{kind: OtelExporterKindStatsig, variantStatsig: &payload}
 }
 
+func NewOtelExporterGateway() OtelExporter {
+	payload := OtelExporterGateway{}
+	return OtelExporter{kind: OtelExporterKindGateway, variantGateway: &payload}
+}
+
 func NewOtelExporterOtlpHTTP(payload OtelExporterOtlpHTTP) OtelExporter {
 	return OtelExporter{kind: OtelExporterKindOtlpHTTP, variantOtlpHTTP: &payload}
 }
@@ -38736,6 +40748,8 @@ func (value OtelExporter) IsValid() bool {
 		return value.variantNone != nil
 	case OtelExporterKindStatsig:
 		return value.variantStatsig != nil
+	case OtelExporterKindGateway:
+		return value.variantGateway != nil
 	case OtelExporterKindOtlpHTTP:
 		return value.variantOtlpHTTP != nil
 	case OtelExporterKindOtlpGrpc:
@@ -38757,6 +40771,13 @@ func (value OtelExporter) AsStatsig() (OtelExporterStatsig, bool) {
 		return OtelExporterStatsig{}, false
 	}
 	return *value.variantStatsig, true
+}
+
+func (value OtelExporter) AsGateway() (OtelExporterGateway, bool) {
+	if value.kind != OtelExporterKindGateway || value.variantGateway == nil {
+		return OtelExporterGateway{}, false
+	}
+	return *value.variantGateway, true
 }
 
 func (value OtelExporter) AsOtlpHTTP() (OtelExporterOtlpHTTP, bool) {
@@ -38785,6 +40806,11 @@ func (value OtelExporter) MarshalJSON() ([]byte, error) {
 			return nil, invalidUnionVariant("OtelExporter", "statsig")
 		}
 		return json.Marshal("statsig")
+	case OtelExporterKindGateway:
+		if value.variantGateway == nil {
+			return nil, invalidUnionVariant("OtelExporter", "gateway")
+		}
+		return json.Marshal("gateway")
 	case OtelExporterKindOtlpHTTP:
 		if value.variantOtlpHTTP == nil {
 			return nil, invalidUnionVariant("OtelExporter", "otlp-http")
@@ -38834,6 +40860,10 @@ func (value *OtelExporter) unmarshalJSON(data []byte, mode wireDecodeMode) error
 		case "statsig":
 			payload := OtelExporterStatsig{}
 			*value = OtelExporter{kind: OtelExporterKindStatsig, variantStatsig: &payload}
+			return nil
+		case "gateway":
+			payload := OtelExporterGateway{}
+			*value = OtelExporter{kind: OtelExporterKindGateway, variantGateway: &payload}
 			return nil
 		default:
 			return unknownUnionVariant("OtelExporter", "value", variant)
@@ -39826,8 +41856,9 @@ type AccountSessionsSwitchResponse struct {
 }
 
 type AccountSessionsSwitchResponseSessions struct {
-	ActiveSessionID *Nullable[string] `json:"activeSessionId,omitempty"`
-	Sessions        []AccountSession  `json:"sessions"`
+	ActiveSessionID                 *Nullable[string] `json:"activeSessionId,omitempty"`
+	Sessions                        []AccountSession  `json:"sessions"`
+	SupportsChatGPTAccountSwitching *bool             `json:"supportsChatgptAccountSwitching,omitempty"`
 }
 
 type AccountSessionsSwitchResponseAuthURL struct {
@@ -39957,6 +41988,10 @@ func (value *AccountSessionsSwitchResponse) unmarshalJSON(data []byte, mode wire
 		}
 		if !seenSessions {
 			return missingRequiredField("AccountSessionsSwitchResponse.sessions")
+		}
+		_, err = decodeJSONField(fields, "supportsChatgptAccountSwitching", "AccountSessionsSwitchResponse.supportsChatgptAccountSwitching", false, mode, wirePointerDecoder(decodeWireValue[bool]), &decoded.SupportsChatGPTAccountSwitching)
+		if err != nil {
+			return err
 		}
 		*value = AccountSessionsSwitchResponse{kind: AccountSessionsSwitchResponseKindSessions, variantSessions: &decoded, extra: fields}
 		return nil
@@ -40174,6 +42209,168 @@ func (value *ResourceContent) unmarshalJSON(data []byte, mode wireDecodeMode) er
 		return nil
 	}
 	return fmt.Errorf("decode ResourceContent: expected one of \"blob\" or \"text\"")
+}
+
+type ThreadImageReadResponseKind string
+
+const (
+	ThreadImageReadResponseKindURL    ThreadImageReadResponseKind = "url"
+	ThreadImageReadResponseKindResult ThreadImageReadResponseKind = "result"
+)
+
+type ThreadImageReadResponse struct {
+	kind          ThreadImageReadResponseKind
+	extra         map[string]JSONValue
+	variantURL    *ThreadImageReadResponseURL
+	variantResult *ThreadImageReadResponseResult
+}
+
+type ThreadImageReadResponseURL struct {
+	URL string `json:"url"`
+}
+
+type ThreadImageReadResponseResult struct {
+	Result string `json:"result"`
+}
+
+func NewThreadImageReadResponseURL(payload ThreadImageReadResponseURL) ThreadImageReadResponse {
+	return ThreadImageReadResponse{kind: ThreadImageReadResponseKindURL, variantURL: &payload}
+}
+
+func NewThreadImageReadResponseResult(payload ThreadImageReadResponseResult) ThreadImageReadResponse {
+	return ThreadImageReadResponse{kind: ThreadImageReadResponseKindResult, variantResult: &payload}
+}
+
+func (value ThreadImageReadResponse) Kind() ThreadImageReadResponseKind {
+	return value.kind
+}
+
+func (value ThreadImageReadResponse) IsValid() bool {
+	switch value.kind {
+	case ThreadImageReadResponseKindURL:
+		return value.variantURL != nil
+	case ThreadImageReadResponseKindResult:
+		return value.variantResult != nil
+	default:
+		return false
+	}
+}
+
+func (value ThreadImageReadResponse) AsURL() (ThreadImageReadResponseURL, bool) {
+	if value.kind != ThreadImageReadResponseKindURL || value.variantURL == nil {
+		return ThreadImageReadResponseURL{}, false
+	}
+	return *value.variantURL, true
+}
+
+func (value ThreadImageReadResponse) AsResult() (ThreadImageReadResponseResult, bool) {
+	if value.kind != ThreadImageReadResponseKindResult || value.variantResult == nil {
+		return ThreadImageReadResponseResult{}, false
+	}
+	return *value.variantResult, true
+}
+
+func (value ThreadImageReadResponse) MarshalJSON() ([]byte, error) {
+	switch value.kind {
+	case ThreadImageReadResponseKindURL:
+		if value.variantURL == nil {
+			return nil, invalidUnionVariant("ThreadImageReadResponse", "url")
+		}
+		encoded, err := json.Marshal(*value.variantURL)
+		if err != nil {
+			return nil, err
+		}
+		fields, err := decodeObjectFields(encoded, "ThreadImageReadResponse")
+		if err != nil {
+			return nil, err
+		}
+		for name, raw := range value.extra {
+			if _, known := fields[name]; !known {
+				fields[name] = raw
+			}
+		}
+		data, err := json.Marshal(fields)
+		if err != nil {
+			return nil, err
+		}
+		var validated ThreadImageReadResponse
+		if err := validated.unmarshalJSON(data, wireDecodeClosed); err != nil {
+			return nil, err
+		}
+		return data, nil
+	case ThreadImageReadResponseKindResult:
+		if value.variantResult == nil {
+			return nil, invalidUnionVariant("ThreadImageReadResponse", "result")
+		}
+		encoded, err := json.Marshal(*value.variantResult)
+		if err != nil {
+			return nil, err
+		}
+		fields, err := decodeObjectFields(encoded, "ThreadImageReadResponse")
+		if err != nil {
+			return nil, err
+		}
+		for name, raw := range value.extra {
+			if _, known := fields[name]; !known {
+				fields[name] = raw
+			}
+		}
+		data, err := json.Marshal(fields)
+		if err != nil {
+			return nil, err
+		}
+		var validated ThreadImageReadResponse
+		if err := validated.unmarshalJSON(data, wireDecodeClosed); err != nil {
+			return nil, err
+		}
+		return data, nil
+	default:
+		return nil, invalidUnionValue("ThreadImageReadResponse")
+	}
+}
+
+func (value *ThreadImageReadResponse) UnmarshalJSON(data []byte) error {
+	return value.unmarshalJSON(data, wireDecodeClosed)
+}
+
+func (value *ThreadImageReadResponse) unmarshalJSON(data []byte, mode wireDecodeMode) error {
+	input, err := decodeObjectFields(data, "ThreadImageReadResponse")
+	if err != nil {
+		return err
+	}
+	if err := func() error {
+		fields := cloneJSONValueMap(input)
+		var err error
+		var decoded ThreadImageReadResponseURL
+		seenURL, err := decodeJSONField(fields, "url", "ThreadImageReadResponse.url", false, mode, decodeWireValue[string], &decoded.URL)
+		if err != nil {
+			return err
+		}
+		if !seenURL {
+			return missingRequiredField("ThreadImageReadResponse.url")
+		}
+		*value = ThreadImageReadResponse{kind: ThreadImageReadResponseKindURL, variantURL: &decoded, extra: fields}
+		return nil
+	}(); err == nil {
+		return nil
+	}
+	if err := func() error {
+		fields := cloneJSONValueMap(input)
+		var err error
+		var decoded ThreadImageReadResponseResult
+		seenResult, err := decodeJSONField(fields, "result", "ThreadImageReadResponse.result", false, mode, decodeWireValue[string], &decoded.Result)
+		if err != nil {
+			return err
+		}
+		if !seenResult {
+			return missingRequiredField("ThreadImageReadResponse.result")
+		}
+		*value = ThreadImageReadResponse{kind: ThreadImageReadResponseKindResult, variantResult: &decoded, extra: fields}
+		return nil
+	}(); err == nil {
+		return nil
+	}
+	return fmt.Errorf("decode ThreadImageReadResponse: expected one of \"result\" or \"url\"")
 }
 
 type AccountKind string
@@ -41435,6 +43632,7 @@ const (
 	ClientRequestKindThreadAttachmentOwnerList               ClientRequestKind = "thread/attachmentOwner/list"
 	ClientRequestKindThreadAttachmentRemove                  ClientRequestKind = "thread/attachment/remove"
 	ClientRequestKindThreadSectionMove                       ClientRequestKind = "thread/section/move"
+	ClientRequestKindThreadEnvironmentAttach                 ClientRequestKind = "thread/environment/attach"
 	ClientRequestKindThreadSettingsUpdate                    ClientRequestKind = "thread/settings/update"
 	ClientRequestKindThreadMemoryModeSet                     ClientRequestKind = "thread/memoryMode/set"
 	ClientRequestKindThreadMemoryRead                        ClientRequestKind = "thread/memory/read"
@@ -41470,8 +43668,10 @@ const (
 	ClientRequestKindThreadRead                              ClientRequestKind = "thread/read"
 	ClientRequestKindThreadReadStateUpdate                   ClientRequestKind = "thread/readState/update"
 	ClientRequestKindThreadTurnsList                         ClientRequestKind = "thread/turns/list"
+	ClientRequestKindThreadMetadataList                      ClientRequestKind = "thread/metadata/list"
 	ClientRequestKindThreadItemsList                         ClientRequestKind = "thread/items/list"
 	ClientRequestKindThreadItemsRead                         ClientRequestKind = "thread/items/read"
+	ClientRequestKindThreadImagesRead                        ClientRequestKind = "thread/images/read"
 	ClientRequestKindThreadGuardianReview                    ClientRequestKind = "thread/guardianReview"
 	ClientRequestKindThreadInjectItems                       ClientRequestKind = "thread/inject_items"
 	ClientRequestKindThreadPrepareApprovedPlan               ClientRequestKind = "thread/prepareApprovedPlan"
@@ -41498,6 +43698,7 @@ const (
 	ClientRequestKindFSReadFile                              ClientRequestKind = "fs/readFile"
 	ClientRequestKindFSWriteFile                             ClientRequestKind = "fs/writeFile"
 	ClientRequestKindFSCreateDirectory                       ClientRequestKind = "fs/createDirectory"
+	ClientRequestKindFSCreateUniqueDirectory                 ClientRequestKind = "fs/createUniqueDirectory"
 	ClientRequestKindFSGetMetadata                           ClientRequestKind = "fs/getMetadata"
 	ClientRequestKindFSReadDirectory                         ClientRequestKind = "fs/readDirectory"
 	ClientRequestKindFSRemove                                ClientRequestKind = "fs/remove"
@@ -41558,6 +43759,7 @@ const (
 	ClientRequestKindAccountGcpSetup                         ClientRequestKind = "account/gcp/setup"
 	ClientRequestKindAccountBedrockCheckGovCloudRequirements ClientRequestKind = "account/bedrock/checkGovCloudRequirements"
 	ClientRequestKindAccountLoginCancel                      ClientRequestKind = "account/login/cancel"
+	ClientRequestKindAccountSessionAdd                       ClientRequestKind = "accountSession/add"
 	ClientRequestKindAccountSessionList                      ClientRequestKind = "accountSession/list"
 	ClientRequestKindAccountSessionSwitch                    ClientRequestKind = "accountSession/switch"
 	ClientRequestKindAccountLogout                           ClientRequestKind = "account/logout"
@@ -41630,6 +43832,7 @@ type ClientRequest struct {
 	variantThreadAttachmentOwnerList               *ClientRequestThreadAttachmentOwnerList
 	variantThreadAttachmentRemove                  *ClientRequestThreadAttachmentRemove
 	variantThreadSectionMove                       *ClientRequestThreadSectionMove
+	variantThreadEnvironmentAttach                 *ClientRequestThreadEnvironmentAttach
 	variantThreadSettingsUpdate                    *ClientRequestThreadSettingsUpdate
 	variantThreadMemoryModeSet                     *ClientRequestThreadMemoryModeSet
 	variantThreadMemoryRead                        *ClientRequestThreadMemoryRead
@@ -41665,8 +43868,10 @@ type ClientRequest struct {
 	variantThreadRead                              *ClientRequestThreadRead
 	variantThreadReadStateUpdate                   *ClientRequestThreadReadStateUpdate
 	variantThreadTurnsList                         *ClientRequestThreadTurnsList
+	variantThreadMetadataList                      *ClientRequestThreadMetadataList
 	variantThreadItemsList                         *ClientRequestThreadItemsList
 	variantThreadItemsRead                         *ClientRequestThreadItemsRead
+	variantThreadImagesRead                        *ClientRequestThreadImagesRead
 	variantThreadGuardianReview                    *ClientRequestThreadGuardianReview
 	variantThreadInjectItems                       *ClientRequestThreadInjectItems
 	variantThreadPrepareApprovedPlan               *ClientRequestThreadPrepareApprovedPlan
@@ -41693,6 +43898,7 @@ type ClientRequest struct {
 	variantFSReadFile                              *ClientRequestFSReadFile
 	variantFSWriteFile                             *ClientRequestFSWriteFile
 	variantFSCreateDirectory                       *ClientRequestFSCreateDirectory
+	variantFSCreateUniqueDirectory                 *ClientRequestFSCreateUniqueDirectory
 	variantFSGetMetadata                           *ClientRequestFSGetMetadata
 	variantFSReadDirectory                         *ClientRequestFSReadDirectory
 	variantFSRemove                                *ClientRequestFSRemove
@@ -41753,6 +43959,7 @@ type ClientRequest struct {
 	variantAccountGcpSetup                         *ClientRequestAccountGcpSetup
 	variantAccountBedrockCheckGovCloudRequirements *ClientRequestAccountBedrockCheckGovCloudRequirements
 	variantAccountLoginCancel                      *ClientRequestAccountLoginCancel
+	variantAccountSessionAdd                       *ClientRequestAccountSessionAdd
 	variantAccountSessionList                      *ClientRequestAccountSessionList
 	variantAccountSessionSwitch                    *ClientRequestAccountSessionSwitch
 	variantAccountLogout                           *ClientRequestAccountLogout
@@ -41959,6 +44166,11 @@ type ClientRequestThreadSectionMove struct {
 	Params ThreadSectionMoveParams `json:"params"`
 }
 
+type ClientRequestThreadEnvironmentAttach struct {
+	ID     RequestId                     `json:"id"`
+	Params ThreadEnvironmentAttachParams `json:"params"`
+}
+
 type ClientRequestThreadSettingsUpdate struct {
 	ID     RequestId                  `json:"id"`
 	Params ThreadSettingsUpdateParams `json:"params"`
@@ -42132,6 +44344,11 @@ type ClientRequestThreadTurnsList struct {
 	Params ThreadTurnsListParams `json:"params"`
 }
 
+type ClientRequestThreadMetadataList struct {
+	ID     RequestId                `json:"id"`
+	Params ThreadMetadataListParams `json:"params"`
+}
+
 type ClientRequestThreadItemsList struct {
 	ID     RequestId             `json:"id"`
 	Params ThreadItemsListParams `json:"params"`
@@ -42140,6 +44357,11 @@ type ClientRequestThreadItemsList struct {
 type ClientRequestThreadItemsRead struct {
 	ID     RequestId             `json:"id"`
 	Params ThreadItemsReadParams `json:"params"`
+}
+
+type ClientRequestThreadImagesRead struct {
+	ID     RequestId             `json:"id"`
+	Params ThreadImageReadParams `json:"params"`
 }
 
 type ClientRequestThreadGuardianReview struct {
@@ -42270,6 +44492,11 @@ type ClientRequestFSWriteFile struct {
 type ClientRequestFSCreateDirectory struct {
 	ID     RequestId               `json:"id"`
 	Params FsCreateDirectoryParams `json:"params"`
+}
+
+type ClientRequestFSCreateUniqueDirectory struct {
+	ID     RequestId                     `json:"id"`
+	Params FsCreateUniqueDirectoryParams `json:"params"`
 }
 
 type ClientRequestFSGetMetadata struct {
@@ -42568,6 +44795,11 @@ type ClientRequestAccountLoginCancel struct {
 	Params CancelLoginAccountParams `json:"params"`
 }
 
+type ClientRequestAccountSessionAdd struct {
+	ID     RequestId                `json:"id"`
+	Params AccountSessionsAddParams `json:"params"`
+}
+
 type ClientRequestAccountSessionList struct {
 	ID     RequestId                 `json:"id"`
 	Params AccountSessionsListParams `json:"params"`
@@ -42602,7 +44834,8 @@ type ClientRequestAccountUsageRead struct {
 }
 
 type ClientRequestAccountVoiceSettingsRead struct {
-	ID RequestId `json:"id"`
+	ID     RequestId                                 `json:"id"`
+	Params *Nullable[AccountVoiceSettingsReadParams] `json:"params,omitempty"`
 }
 
 type ClientRequestAccountVoiceSettingsWrite struct {
@@ -42868,6 +45101,10 @@ func NewClientRequestThreadSectionMove(payload ClientRequestThreadSectionMove) C
 	return ClientRequest{kind: ClientRequestKindThreadSectionMove, variantThreadSectionMove: &payload}
 }
 
+func NewClientRequestThreadEnvironmentAttach(payload ClientRequestThreadEnvironmentAttach) ClientRequest {
+	return ClientRequest{kind: ClientRequestKindThreadEnvironmentAttach, variantThreadEnvironmentAttach: &payload}
+}
+
 func NewClientRequestThreadSettingsUpdate(payload ClientRequestThreadSettingsUpdate) ClientRequest {
 	return ClientRequest{kind: ClientRequestKindThreadSettingsUpdate, variantThreadSettingsUpdate: &payload}
 }
@@ -43008,12 +45245,20 @@ func NewClientRequestThreadTurnsList(payload ClientRequestThreadTurnsList) Clien
 	return ClientRequest{kind: ClientRequestKindThreadTurnsList, variantThreadTurnsList: &payload}
 }
 
+func NewClientRequestThreadMetadataList(payload ClientRequestThreadMetadataList) ClientRequest {
+	return ClientRequest{kind: ClientRequestKindThreadMetadataList, variantThreadMetadataList: &payload}
+}
+
 func NewClientRequestThreadItemsList(payload ClientRequestThreadItemsList) ClientRequest {
 	return ClientRequest{kind: ClientRequestKindThreadItemsList, variantThreadItemsList: &payload}
 }
 
 func NewClientRequestThreadItemsRead(payload ClientRequestThreadItemsRead) ClientRequest {
 	return ClientRequest{kind: ClientRequestKindThreadItemsRead, variantThreadItemsRead: &payload}
+}
+
+func NewClientRequestThreadImagesRead(payload ClientRequestThreadImagesRead) ClientRequest {
+	return ClientRequest{kind: ClientRequestKindThreadImagesRead, variantThreadImagesRead: &payload}
 }
 
 func NewClientRequestThreadGuardianReview(payload ClientRequestThreadGuardianReview) ClientRequest {
@@ -43118,6 +45363,10 @@ func NewClientRequestFSWriteFile(payload ClientRequestFSWriteFile) ClientRequest
 
 func NewClientRequestFSCreateDirectory(payload ClientRequestFSCreateDirectory) ClientRequest {
 	return ClientRequest{kind: ClientRequestKindFSCreateDirectory, variantFSCreateDirectory: &payload}
+}
+
+func NewClientRequestFSCreateUniqueDirectory(payload ClientRequestFSCreateUniqueDirectory) ClientRequest {
+	return ClientRequest{kind: ClientRequestKindFSCreateUniqueDirectory, variantFSCreateUniqueDirectory: &payload}
 }
 
 func NewClientRequestFSGetMetadata(payload ClientRequestFSGetMetadata) ClientRequest {
@@ -43360,6 +45609,10 @@ func NewClientRequestAccountLoginCancel(payload ClientRequestAccountLoginCancel)
 	return ClientRequest{kind: ClientRequestKindAccountLoginCancel, variantAccountLoginCancel: &payload}
 }
 
+func NewClientRequestAccountSessionAdd(payload ClientRequestAccountSessionAdd) ClientRequest {
+	return ClientRequest{kind: ClientRequestKindAccountSessionAdd, variantAccountSessionAdd: &payload}
+}
+
 func NewClientRequestAccountSessionList(payload ClientRequestAccountSessionList) ClientRequest {
 	return ClientRequest{kind: ClientRequestKindAccountSessionList, variantAccountSessionList: &payload}
 }
@@ -43570,6 +45823,8 @@ func (value ClientRequest) IsValid() bool {
 		return value.variantThreadAttachmentRemove != nil
 	case ClientRequestKindThreadSectionMove:
 		return value.variantThreadSectionMove != nil
+	case ClientRequestKindThreadEnvironmentAttach:
+		return value.variantThreadEnvironmentAttach != nil
 	case ClientRequestKindThreadSettingsUpdate:
 		return value.variantThreadSettingsUpdate != nil
 	case ClientRequestKindThreadMemoryModeSet:
@@ -43640,10 +45895,14 @@ func (value ClientRequest) IsValid() bool {
 		return value.variantThreadReadStateUpdate != nil
 	case ClientRequestKindThreadTurnsList:
 		return value.variantThreadTurnsList != nil
+	case ClientRequestKindThreadMetadataList:
+		return value.variantThreadMetadataList != nil
 	case ClientRequestKindThreadItemsList:
 		return value.variantThreadItemsList != nil
 	case ClientRequestKindThreadItemsRead:
 		return value.variantThreadItemsRead != nil
+	case ClientRequestKindThreadImagesRead:
+		return value.variantThreadImagesRead != nil
 	case ClientRequestKindThreadGuardianReview:
 		return value.variantThreadGuardianReview != nil
 	case ClientRequestKindThreadInjectItems:
@@ -43696,6 +45955,8 @@ func (value ClientRequest) IsValid() bool {
 		return value.variantFSWriteFile != nil
 	case ClientRequestKindFSCreateDirectory:
 		return value.variantFSCreateDirectory != nil
+	case ClientRequestKindFSCreateUniqueDirectory:
+		return value.variantFSCreateUniqueDirectory != nil
 	case ClientRequestKindFSGetMetadata:
 		return value.variantFSGetMetadata != nil
 	case ClientRequestKindFSReadDirectory:
@@ -43816,6 +46077,8 @@ func (value ClientRequest) IsValid() bool {
 		return value.variantAccountBedrockCheckGovCloudRequirements != nil
 	case ClientRequestKindAccountLoginCancel:
 		return value.variantAccountLoginCancel != nil
+	case ClientRequestKindAccountSessionAdd:
+		return value.variantAccountSessionAdd != nil
 	case ClientRequestKindAccountSessionList:
 		return value.variantAccountSessionList != nil
 	case ClientRequestKindAccountSessionSwitch:
@@ -44127,6 +46390,13 @@ func (value ClientRequest) AsThreadSectionMove() (ClientRequestThreadSectionMove
 	return *value.variantThreadSectionMove, true
 }
 
+func (value ClientRequest) AsThreadEnvironmentAttach() (ClientRequestThreadEnvironmentAttach, bool) {
+	if value.kind != ClientRequestKindThreadEnvironmentAttach || value.variantThreadEnvironmentAttach == nil {
+		return ClientRequestThreadEnvironmentAttach{}, false
+	}
+	return *value.variantThreadEnvironmentAttach, true
+}
+
 func (value ClientRequest) AsThreadSettingsUpdate() (ClientRequestThreadSettingsUpdate, bool) {
 	if value.kind != ClientRequestKindThreadSettingsUpdate || value.variantThreadSettingsUpdate == nil {
 		return ClientRequestThreadSettingsUpdate{}, false
@@ -44372,6 +46642,13 @@ func (value ClientRequest) AsThreadTurnsList() (ClientRequestThreadTurnsList, bo
 	return *value.variantThreadTurnsList, true
 }
 
+func (value ClientRequest) AsThreadMetadataList() (ClientRequestThreadMetadataList, bool) {
+	if value.kind != ClientRequestKindThreadMetadataList || value.variantThreadMetadataList == nil {
+		return ClientRequestThreadMetadataList{}, false
+	}
+	return *value.variantThreadMetadataList, true
+}
+
 func (value ClientRequest) AsThreadItemsList() (ClientRequestThreadItemsList, bool) {
 	if value.kind != ClientRequestKindThreadItemsList || value.variantThreadItemsList == nil {
 		return ClientRequestThreadItemsList{}, false
@@ -44384,6 +46661,13 @@ func (value ClientRequest) AsThreadItemsRead() (ClientRequestThreadItemsRead, bo
 		return ClientRequestThreadItemsRead{}, false
 	}
 	return *value.variantThreadItemsRead, true
+}
+
+func (value ClientRequest) AsThreadImagesRead() (ClientRequestThreadImagesRead, bool) {
+	if value.kind != ClientRequestKindThreadImagesRead || value.variantThreadImagesRead == nil {
+		return ClientRequestThreadImagesRead{}, false
+	}
+	return *value.variantThreadImagesRead, true
 }
 
 func (value ClientRequest) AsThreadGuardianReview() (ClientRequestThreadGuardianReview, bool) {
@@ -44566,6 +46850,13 @@ func (value ClientRequest) AsFSCreateDirectory() (ClientRequestFSCreateDirectory
 		return ClientRequestFSCreateDirectory{}, false
 	}
 	return *value.variantFSCreateDirectory, true
+}
+
+func (value ClientRequest) AsFSCreateUniqueDirectory() (ClientRequestFSCreateUniqueDirectory, bool) {
+	if value.kind != ClientRequestKindFSCreateUniqueDirectory || value.variantFSCreateUniqueDirectory == nil {
+		return ClientRequestFSCreateUniqueDirectory{}, false
+	}
+	return *value.variantFSCreateUniqueDirectory, true
 }
 
 func (value ClientRequest) AsFSGetMetadata() (ClientRequestFSGetMetadata, bool) {
@@ -44986,6 +47277,13 @@ func (value ClientRequest) AsAccountLoginCancel() (ClientRequestAccountLoginCanc
 		return ClientRequestAccountLoginCancel{}, false
 	}
 	return *value.variantAccountLoginCancel, true
+}
+
+func (value ClientRequest) AsAccountSessionAdd() (ClientRequestAccountSessionAdd, bool) {
+	if value.kind != ClientRequestKindAccountSessionAdd || value.variantAccountSessionAdd == nil {
+		return ClientRequestAccountSessionAdd{}, false
+	}
+	return *value.variantAccountSessionAdd, true
 }
 
 func (value ClientRequest) AsAccountSessionList() (ClientRequestAccountSessionList, bool) {
@@ -45670,6 +47968,19 @@ func (value ClientRequest) MarshalJSON() ([]byte, error) {
 			Method: "thread/section/move",
 			Params: value.variantThreadSectionMove.Params,
 		})
+	case ClientRequestKindThreadEnvironmentAttach:
+		if value.variantThreadEnvironmentAttach == nil {
+			return nil, invalidUnionVariant("ClientRequest", "thread/environment/attach")
+		}
+		return json.Marshal(struct {
+			ID     RequestId                     `json:"id"`
+			Method string                        `json:"method"`
+			Params ThreadEnvironmentAttachParams `json:"params"`
+		}{
+			ID:     value.variantThreadEnvironmentAttach.ID,
+			Method: "thread/environment/attach",
+			Params: value.variantThreadEnvironmentAttach.Params,
+		})
 	case ClientRequestKindThreadSettingsUpdate:
 		if value.variantThreadSettingsUpdate == nil {
 			return nil, invalidUnionVariant("ClientRequest", "thread/settings/update")
@@ -46121,6 +48432,19 @@ func (value ClientRequest) MarshalJSON() ([]byte, error) {
 			Method: "thread/turns/list",
 			Params: value.variantThreadTurnsList.Params,
 		})
+	case ClientRequestKindThreadMetadataList:
+		if value.variantThreadMetadataList == nil {
+			return nil, invalidUnionVariant("ClientRequest", "thread/metadata/list")
+		}
+		return json.Marshal(struct {
+			ID     RequestId                `json:"id"`
+			Method string                   `json:"method"`
+			Params ThreadMetadataListParams `json:"params"`
+		}{
+			ID:     value.variantThreadMetadataList.ID,
+			Method: "thread/metadata/list",
+			Params: value.variantThreadMetadataList.Params,
+		})
 	case ClientRequestKindThreadItemsList:
 		if value.variantThreadItemsList == nil {
 			return nil, invalidUnionVariant("ClientRequest", "thread/items/list")
@@ -46146,6 +48470,19 @@ func (value ClientRequest) MarshalJSON() ([]byte, error) {
 			ID:     value.variantThreadItemsRead.ID,
 			Method: "thread/items/read",
 			Params: value.variantThreadItemsRead.Params,
+		})
+	case ClientRequestKindThreadImagesRead:
+		if value.variantThreadImagesRead == nil {
+			return nil, invalidUnionVariant("ClientRequest", "thread/images/read")
+		}
+		return json.Marshal(struct {
+			ID     RequestId             `json:"id"`
+			Method string                `json:"method"`
+			Params ThreadImageReadParams `json:"params"`
+		}{
+			ID:     value.variantThreadImagesRead.ID,
+			Method: "thread/images/read",
+			Params: value.variantThreadImagesRead.Params,
 		})
 	case ClientRequestKindThreadGuardianReview:
 		if value.variantThreadGuardianReview == nil {
@@ -46484,6 +48821,19 @@ func (value ClientRequest) MarshalJSON() ([]byte, error) {
 			ID:     value.variantFSCreateDirectory.ID,
 			Method: "fs/createDirectory",
 			Params: value.variantFSCreateDirectory.Params,
+		})
+	case ClientRequestKindFSCreateUniqueDirectory:
+		if value.variantFSCreateUniqueDirectory == nil {
+			return nil, invalidUnionVariant("ClientRequest", "fs/createUniqueDirectory")
+		}
+		return json.Marshal(struct {
+			ID     RequestId                     `json:"id"`
+			Method string                        `json:"method"`
+			Params FsCreateUniqueDirectoryParams `json:"params"`
+		}{
+			ID:     value.variantFSCreateUniqueDirectory.ID,
+			Method: "fs/createUniqueDirectory",
+			Params: value.variantFSCreateUniqueDirectory.Params,
 		})
 	case ClientRequestKindFSGetMetadata:
 		if value.variantFSGetMetadata == nil {
@@ -47257,6 +49607,19 @@ func (value ClientRequest) MarshalJSON() ([]byte, error) {
 			Method: "account/login/cancel",
 			Params: value.variantAccountLoginCancel.Params,
 		})
+	case ClientRequestKindAccountSessionAdd:
+		if value.variantAccountSessionAdd == nil {
+			return nil, invalidUnionVariant("ClientRequest", "accountSession/add")
+		}
+		return json.Marshal(struct {
+			ID     RequestId                `json:"id"`
+			Method string                   `json:"method"`
+			Params AccountSessionsAddParams `json:"params"`
+		}{
+			ID:     value.variantAccountSessionAdd.ID,
+			Method: "accountSession/add",
+			Params: value.variantAccountSessionAdd.Params,
+		})
 	case ClientRequestKindAccountSessionList:
 		if value.variantAccountSessionList == nil {
 			return nil, invalidUnionVariant("ClientRequest", "accountSession/list")
@@ -47349,11 +49712,13 @@ func (value ClientRequest) MarshalJSON() ([]byte, error) {
 			return nil, invalidUnionVariant("ClientRequest", "account/voiceSettings/read")
 		}
 		return json.Marshal(struct {
-			ID     RequestId `json:"id"`
-			Method string    `json:"method"`
+			ID     RequestId                                 `json:"id"`
+			Method string                                    `json:"method"`
+			Params *Nullable[AccountVoiceSettingsReadParams] `json:"params,omitempty"`
 		}{
 			ID:     value.variantAccountVoiceSettingsRead.ID,
 			Method: "account/voiceSettings/read",
+			Params: value.variantAccountVoiceSettingsRead.Params,
 		})
 	case ClientRequestKindAccountVoiceSettingsWrite:
 		if value.variantAccountVoiceSettingsWrite == nil {
@@ -48420,6 +50785,27 @@ func (value *ClientRequest) unmarshalJSON(data []byte, mode wireDecodeMode) erro
 		}
 		*value = ClientRequest{kind: ClientRequestKindThreadSectionMove, variantThreadSectionMove: &decoded}
 		return nil
+	case "thread/environment/attach":
+		var decoded ClientRequestThreadEnvironmentAttach
+		seenID, err := decodeJSONField(fields, "id", "ClientRequest.id", false, mode, decodeWireValue[RequestId], &decoded.ID)
+		if err != nil {
+			return err
+		}
+		if !seenID {
+			return missingRequiredField("ClientRequest.id")
+		}
+		seenParams, err := decodeJSONField(fields, "params", "ClientRequest.params", false, mode, decodeWireValue[ThreadEnvironmentAttachParams], &decoded.Params)
+		if err != nil {
+			return err
+		}
+		if !seenParams {
+			return missingRequiredField("ClientRequest.params")
+		}
+		if err := rejectUnexpectedFieldsForMode(fields, "ClientRequest.thread/environment/attach", mode); err != nil {
+			return err
+		}
+		*value = ClientRequest{kind: ClientRequestKindThreadEnvironmentAttach, variantThreadEnvironmentAttach: &decoded}
+		return nil
 	case "thread/settings/update":
 		var decoded ClientRequestThreadSettingsUpdate
 		seenID, err := decodeJSONField(fields, "id", "ClientRequest.id", false, mode, decodeWireValue[RequestId], &decoded.ID)
@@ -49155,6 +51541,27 @@ func (value *ClientRequest) unmarshalJSON(data []byte, mode wireDecodeMode) erro
 		}
 		*value = ClientRequest{kind: ClientRequestKindThreadTurnsList, variantThreadTurnsList: &decoded}
 		return nil
+	case "thread/metadata/list":
+		var decoded ClientRequestThreadMetadataList
+		seenID, err := decodeJSONField(fields, "id", "ClientRequest.id", false, mode, decodeWireValue[RequestId], &decoded.ID)
+		if err != nil {
+			return err
+		}
+		if !seenID {
+			return missingRequiredField("ClientRequest.id")
+		}
+		seenParams, err := decodeJSONField(fields, "params", "ClientRequest.params", false, mode, decodeWireValue[ThreadMetadataListParams], &decoded.Params)
+		if err != nil {
+			return err
+		}
+		if !seenParams {
+			return missingRequiredField("ClientRequest.params")
+		}
+		if err := rejectUnexpectedFieldsForMode(fields, "ClientRequest.thread/metadata/list", mode); err != nil {
+			return err
+		}
+		*value = ClientRequest{kind: ClientRequestKindThreadMetadataList, variantThreadMetadataList: &decoded}
+		return nil
 	case "thread/items/list":
 		var decoded ClientRequestThreadItemsList
 		seenID, err := decodeJSONField(fields, "id", "ClientRequest.id", false, mode, decodeWireValue[RequestId], &decoded.ID)
@@ -49196,6 +51603,27 @@ func (value *ClientRequest) unmarshalJSON(data []byte, mode wireDecodeMode) erro
 			return err
 		}
 		*value = ClientRequest{kind: ClientRequestKindThreadItemsRead, variantThreadItemsRead: &decoded}
+		return nil
+	case "thread/images/read":
+		var decoded ClientRequestThreadImagesRead
+		seenID, err := decodeJSONField(fields, "id", "ClientRequest.id", false, mode, decodeWireValue[RequestId], &decoded.ID)
+		if err != nil {
+			return err
+		}
+		if !seenID {
+			return missingRequiredField("ClientRequest.id")
+		}
+		seenParams, err := decodeJSONField(fields, "params", "ClientRequest.params", false, mode, decodeWireValue[ThreadImageReadParams], &decoded.Params)
+		if err != nil {
+			return err
+		}
+		if !seenParams {
+			return missingRequiredField("ClientRequest.params")
+		}
+		if err := rejectUnexpectedFieldsForMode(fields, "ClientRequest.thread/images/read", mode); err != nil {
+			return err
+		}
+		*value = ClientRequest{kind: ClientRequestKindThreadImagesRead, variantThreadImagesRead: &decoded}
 		return nil
 	case "thread/guardianReview":
 		var decoded ClientRequestThreadGuardianReview
@@ -49742,6 +52170,27 @@ func (value *ClientRequest) unmarshalJSON(data []byte, mode wireDecodeMode) erro
 			return err
 		}
 		*value = ClientRequest{kind: ClientRequestKindFSCreateDirectory, variantFSCreateDirectory: &decoded}
+		return nil
+	case "fs/createUniqueDirectory":
+		var decoded ClientRequestFSCreateUniqueDirectory
+		seenID, err := decodeJSONField(fields, "id", "ClientRequest.id", false, mode, decodeWireValue[RequestId], &decoded.ID)
+		if err != nil {
+			return err
+		}
+		if !seenID {
+			return missingRequiredField("ClientRequest.id")
+		}
+		seenParams, err := decodeJSONField(fields, "params", "ClientRequest.params", false, mode, decodeWireValue[FsCreateUniqueDirectoryParams], &decoded.Params)
+		if err != nil {
+			return err
+		}
+		if !seenParams {
+			return missingRequiredField("ClientRequest.params")
+		}
+		if err := rejectUnexpectedFieldsForMode(fields, "ClientRequest.fs/createUniqueDirectory", mode); err != nil {
+			return err
+		}
+		*value = ClientRequest{kind: ClientRequestKindFSCreateUniqueDirectory, variantFSCreateUniqueDirectory: &decoded}
 		return nil
 	case "fs/getMetadata":
 		var decoded ClientRequestFSGetMetadata
@@ -50991,6 +53440,27 @@ func (value *ClientRequest) unmarshalJSON(data []byte, mode wireDecodeMode) erro
 		}
 		*value = ClientRequest{kind: ClientRequestKindAccountLoginCancel, variantAccountLoginCancel: &decoded}
 		return nil
+	case "accountSession/add":
+		var decoded ClientRequestAccountSessionAdd
+		seenID, err := decodeJSONField(fields, "id", "ClientRequest.id", false, mode, decodeWireValue[RequestId], &decoded.ID)
+		if err != nil {
+			return err
+		}
+		if !seenID {
+			return missingRequiredField("ClientRequest.id")
+		}
+		seenParams, err := decodeJSONField(fields, "params", "ClientRequest.params", false, mode, decodeWireValue[AccountSessionsAddParams], &decoded.Params)
+		if err != nil {
+			return err
+		}
+		if !seenParams {
+			return missingRequiredField("ClientRequest.params")
+		}
+		if err := rejectUnexpectedFieldsForMode(fields, "ClientRequest.accountSession/add", mode); err != nil {
+			return err
+		}
+		*value = ClientRequest{kind: ClientRequestKindAccountSessionAdd, variantAccountSessionAdd: &decoded}
+		return nil
 	case "accountSession/list":
 		var decoded ClientRequestAccountSessionList
 		seenID, err := decodeJSONField(fields, "id", "ClientRequest.id", false, mode, decodeWireValue[RequestId], &decoded.ID)
@@ -51141,12 +53611,9 @@ func (value *ClientRequest) unmarshalJSON(data []byte, mode wireDecodeMode) erro
 		if !seenID {
 			return missingRequiredField("ClientRequest.id")
 		}
-		variantParams, seenParams := fields["params"]
-		if seenParams {
-			delete(fields, "params")
-			if variantParams.Kind() != JSONKindNull {
-				return fmt.Errorf("decode ClientRequest.account/voiceSettings/read.params: expected null")
-			}
+		_, err = decodeNullableJSONField[AccountVoiceSettingsReadParams](fields, "params", "ClientRequest.params", mode, decodeWireValue[AccountVoiceSettingsReadParams], &decoded.Params)
+		if err != nil {
+			return err
 		}
 		if err := rejectUnexpectedFieldsForMode(fields, "ClientRequest.account/voiceSettings/read", mode); err != nil {
 			return err
@@ -51967,6 +54434,140 @@ func (value *CommandAction) unmarshalJSON(data []byte, mode wireDecodeMode) erro
 	}
 }
 
+type ComputerUseAppKind string
+
+const (
+	ComputerUseAppKindAppID       ComputerUseAppKind = "appId"
+	ComputerUseAppKindDisplayName ComputerUseAppKind = "displayName"
+)
+
+type ComputerUseApp struct {
+	kind               ComputerUseAppKind
+	variantAppID       *ComputerUseAppAppID
+	variantDisplayName *ComputerUseAppDisplayName
+}
+
+type ComputerUseAppAppID struct {
+	AppID string `json:"appId"`
+}
+
+type ComputerUseAppDisplayName struct {
+	DisplayName string `json:"displayName"`
+}
+
+func NewComputerUseAppAppID(payload ComputerUseAppAppID) ComputerUseApp {
+	return ComputerUseApp{kind: ComputerUseAppKindAppID, variantAppID: &payload}
+}
+
+func NewComputerUseAppDisplayName(payload ComputerUseAppDisplayName) ComputerUseApp {
+	return ComputerUseApp{kind: ComputerUseAppKindDisplayName, variantDisplayName: &payload}
+}
+
+func (value ComputerUseApp) Kind() ComputerUseAppKind {
+	return value.kind
+}
+
+func (value ComputerUseApp) IsValid() bool {
+	switch value.kind {
+	case ComputerUseAppKindAppID:
+		return value.variantAppID != nil
+	case ComputerUseAppKindDisplayName:
+		return value.variantDisplayName != nil
+	default:
+		return false
+	}
+}
+
+func (value ComputerUseApp) AsAppID() (ComputerUseAppAppID, bool) {
+	if value.kind != ComputerUseAppKindAppID || value.variantAppID == nil {
+		return ComputerUseAppAppID{}, false
+	}
+	return *value.variantAppID, true
+}
+
+func (value ComputerUseApp) AsDisplayName() (ComputerUseAppDisplayName, bool) {
+	if value.kind != ComputerUseAppKindDisplayName || value.variantDisplayName == nil {
+		return ComputerUseAppDisplayName{}, false
+	}
+	return *value.variantDisplayName, true
+}
+
+func (value ComputerUseApp) MarshalJSON() ([]byte, error) {
+	switch value.kind {
+	case ComputerUseAppKindAppID:
+		if value.variantAppID == nil {
+			return nil, invalidUnionVariant("ComputerUseApp", "appId")
+		}
+		return json.Marshal(struct {
+			AppID string `json:"appId"`
+			Kind  string `json:"kind"`
+		}{
+			AppID: value.variantAppID.AppID,
+			Kind:  "appId",
+		})
+	case ComputerUseAppKindDisplayName:
+		if value.variantDisplayName == nil {
+			return nil, invalidUnionVariant("ComputerUseApp", "displayName")
+		}
+		return json.Marshal(struct {
+			DisplayName string `json:"displayName"`
+			Kind        string `json:"kind"`
+		}{
+			DisplayName: value.variantDisplayName.DisplayName,
+			Kind:        "displayName",
+		})
+	default:
+		return nil, invalidUnionValue("ComputerUseApp")
+	}
+}
+
+func (value *ComputerUseApp) UnmarshalJSON(data []byte) error {
+	return value.unmarshalJSON(data, wireDecodeClosed)
+}
+
+func (value *ComputerUseApp) unmarshalJSON(data []byte, mode wireDecodeMode) error {
+	fields, err := decodeObjectFields(data, "ComputerUseApp")
+	if err != nil {
+		return err
+	}
+	variant, err := decodeTaggedUnionDiscriminator(fields, "kind", "ComputerUseApp")
+	if err != nil {
+		return err
+	}
+	switch variant {
+	case "appId":
+		var decoded ComputerUseAppAppID
+		seenAppID, err := decodeJSONField(fields, "appId", "ComputerUseApp.appId", false, mode, decodeWireValue[string], &decoded.AppID)
+		if err != nil {
+			return err
+		}
+		if !seenAppID {
+			return missingRequiredField("ComputerUseApp.appId")
+		}
+		if err := rejectUnexpectedFieldsForMode(fields, "ComputerUseApp.appId", mode); err != nil {
+			return err
+		}
+		*value = ComputerUseApp{kind: ComputerUseAppKindAppID, variantAppID: &decoded}
+		return nil
+	case "displayName":
+		var decoded ComputerUseAppDisplayName
+		seenDisplayName, err := decodeJSONField(fields, "displayName", "ComputerUseApp.displayName", false, mode, decodeWireValue[string], &decoded.DisplayName)
+		if err != nil {
+			return err
+		}
+		if !seenDisplayName {
+			return missingRequiredField("ComputerUseApp.displayName")
+		}
+		if err := rejectUnexpectedFieldsForMode(fields, "ComputerUseApp.displayName", mode); err != nil {
+			return err
+		}
+		*value = ComputerUseApp{kind: ComputerUseAppKindDisplayName, variantDisplayName: &decoded}
+		return nil
+	default:
+		return unknownUnionVariant("ComputerUseApp", "kind", variant)
+	}
+}
+
 type ConfigLayerSourceKind string
 
 const (
@@ -52438,6 +55039,7 @@ type ConfiguredHookHandlerCommand struct {
 	Async                  bool                                   `json:"async"`
 	Command                string                                 `json:"command"`
 	CommandWindows         *Nullable[string]                      `json:"commandWindows,omitempty"`
+	IncludeWorkspaceRoots  *bool                                  `json:"includeWorkspaceRoots,omitempty"`
 	OnFailure              *Nullable[ConfiguredHookFailurePolicy] `json:"onFailure,omitempty"`
 	StatusMessage          *Nullable[string]                      `json:"statusMessage,omitempty"`
 	TimeoutSec             *Nullable[uint64]                      `json:"timeoutSec,omitempty"`
@@ -52445,6 +55047,7 @@ type ConfiguredHookHandlerCommand struct {
 
 type ConfiguredHookHandlerMCPTool struct {
 	AdditionalContextLimit *Nullable[uint64]                      `json:"additionalContextLimit,omitempty"`
+	IncludeWorkspaceRoots  *bool                                  `json:"includeWorkspaceRoots,omitempty"`
 	Input                  map[string]JSONValue                   `json:"input"`
 	OnFailure              *Nullable[ConfiguredHookFailurePolicy] `json:"onFailure,omitempty"`
 	Server                 string                                 `json:"server"`
@@ -52533,6 +55136,7 @@ func (value ConfiguredHookHandler) MarshalJSON() ([]byte, error) {
 			Async                  bool                                   `json:"async"`
 			Command                string                                 `json:"command"`
 			CommandWindows         *Nullable[string]                      `json:"commandWindows,omitempty"`
+			IncludeWorkspaceRoots  *bool                                  `json:"includeWorkspaceRoots,omitempty"`
 			OnFailure              *Nullable[ConfiguredHookFailurePolicy] `json:"onFailure,omitempty"`
 			StatusMessage          *Nullable[string]                      `json:"statusMessage,omitempty"`
 			TimeoutSec             *Nullable[uint64]                      `json:"timeoutSec,omitempty"`
@@ -52542,6 +55146,7 @@ func (value ConfiguredHookHandler) MarshalJSON() ([]byte, error) {
 			Async:                  value.variantCommand.Async,
 			Command:                value.variantCommand.Command,
 			CommandWindows:         value.variantCommand.CommandWindows,
+			IncludeWorkspaceRoots:  value.variantCommand.IncludeWorkspaceRoots,
 			OnFailure:              value.variantCommand.OnFailure,
 			StatusMessage:          value.variantCommand.StatusMessage,
 			TimeoutSec:             value.variantCommand.TimeoutSec,
@@ -52556,6 +55161,7 @@ func (value ConfiguredHookHandler) MarshalJSON() ([]byte, error) {
 		}
 		return json.Marshal(struct {
 			AdditionalContextLimit *Nullable[uint64]                      `json:"additionalContextLimit,omitempty"`
+			IncludeWorkspaceRoots  *bool                                  `json:"includeWorkspaceRoots,omitempty"`
 			Input                  map[string]JSONValue                   `json:"input"`
 			OnFailure              *Nullable[ConfiguredHookFailurePolicy] `json:"onFailure,omitempty"`
 			Server                 string                                 `json:"server"`
@@ -52565,6 +55171,7 @@ func (value ConfiguredHookHandler) MarshalJSON() ([]byte, error) {
 			Type                   string                                 `json:"type"`
 		}{
 			AdditionalContextLimit: value.variantMCPTool.AdditionalContextLimit,
+			IncludeWorkspaceRoots:  value.variantMCPTool.IncludeWorkspaceRoots,
 			Input:                  value.variantMCPTool.Input,
 			OnFailure:              value.variantMCPTool.OnFailure,
 			Server:                 value.variantMCPTool.Server,
@@ -52634,6 +55241,10 @@ func (value *ConfiguredHookHandler) unmarshalJSON(data []byte, mode wireDecodeMo
 		if err != nil {
 			return err
 		}
+		_, err = decodeJSONField(fields, "includeWorkspaceRoots", "ConfiguredHookHandler.includeWorkspaceRoots", false, mode, wirePointerDecoder(decodeWireValue[bool]), &decoded.IncludeWorkspaceRoots)
+		if err != nil {
+			return err
+		}
 		_, err = decodeNullableJSONField[ConfiguredHookFailurePolicy](fields, "onFailure", "ConfiguredHookHandler.onFailure", mode, decodeWireValue[ConfiguredHookFailurePolicy], &decoded.OnFailure)
 		if err != nil {
 			return err
@@ -52654,6 +55265,10 @@ func (value *ConfiguredHookHandler) unmarshalJSON(data []byte, mode wireDecodeMo
 	case "mcp_tool":
 		var decoded ConfiguredHookHandlerMCPTool
 		_, err = decodeNullableJSONField[uint64](fields, "additionalContextLimit", "ConfiguredHookHandler.additionalContextLimit", mode, decodeWireValue[uint64], &decoded.AdditionalContextLimit)
+		if err != nil {
+			return err
+		}
+		_, err = decodeJSONField(fields, "includeWorkspaceRoots", "ConfiguredHookHandler.includeWorkspaceRoots", false, mode, wirePointerDecoder(decodeWireValue[bool]), &decoded.IncludeWorkspaceRoots)
 		if err != nil {
 			return err
 		}
@@ -53069,6 +55684,103 @@ func (value *ContentItem) unmarshalJSON(data []byte, mode wireDecodeMode) error 
 	}
 }
 
+type DeferredImageInputKind string
+
+const (
+	DeferredImageInputKindImage DeferredImageInputKind = "image"
+)
+
+type DeferredImageInput struct {
+	kind         DeferredImageInputKind
+	variantImage *DeferredImageInputImage
+}
+
+type DeferredImageInputImage struct {
+	Detail   *Nullable[ImageDetail] `json:"detail,omitempty"`
+	ImageRef ThreadImageRef         `json:"imageRef"`
+}
+
+func NewDeferredImageInputImage(payload DeferredImageInputImage) DeferredImageInput {
+	return DeferredImageInput{kind: DeferredImageInputKindImage, variantImage: &payload}
+}
+
+func (value DeferredImageInput) Kind() DeferredImageInputKind {
+	return value.kind
+}
+
+func (value DeferredImageInput) IsValid() bool {
+	switch value.kind {
+	case DeferredImageInputKindImage:
+		return value.variantImage != nil
+	default:
+		return false
+	}
+}
+
+func (value DeferredImageInput) AsImage() (DeferredImageInputImage, bool) {
+	if value.kind != DeferredImageInputKindImage || value.variantImage == nil {
+		return DeferredImageInputImage{}, false
+	}
+	return *value.variantImage, true
+}
+
+func (value DeferredImageInput) MarshalJSON() ([]byte, error) {
+	switch value.kind {
+	case DeferredImageInputKindImage:
+		if value.variantImage == nil {
+			return nil, invalidUnionVariant("DeferredImageInput", "image")
+		}
+		return json.Marshal(struct {
+			Detail   *Nullable[ImageDetail] `json:"detail,omitempty"`
+			ImageRef ThreadImageRef         `json:"imageRef"`
+			Type     string                 `json:"type"`
+		}{
+			Detail:   value.variantImage.Detail,
+			ImageRef: value.variantImage.ImageRef,
+			Type:     "image",
+		})
+	default:
+		return nil, invalidUnionValue("DeferredImageInput")
+	}
+}
+
+func (value *DeferredImageInput) UnmarshalJSON(data []byte) error {
+	return value.unmarshalJSON(data, wireDecodeClosed)
+}
+
+func (value *DeferredImageInput) unmarshalJSON(data []byte, mode wireDecodeMode) error {
+	fields, err := decodeObjectFields(data, "DeferredImageInput")
+	if err != nil {
+		return err
+	}
+	variant, err := decodeTaggedUnionDiscriminator(fields, "type", "DeferredImageInput")
+	if err != nil {
+		return err
+	}
+	switch variant {
+	case "image":
+		var decoded DeferredImageInputImage
+		_, err = decodeNullableJSONField[ImageDetail](fields, "detail", "DeferredImageInput.detail", mode, decodeWireValue[ImageDetail], &decoded.Detail)
+		if err != nil {
+			return err
+		}
+		seenImageRef, err := decodeJSONField(fields, "imageRef", "DeferredImageInput.imageRef", false, mode, decodeWireValue[ThreadImageRef], &decoded.ImageRef)
+		if err != nil {
+			return err
+		}
+		if !seenImageRef {
+			return missingRequiredField("DeferredImageInput.imageRef")
+		}
+		if err := rejectUnexpectedFieldsForMode(fields, "DeferredImageInput.image", mode); err != nil {
+			return err
+		}
+		*value = DeferredImageInput{kind: DeferredImageInputKindImage, variantImage: &decoded}
+		return nil
+	default:
+		return unknownUnionVariant("DeferredImageInput", "type", variant)
+	}
+}
+
 type DynamicToolCallOutputContentItemKind string
 
 const (
@@ -53259,10 +55971,11 @@ type DynamicToolNamespaceTool struct {
 }
 
 type DynamicToolNamespaceToolFunction struct {
-	DeferLoading *bool     `json:"deferLoading,omitempty"`
-	Description  string    `json:"description"`
-	InputSchema  JSONValue `json:"inputSchema"`
-	Name         string    `json:"name"`
+	DeferLoading *bool      `json:"deferLoading,omitempty"`
+	Description  string     `json:"description"`
+	InputSchema  JSONValue  `json:"inputSchema"`
+	Name         string     `json:"name"`
+	OutputSchema *JSONValue `json:"outputSchema,omitempty"`
 }
 
 func NewDynamicToolNamespaceToolFunction(payload DynamicToolNamespaceToolFunction) DynamicToolNamespaceTool {
@@ -53296,16 +56009,18 @@ func (value DynamicToolNamespaceTool) MarshalJSON() ([]byte, error) {
 			return nil, invalidUnionVariant("DynamicToolNamespaceTool", "function")
 		}
 		return json.Marshal(struct {
-			DeferLoading *bool     `json:"deferLoading,omitempty"`
-			Description  string    `json:"description"`
-			InputSchema  JSONValue `json:"inputSchema"`
-			Name         string    `json:"name"`
-			Type         string    `json:"type"`
+			DeferLoading *bool      `json:"deferLoading,omitempty"`
+			Description  string     `json:"description"`
+			InputSchema  JSONValue  `json:"inputSchema"`
+			Name         string     `json:"name"`
+			OutputSchema *JSONValue `json:"outputSchema,omitempty"`
+			Type         string     `json:"type"`
 		}{
 			DeferLoading: value.variantFunction.DeferLoading,
 			Description:  value.variantFunction.Description,
 			InputSchema:  value.variantFunction.InputSchema,
 			Name:         value.variantFunction.Name,
+			OutputSchema: value.variantFunction.OutputSchema,
 			Type:         "function",
 		})
 	default:
@@ -53354,6 +56069,10 @@ func (value *DynamicToolNamespaceTool) unmarshalJSON(data []byte, mode wireDecod
 		if !seenName {
 			return missingRequiredField("DynamicToolNamespaceTool.name")
 		}
+		_, err = decodeOptionalJSONValueField(fields, "outputSchema", "DynamicToolNamespaceTool.outputSchema", &decoded.OutputSchema)
+		if err != nil {
+			return err
+		}
 		if err := rejectUnexpectedFieldsForMode(fields, "DynamicToolNamespaceTool.function", mode); err != nil {
 			return err
 		}
@@ -53378,10 +56097,11 @@ type DynamicToolSpec struct {
 }
 
 type DynamicToolSpecFunction struct {
-	DeferLoading *bool     `json:"deferLoading,omitempty"`
-	Description  string    `json:"description"`
-	InputSchema  JSONValue `json:"inputSchema"`
-	Name         string    `json:"name"`
+	DeferLoading *bool      `json:"deferLoading,omitempty"`
+	Description  string     `json:"description"`
+	InputSchema  JSONValue  `json:"inputSchema"`
+	Name         string     `json:"name"`
+	OutputSchema *JSONValue `json:"outputSchema,omitempty"`
 }
 
 type DynamicToolSpecNamespace struct {
@@ -53434,16 +56154,18 @@ func (value DynamicToolSpec) MarshalJSON() ([]byte, error) {
 			return nil, invalidUnionVariant("DynamicToolSpec", "function")
 		}
 		return json.Marshal(struct {
-			DeferLoading *bool     `json:"deferLoading,omitempty"`
-			Description  string    `json:"description"`
-			InputSchema  JSONValue `json:"inputSchema"`
-			Name         string    `json:"name"`
-			Type         string    `json:"type"`
+			DeferLoading *bool      `json:"deferLoading,omitempty"`
+			Description  string     `json:"description"`
+			InputSchema  JSONValue  `json:"inputSchema"`
+			Name         string     `json:"name"`
+			OutputSchema *JSONValue `json:"outputSchema,omitempty"`
+			Type         string     `json:"type"`
 		}{
 			DeferLoading: value.variantFunction.DeferLoading,
 			Description:  value.variantFunction.Description,
 			InputSchema:  value.variantFunction.InputSchema,
 			Name:         value.variantFunction.Name,
+			OutputSchema: value.variantFunction.OutputSchema,
 			Type:         "function",
 		})
 	case DynamicToolSpecKindNamespace:
@@ -53509,6 +56231,10 @@ func (value *DynamicToolSpec) unmarshalJSON(data []byte, mode wireDecodeMode) er
 		}
 		if !seenName {
 			return missingRequiredField("DynamicToolSpec.name")
+		}
+		_, err = decodeOptionalJSONValueField(fields, "outputSchema", "DynamicToolSpec.outputSchema", &decoded.OutputSchema)
+		if err != nil {
+			return err
 		}
 		if err := rejectUnexpectedFieldsForMode(fields, "DynamicToolSpec.function", mode); err != nil {
 			return err
@@ -60796,6 +63522,7 @@ const (
 	ServerNotificationKindThreadEnvironmentDisconnected           ServerNotificationKind = "thread/environment/disconnected"
 	ServerNotificationKindThreadSettingsUpdated                   ServerNotificationKind = "thread/settings/updated"
 	ServerNotificationKindThreadTokenUsageUpdated                 ServerNotificationKind = "thread/tokenUsage/updated"
+	ServerNotificationKindThreadSampleTextDelta                   ServerNotificationKind = "thread/sample/textDelta"
 	ServerNotificationKindTurnStarted                             ServerNotificationKind = "turn/started"
 	ServerNotificationKindHookStarted                             ServerNotificationKind = "hook/started"
 	ServerNotificationKindTurnCompleted                           ServerNotificationKind = "turn/completed"
@@ -60888,6 +63615,7 @@ type ServerNotification struct {
 	variantThreadEnvironmentDisconnected           *ServerNotificationThreadEnvironmentDisconnected
 	variantThreadSettingsUpdated                   *ServerNotificationThreadSettingsUpdated
 	variantThreadTokenUsageUpdated                 *ServerNotificationThreadTokenUsageUpdated
+	variantThreadSampleTextDelta                   *ServerNotificationThreadSampleTextDelta
 	variantTurnStarted                             *ServerNotificationTurnStarted
 	variantHookStarted                             *ServerNotificationHookStarted
 	variantTurnCompleted                           *ServerNotificationTurnCompleted
@@ -61044,6 +63772,10 @@ type ServerNotificationThreadSettingsUpdated struct {
 
 type ServerNotificationThreadTokenUsageUpdated struct {
 	Params ThreadTokenUsageUpdatedNotification `json:"params"`
+}
+
+type ServerNotificationThreadSampleTextDelta struct {
+	Params ThreadSampleTextDeltaNotification `json:"params"`
 }
 
 type ServerNotificationTurnStarted struct {
@@ -61394,6 +64126,10 @@ func NewServerNotificationThreadTokenUsageUpdated(payload ServerNotificationThre
 	return ServerNotification{kind: ServerNotificationKindThreadTokenUsageUpdated, variantThreadTokenUsageUpdated: &payload}
 }
 
+func NewServerNotificationThreadSampleTextDelta(payload ServerNotificationThreadSampleTextDelta) ServerNotification {
+	return ServerNotification{kind: ServerNotificationKindThreadSampleTextDelta, variantThreadSampleTextDelta: &payload}
+}
+
 func NewServerNotificationTurnStarted(payload ServerNotificationTurnStarted) ServerNotification {
 	return ServerNotification{kind: ServerNotificationKindTurnStarted, variantTurnStarted: &payload}
 }
@@ -61702,6 +64438,8 @@ func (value ServerNotification) IsValid() bool {
 		return value.variantThreadSettingsUpdated != nil
 	case ServerNotificationKindThreadTokenUsageUpdated:
 		return value.variantThreadTokenUsageUpdated != nil
+	case ServerNotificationKindThreadSampleTextDelta:
+		return value.variantThreadSampleTextDelta != nil
 	case ServerNotificationKindTurnStarted:
 		return value.variantTurnStarted != nil
 	case ServerNotificationKindHookStarted:
@@ -61994,6 +64732,13 @@ func (value ServerNotification) AsThreadTokenUsageUpdated() (ServerNotificationT
 		return ServerNotificationThreadTokenUsageUpdated{}, false
 	}
 	return *value.variantThreadTokenUsageUpdated, true
+}
+
+func (value ServerNotification) AsThreadSampleTextDelta() (ServerNotificationThreadSampleTextDelta, bool) {
+	if value.kind != ServerNotificationKindThreadSampleTextDelta || value.variantThreadSampleTextDelta == nil {
+		return ServerNotificationThreadSampleTextDelta{}, false
+	}
+	return *value.variantThreadSampleTextDelta, true
 }
 
 func (value ServerNotification) AsTurnStarted() (ServerNotificationTurnStarted, bool) {
@@ -62744,6 +65489,19 @@ func (value ServerNotification) MarshalJSON() ([]byte, error) {
 			EmittedAtMS: value.EmittedAtMS,
 			Method:      "thread/tokenUsage/updated",
 			Params:      value.variantThreadTokenUsageUpdated.Params,
+		})
+	case ServerNotificationKindThreadSampleTextDelta:
+		if value.variantThreadSampleTextDelta == nil {
+			return nil, invalidUnionVariant("ServerNotification", "thread/sample/textDelta")
+		}
+		return json.Marshal(struct {
+			EmittedAtMS *int64                            `json:"emittedAtMs,omitempty"`
+			Method      string                            `json:"method"`
+			Params      ThreadSampleTextDeltaNotification `json:"params"`
+		}{
+			EmittedAtMS: value.EmittedAtMS,
+			Method:      "thread/sample/textDelta",
+			Params:      value.variantThreadSampleTextDelta.Params,
 		})
 	case ServerNotificationKindTurnStarted:
 		if value.variantTurnStarted == nil {
@@ -63922,6 +66680,20 @@ func (value *ServerNotification) unmarshalJSON(data []byte, mode wireDecodeMode)
 			return err
 		}
 		*value = ServerNotification{EmittedAtMS: shared.EmittedAtMS, kind: ServerNotificationKindThreadTokenUsageUpdated, variantThreadTokenUsageUpdated: &decoded}
+		return nil
+	case "thread/sample/textDelta":
+		var decoded ServerNotificationThreadSampleTextDelta
+		seenParams, err := decodeJSONField(fields, "params", "ServerNotification.params", false, mode, decodeWireValue[ThreadSampleTextDeltaNotification], &decoded.Params)
+		if err != nil {
+			return err
+		}
+		if !seenParams {
+			return missingRequiredField("ServerNotification.params")
+		}
+		if err := rejectUnexpectedFieldsForMode(fields, "ServerNotification.thread/sample/textDelta", mode); err != nil {
+			return err
+		}
+		*value = ServerNotification{EmittedAtMS: shared.EmittedAtMS, kind: ServerNotificationKindThreadSampleTextDelta, variantThreadSampleTextDelta: &decoded}
 		return nil
 	case "turn/started":
 		var decoded ServerNotificationTurnStarted
@@ -67184,6 +69956,2321 @@ func (value *ThreadItemsListAnchor) unmarshalJSON(data []byte, mode wireDecodeMo
 	}
 }
 
+type ThreadListInputKind string
+
+const (
+	ThreadListInputKindText       ThreadListInputKind = "text"
+	ThreadListInputKindImage      ThreadListInputKind = "image"
+	ThreadListInputKindLocalImage ThreadListInputKind = "localImage"
+	ThreadListInputKindAudio      ThreadListInputKind = "audio"
+	ThreadListInputKindLocalAudio ThreadListInputKind = "localAudio"
+	ThreadListInputKindSkill      ThreadListInputKind = "skill"
+	ThreadListInputKindMention    ThreadListInputKind = "mention"
+)
+
+type ThreadListInput struct {
+	kind              ThreadListInputKind
+	variantText       *ThreadListInputText
+	variantImage      *ThreadListInputImage
+	variantLocalImage *ThreadListInputLocalImage
+	variantAudio      *ThreadListInputAudio
+	variantLocalAudio *ThreadListInputLocalAudio
+	variantSkill      *ThreadListInputSkill
+	variantMention    *ThreadListInputMention
+}
+
+type ThreadListInputText struct {
+	Text         string         `json:"text"`
+	TextElements *[]TextElement `json:"text_elements,omitempty"`
+}
+
+type ThreadListInputImage struct {
+	Detail   *Nullable[ImageDetail] `json:"detail,omitempty"`
+	FileID   *JSONValue             `json:"fileId,omitempty"`
+	ImageRef *JSONValue             `json:"imageRef,omitempty"`
+	URL      *JSONValue             `json:"url,omitempty"`
+}
+
+func validateThreadListInputImageAnyOf(input map[string]JSONValue, mode wireDecodeMode) error {
+	if err := func() error {
+		fields := cloneJSONValueMap(input)
+		var err error
+		var decoded struct {
+			URL string
+		}
+		seenURL, err := decodeJSONField(fields, "url", "ThreadListInputImage.url", false, mode, decodeWireValue[string], &decoded.URL)
+		if err != nil {
+			return err
+		}
+		if !seenURL {
+			return missingRequiredField("ThreadListInputImage.url")
+		}
+		return nil
+	}(); err == nil {
+		return nil
+	}
+	if err := func() error {
+		fields := cloneJSONValueMap(input)
+		var err error
+		var decoded struct {
+			FileID string
+		}
+		seenFileID, err := decodeJSONField(fields, "fileId", "ThreadListInputImage.fileId", false, mode, decodeWireValue[string], &decoded.FileID)
+		if err != nil {
+			return err
+		}
+		if !seenFileID {
+			return missingRequiredField("ThreadListInputImage.fileId")
+		}
+		return nil
+	}(); err == nil {
+		return nil
+	}
+	if err := func() error {
+		fields := cloneJSONValueMap(input)
+		var err error
+		var decoded struct {
+			ImageRef ThreadImageRef
+		}
+		seenImageRef, err := decodeJSONField(fields, "imageRef", "ThreadListInputImage.imageRef", false, mode, decodeWireValue[ThreadImageRef], &decoded.ImageRef)
+		if err != nil {
+			return err
+		}
+		if !seenImageRef {
+			return missingRequiredField("ThreadListInputImage.imageRef")
+		}
+		return nil
+	}(); err == nil {
+		return nil
+	}
+	return fmt.Errorf("decode ThreadListInputImage: no anyOf branch matches")
+}
+
+type ThreadListInputLocalImage struct {
+	Detail *Nullable[ImageDetail] `json:"detail,omitempty"`
+	Path   string                 `json:"path"`
+}
+
+type ThreadListInputAudio struct {
+	FileID *JSONValue `json:"fileId,omitempty"`
+	URL    *JSONValue `json:"url,omitempty"`
+}
+
+func validateThreadListInputAudioAnyOf(input map[string]JSONValue, mode wireDecodeMode) error {
+	if err := func() error {
+		fields := cloneJSONValueMap(input)
+		var err error
+		var decoded struct {
+			URL string
+		}
+		seenURL, err := decodeJSONField(fields, "url", "ThreadListInputAudio.url", false, mode, decodeWireValue[string], &decoded.URL)
+		if err != nil {
+			return err
+		}
+		if !seenURL {
+			return missingRequiredField("ThreadListInputAudio.url")
+		}
+		return nil
+	}(); err == nil {
+		return nil
+	}
+	if err := func() error {
+		fields := cloneJSONValueMap(input)
+		var err error
+		var decoded struct {
+			FileID string
+		}
+		seenFileID, err := decodeJSONField(fields, "fileId", "ThreadListInputAudio.fileId", false, mode, decodeWireValue[string], &decoded.FileID)
+		if err != nil {
+			return err
+		}
+		if !seenFileID {
+			return missingRequiredField("ThreadListInputAudio.fileId")
+		}
+		return nil
+	}(); err == nil {
+		return nil
+	}
+	return fmt.Errorf("decode ThreadListInputAudio: no anyOf branch matches")
+}
+
+type ThreadListInputLocalAudio struct {
+	Path string `json:"path"`
+}
+
+type ThreadListInputSkill struct {
+	Name string `json:"name"`
+	Path string `json:"path"`
+}
+
+type ThreadListInputMention struct {
+	Name string `json:"name"`
+	Path string `json:"path"`
+}
+
+func NewThreadListInputText(payload ThreadListInputText) ThreadListInput {
+	return ThreadListInput{kind: ThreadListInputKindText, variantText: &payload}
+}
+
+func NewThreadListInputImage(payload ThreadListInputImage) ThreadListInput {
+	return ThreadListInput{kind: ThreadListInputKindImage, variantImage: &payload}
+}
+
+func NewThreadListInputLocalImage(payload ThreadListInputLocalImage) ThreadListInput {
+	return ThreadListInput{kind: ThreadListInputKindLocalImage, variantLocalImage: &payload}
+}
+
+func NewThreadListInputAudio(payload ThreadListInputAudio) ThreadListInput {
+	return ThreadListInput{kind: ThreadListInputKindAudio, variantAudio: &payload}
+}
+
+func NewThreadListInputLocalAudio(payload ThreadListInputLocalAudio) ThreadListInput {
+	return ThreadListInput{kind: ThreadListInputKindLocalAudio, variantLocalAudio: &payload}
+}
+
+func NewThreadListInputSkill(payload ThreadListInputSkill) ThreadListInput {
+	return ThreadListInput{kind: ThreadListInputKindSkill, variantSkill: &payload}
+}
+
+func NewThreadListInputMention(payload ThreadListInputMention) ThreadListInput {
+	return ThreadListInput{kind: ThreadListInputKindMention, variantMention: &payload}
+}
+
+func (value ThreadListInput) Kind() ThreadListInputKind {
+	return value.kind
+}
+
+func (value ThreadListInput) IsValid() bool {
+	switch value.kind {
+	case ThreadListInputKindText:
+		return value.variantText != nil
+	case ThreadListInputKindImage:
+		return value.variantImage != nil
+	case ThreadListInputKindLocalImage:
+		return value.variantLocalImage != nil
+	case ThreadListInputKindAudio:
+		return value.variantAudio != nil
+	case ThreadListInputKindLocalAudio:
+		return value.variantLocalAudio != nil
+	case ThreadListInputKindSkill:
+		return value.variantSkill != nil
+	case ThreadListInputKindMention:
+		return value.variantMention != nil
+	default:
+		return false
+	}
+}
+
+func (value ThreadListInput) AsText() (ThreadListInputText, bool) {
+	if value.kind != ThreadListInputKindText || value.variantText == nil {
+		return ThreadListInputText{}, false
+	}
+	return *value.variantText, true
+}
+
+func (value ThreadListInput) AsImage() (ThreadListInputImage, bool) {
+	if value.kind != ThreadListInputKindImage || value.variantImage == nil {
+		return ThreadListInputImage{}, false
+	}
+	return *value.variantImage, true
+}
+
+func (value ThreadListInput) AsLocalImage() (ThreadListInputLocalImage, bool) {
+	if value.kind != ThreadListInputKindLocalImage || value.variantLocalImage == nil {
+		return ThreadListInputLocalImage{}, false
+	}
+	return *value.variantLocalImage, true
+}
+
+func (value ThreadListInput) AsAudio() (ThreadListInputAudio, bool) {
+	if value.kind != ThreadListInputKindAudio || value.variantAudio == nil {
+		return ThreadListInputAudio{}, false
+	}
+	return *value.variantAudio, true
+}
+
+func (value ThreadListInput) AsLocalAudio() (ThreadListInputLocalAudio, bool) {
+	if value.kind != ThreadListInputKindLocalAudio || value.variantLocalAudio == nil {
+		return ThreadListInputLocalAudio{}, false
+	}
+	return *value.variantLocalAudio, true
+}
+
+func (value ThreadListInput) AsSkill() (ThreadListInputSkill, bool) {
+	if value.kind != ThreadListInputKindSkill || value.variantSkill == nil {
+		return ThreadListInputSkill{}, false
+	}
+	return *value.variantSkill, true
+}
+
+func (value ThreadListInput) AsMention() (ThreadListInputMention, bool) {
+	if value.kind != ThreadListInputKindMention || value.variantMention == nil {
+		return ThreadListInputMention{}, false
+	}
+	return *value.variantMention, true
+}
+
+func (value ThreadListInput) MarshalJSON() ([]byte, error) {
+	switch value.kind {
+	case ThreadListInputKindText:
+		if value.variantText == nil {
+			return nil, invalidUnionVariant("ThreadListInput", "text")
+		}
+		return json.Marshal(struct {
+			Text         string         `json:"text"`
+			TextElements *[]TextElement `json:"text_elements,omitempty"`
+			Type         string         `json:"type"`
+		}{
+			Text:         value.variantText.Text,
+			TextElements: value.variantText.TextElements,
+			Type:         "text",
+		})
+	case ThreadListInputKindImage:
+		if value.variantImage == nil {
+			return nil, invalidUnionVariant("ThreadListInput", "image")
+		}
+		data, err := json.Marshal(struct {
+			Detail   *Nullable[ImageDetail] `json:"detail,omitempty"`
+			FileID   *JSONValue             `json:"fileId,omitempty"`
+			ImageRef *JSONValue             `json:"imageRef,omitempty"`
+			Type     string                 `json:"type"`
+			URL      *JSONValue             `json:"url,omitempty"`
+		}{
+			Detail:   value.variantImage.Detail,
+			FileID:   value.variantImage.FileID,
+			ImageRef: value.variantImage.ImageRef,
+			Type:     "image",
+			URL:      value.variantImage.URL,
+		})
+		if err != nil {
+			return nil, err
+		}
+		fields, err := decodeObjectFields(data, "ThreadListInput")
+		if err != nil {
+			return nil, err
+		}
+		if err := validateThreadListInputImageAnyOf(fields, wireDecodeClosed); err != nil {
+			return nil, err
+		}
+		return data, nil
+	case ThreadListInputKindLocalImage:
+		if value.variantLocalImage == nil {
+			return nil, invalidUnionVariant("ThreadListInput", "localImage")
+		}
+		return json.Marshal(struct {
+			Detail *Nullable[ImageDetail] `json:"detail,omitempty"`
+			Path   string                 `json:"path"`
+			Type   string                 `json:"type"`
+		}{
+			Detail: value.variantLocalImage.Detail,
+			Path:   value.variantLocalImage.Path,
+			Type:   "localImage",
+		})
+	case ThreadListInputKindAudio:
+		if value.variantAudio == nil {
+			return nil, invalidUnionVariant("ThreadListInput", "audio")
+		}
+		data, err := json.Marshal(struct {
+			FileID *JSONValue `json:"fileId,omitempty"`
+			Type   string     `json:"type"`
+			URL    *JSONValue `json:"url,omitempty"`
+		}{
+			FileID: value.variantAudio.FileID,
+			Type:   "audio",
+			URL:    value.variantAudio.URL,
+		})
+		if err != nil {
+			return nil, err
+		}
+		fields, err := decodeObjectFields(data, "ThreadListInput")
+		if err != nil {
+			return nil, err
+		}
+		if err := validateThreadListInputAudioAnyOf(fields, wireDecodeClosed); err != nil {
+			return nil, err
+		}
+		return data, nil
+	case ThreadListInputKindLocalAudio:
+		if value.variantLocalAudio == nil {
+			return nil, invalidUnionVariant("ThreadListInput", "localAudio")
+		}
+		return json.Marshal(struct {
+			Path string `json:"path"`
+			Type string `json:"type"`
+		}{
+			Path: value.variantLocalAudio.Path,
+			Type: "localAudio",
+		})
+	case ThreadListInputKindSkill:
+		if value.variantSkill == nil {
+			return nil, invalidUnionVariant("ThreadListInput", "skill")
+		}
+		return json.Marshal(struct {
+			Name string `json:"name"`
+			Path string `json:"path"`
+			Type string `json:"type"`
+		}{
+			Name: value.variantSkill.Name,
+			Path: value.variantSkill.Path,
+			Type: "skill",
+		})
+	case ThreadListInputKindMention:
+		if value.variantMention == nil {
+			return nil, invalidUnionVariant("ThreadListInput", "mention")
+		}
+		return json.Marshal(struct {
+			Name string `json:"name"`
+			Path string `json:"path"`
+			Type string `json:"type"`
+		}{
+			Name: value.variantMention.Name,
+			Path: value.variantMention.Path,
+			Type: "mention",
+		})
+	default:
+		return nil, invalidUnionValue("ThreadListInput")
+	}
+}
+
+func (value *ThreadListInput) UnmarshalJSON(data []byte) error {
+	return value.unmarshalJSON(data, wireDecodeClosed)
+}
+
+func (value *ThreadListInput) unmarshalJSON(data []byte, mode wireDecodeMode) error {
+	fields, err := decodeObjectFields(data, "ThreadListInput")
+	if err != nil {
+		return err
+	}
+	variant, err := decodeTaggedUnionDiscriminator(fields, "type", "ThreadListInput")
+	if err != nil {
+		return err
+	}
+	switch variant {
+	case "text":
+		var decoded ThreadListInputText
+		seenText, err := decodeJSONField(fields, "text", "ThreadListInput.text", false, mode, decodeWireValue[string], &decoded.Text)
+		if err != nil {
+			return err
+		}
+		if !seenText {
+			return missingRequiredField("ThreadListInput.text")
+		}
+		_, err = decodeJSONField(fields, "text_elements", "ThreadListInput.text_elements", false, mode, wirePointerDecoder(wireSliceDecoder(decodeWireValue[TextElement])), &decoded.TextElements)
+		if err != nil {
+			return err
+		}
+		if err := rejectUnexpectedFieldsForMode(fields, "ThreadListInput.text", mode); err != nil {
+			return err
+		}
+		*value = ThreadListInput{kind: ThreadListInputKindText, variantText: &decoded}
+		return nil
+	case "image":
+		var decoded ThreadListInputImage
+		if err := validateThreadListInputImageAnyOf(fields, mode); err != nil {
+			return err
+		}
+		_, err = decodeNullableJSONField[ImageDetail](fields, "detail", "ThreadListInput.detail", mode, decodeWireValue[ImageDetail], &decoded.Detail)
+		if err != nil {
+			return err
+		}
+		_, err = decodeOptionalJSONValueField(fields, "fileId", "ThreadListInput.fileId", &decoded.FileID)
+		if err != nil {
+			return err
+		}
+		_, err = decodeOptionalJSONValueField(fields, "imageRef", "ThreadListInput.imageRef", &decoded.ImageRef)
+		if err != nil {
+			return err
+		}
+		_, err = decodeOptionalJSONValueField(fields, "url", "ThreadListInput.url", &decoded.URL)
+		if err != nil {
+			return err
+		}
+		if err := rejectUnexpectedFieldsForMode(fields, "ThreadListInput.image", mode); err != nil {
+			return err
+		}
+		*value = ThreadListInput{kind: ThreadListInputKindImage, variantImage: &decoded}
+		return nil
+	case "localImage":
+		var decoded ThreadListInputLocalImage
+		_, err = decodeNullableJSONField[ImageDetail](fields, "detail", "ThreadListInput.detail", mode, decodeWireValue[ImageDetail], &decoded.Detail)
+		if err != nil {
+			return err
+		}
+		seenPath, err := decodeJSONField(fields, "path", "ThreadListInput.path", false, mode, decodeWireValue[string], &decoded.Path)
+		if err != nil {
+			return err
+		}
+		if !seenPath {
+			return missingRequiredField("ThreadListInput.path")
+		}
+		if err := rejectUnexpectedFieldsForMode(fields, "ThreadListInput.localImage", mode); err != nil {
+			return err
+		}
+		*value = ThreadListInput{kind: ThreadListInputKindLocalImage, variantLocalImage: &decoded}
+		return nil
+	case "audio":
+		var decoded ThreadListInputAudio
+		if err := validateThreadListInputAudioAnyOf(fields, mode); err != nil {
+			return err
+		}
+		_, err = decodeOptionalJSONValueField(fields, "fileId", "ThreadListInput.fileId", &decoded.FileID)
+		if err != nil {
+			return err
+		}
+		_, err = decodeOptionalJSONValueField(fields, "url", "ThreadListInput.url", &decoded.URL)
+		if err != nil {
+			return err
+		}
+		if err := rejectUnexpectedFieldsForMode(fields, "ThreadListInput.audio", mode); err != nil {
+			return err
+		}
+		*value = ThreadListInput{kind: ThreadListInputKindAudio, variantAudio: &decoded}
+		return nil
+	case "localAudio":
+		var decoded ThreadListInputLocalAudio
+		seenPath, err := decodeJSONField(fields, "path", "ThreadListInput.path", false, mode, decodeWireValue[string], &decoded.Path)
+		if err != nil {
+			return err
+		}
+		if !seenPath {
+			return missingRequiredField("ThreadListInput.path")
+		}
+		if err := rejectUnexpectedFieldsForMode(fields, "ThreadListInput.localAudio", mode); err != nil {
+			return err
+		}
+		*value = ThreadListInput{kind: ThreadListInputKindLocalAudio, variantLocalAudio: &decoded}
+		return nil
+	case "skill":
+		var decoded ThreadListInputSkill
+		seenName, err := decodeJSONField(fields, "name", "ThreadListInput.name", false, mode, decodeWireValue[string], &decoded.Name)
+		if err != nil {
+			return err
+		}
+		if !seenName {
+			return missingRequiredField("ThreadListInput.name")
+		}
+		seenPath, err := decodeJSONField(fields, "path", "ThreadListInput.path", false, mode, decodeWireValue[string], &decoded.Path)
+		if err != nil {
+			return err
+		}
+		if !seenPath {
+			return missingRequiredField("ThreadListInput.path")
+		}
+		if err := rejectUnexpectedFieldsForMode(fields, "ThreadListInput.skill", mode); err != nil {
+			return err
+		}
+		*value = ThreadListInput{kind: ThreadListInputKindSkill, variantSkill: &decoded}
+		return nil
+	case "mention":
+		var decoded ThreadListInputMention
+		seenName, err := decodeJSONField(fields, "name", "ThreadListInput.name", false, mode, decodeWireValue[string], &decoded.Name)
+		if err != nil {
+			return err
+		}
+		if !seenName {
+			return missingRequiredField("ThreadListInput.name")
+		}
+		seenPath, err := decodeJSONField(fields, "path", "ThreadListInput.path", false, mode, decodeWireValue[string], &decoded.Path)
+		if err != nil {
+			return err
+		}
+		if !seenPath {
+			return missingRequiredField("ThreadListInput.path")
+		}
+		if err := rejectUnexpectedFieldsForMode(fields, "ThreadListInput.mention", mode); err != nil {
+			return err
+		}
+		*value = ThreadListInput{kind: ThreadListInputKindMention, variantMention: &decoded}
+		return nil
+	default:
+		return unknownUnionVariant("ThreadListInput", "type", variant)
+	}
+}
+
+type ThreadListItemKind string
+
+const (
+	ThreadListItemKindUserMessage         ThreadListItemKind = "userMessage"
+	ThreadListItemKindHookPrompt          ThreadListItemKind = "hookPrompt"
+	ThreadListItemKindAgentMessage        ThreadListItemKind = "agentMessage"
+	ThreadListItemKindFunctionCallOutput  ThreadListItemKind = "functionCallOutput"
+	ThreadListItemKindPlan                ThreadListItemKind = "plan"
+	ThreadListItemKindReasoning           ThreadListItemKind = "reasoning"
+	ThreadListItemKindCommandExecution    ThreadListItemKind = "commandExecution"
+	ThreadListItemKindFileChange          ThreadListItemKind = "fileChange"
+	ThreadListItemKindMCPToolCall         ThreadListItemKind = "mcpToolCall"
+	ThreadListItemKindDynamicToolCall     ThreadListItemKind = "dynamicToolCall"
+	ThreadListItemKindCollabAgentToolCall ThreadListItemKind = "collabAgentToolCall"
+	ThreadListItemKindSubAgentActivity    ThreadListItemKind = "subAgentActivity"
+	ThreadListItemKindWebSearch           ThreadListItemKind = "webSearch"
+	ThreadListItemKindImageView           ThreadListItemKind = "imageView"
+	ThreadListItemKindSleep               ThreadListItemKind = "sleep"
+	ThreadListItemKindImageGeneration     ThreadListItemKind = "imageGeneration"
+	ThreadListItemKindEnteredReviewMode   ThreadListItemKind = "enteredReviewMode"
+	ThreadListItemKindExitedReviewMode    ThreadListItemKind = "exitedReviewMode"
+	ThreadListItemKindContextCompaction   ThreadListItemKind = "contextCompaction"
+)
+
+type ThreadListItem struct {
+	CompletedAtMS              *Nullable[int64] `json:"completedAtMs,omitempty"`
+	StartedAtMS                *Nullable[int64] `json:"startedAtMs,omitempty"`
+	kind                       ThreadListItemKind
+	variantUserMessage         *ThreadListItemUserMessage
+	variantHookPrompt          *ThreadListItemHookPrompt
+	variantAgentMessage        *ThreadListItemAgentMessage
+	variantFunctionCallOutput  *ThreadListItemFunctionCallOutput
+	variantPlan                *ThreadListItemPlan
+	variantReasoning           *ThreadListItemReasoning
+	variantCommandExecution    *ThreadListItemCommandExecution
+	variantFileChange          *ThreadListItemFileChange
+	variantMCPToolCall         *ThreadListItemMCPToolCall
+	variantDynamicToolCall     *ThreadListItemDynamicToolCall
+	variantCollabAgentToolCall *ThreadListItemCollabAgentToolCall
+	variantSubAgentActivity    *ThreadListItemSubAgentActivity
+	variantWebSearch           *ThreadListItemWebSearch
+	variantImageView           *ThreadListItemImageView
+	variantSleep               *ThreadListItemSleep
+	variantImageGeneration     *ThreadListItemImageGeneration
+	variantEnteredReviewMode   *ThreadListItemEnteredReviewMode
+	variantExitedReviewMode    *ThreadListItemExitedReviewMode
+	variantContextCompaction   *ThreadListItemContextCompaction
+}
+
+type ThreadListItemUserMessage struct {
+	ClientID *Nullable[string] `json:"clientId,omitempty"`
+	Content  *JSONValue        `json:"content,omitempty"`
+	ID       string            `json:"id"`
+}
+
+func validateThreadListItemUserMessageAnyOf(input map[string]JSONValue, mode wireDecodeMode) error {
+	if err := func() error {
+		fields := cloneJSONValueMap(input)
+		var err error
+		var decoded struct {
+			Content []UserInput
+		}
+		seenContent, err := decodeJSONField(fields, "content", "ThreadListItemUserMessage.content", false, mode, wireSliceDecoder(decodeWireValue[UserInput]), &decoded.Content)
+		if err != nil {
+			return err
+		}
+		if !seenContent {
+			return missingRequiredField("ThreadListItemUserMessage.content")
+		}
+		return nil
+	}(); err == nil {
+		return nil
+	}
+	if err := func() error {
+		fields := cloneJSONValueMap(input)
+		var err error
+		var decoded struct {
+			Content []ThreadListInput
+		}
+		seenContent, err := decodeJSONField(fields, "content", "ThreadListItemUserMessage.content", false, mode, wireSliceDecoder(decodeWireValue[ThreadListInput]), &decoded.Content)
+		if err != nil {
+			return err
+		}
+		if !seenContent {
+			return missingRequiredField("ThreadListItemUserMessage.content")
+		}
+		return nil
+	}(); err == nil {
+		return nil
+	}
+	return fmt.Errorf("decode ThreadListItemUserMessage: no anyOf branch matches")
+}
+
+type ThreadListItemHookPrompt struct {
+	Fragments []HookPromptFragment `json:"fragments"`
+	ID        string               `json:"id"`
+}
+
+type ThreadListItemAgentMessage struct {
+	Delivery       *Nullable[AgentMessageDelivery]     `json:"delivery,omitempty"`
+	ID             string                              `json:"id"`
+	MemoryCitation *Nullable[MemoryCitation]           `json:"memoryCitation,omitempty"`
+	Moderation     *Nullable[AgentMessageModeration]   `json:"moderation,omitempty"`
+	Phase          *Nullable[MessagePhase]             `json:"phase,omitempty"`
+	Questions      *Nullable[[]AsyncUserInputQuestion] `json:"questions,omitempty"`
+	Text           string                              `json:"text"`
+}
+
+type ThreadListItemFunctionCallOutput struct {
+	ID        string                 `json:"id"`
+	Name      string                 `json:"name"`
+	Namespace *Nullable[string]      `json:"namespace,omitempty"`
+	Output    FunctionCallOutputBody `json:"output"`
+}
+
+type ThreadListItemPlan struct {
+	ID   string `json:"id"`
+	Text string `json:"text"`
+}
+
+type ThreadListItemReasoning struct {
+	Content *[]string `json:"content,omitempty"`
+	ID      string    `json:"id"`
+	Summary *[]string `json:"summary,omitempty"`
+}
+
+type ThreadListItemCommandExecution struct {
+	AggregatedOutput *Nullable[string]       `json:"aggregatedOutput,omitempty"`
+	Command          string                  `json:"command"`
+	CommandActions   []CommandAction         `json:"commandActions"`
+	CWD              string                  `json:"cwd"`
+	DurationMS       *Nullable[int64]        `json:"durationMs,omitempty"`
+	ExitCode         *Nullable[int32]        `json:"exitCode,omitempty"`
+	ID               string                  `json:"id"`
+	PluginID         *Nullable[string]       `json:"pluginId,omitempty"`
+	ProcessID        *Nullable[string]       `json:"processId,omitempty"`
+	ScriptPath       *Nullable[string]       `json:"scriptPath,omitempty"`
+	Source           *CommandExecutionSource `json:"source,omitempty"`
+	Status           CommandExecutionStatus  `json:"status"`
+}
+
+type ThreadListItemFileChange struct {
+	Changes []FileUpdateChange `json:"changes"`
+	ID      string             `json:"id"`
+	Status  PatchApplyStatus   `json:"status"`
+}
+
+type ThreadListItemMCPToolCall struct {
+	AppContext        *Nullable[McpToolCallAppContext] `json:"appContext,omitempty"`
+	Arguments         JSONValue                        `json:"arguments"`
+	DurationMS        *Nullable[int64]                 `json:"durationMs,omitempty"`
+	EnvironmentID     *Nullable[string]                `json:"environmentId,omitempty"`
+	Error             *Nullable[McpToolCallError]      `json:"error,omitempty"`
+	ID                string                           `json:"id"`
+	MCPAppResourceURI *Nullable[string]                `json:"mcpAppResourceUri,omitempty"`
+	MCPAppUI          *Nullable[McpAppUi]              `json:"mcpAppUi,omitempty"`
+	PluginID          *Nullable[string]                `json:"pluginId,omitempty"`
+	ReadOnlyHint      *Nullable[bool]                  `json:"readOnlyHint,omitempty"`
+	Result            *Nullable[McpToolCallResult]     `json:"result,omitempty"`
+	Server            string                           `json:"server"`
+	Status            McpToolCallStatus                `json:"status"`
+	Tool              string                           `json:"tool"`
+}
+
+type ThreadListItemDynamicToolCall struct {
+	Arguments    JSONValue                                     `json:"arguments"`
+	ContentItems *Nullable[[]DynamicToolCallOutputContentItem] `json:"contentItems,omitempty"`
+	DurationMS   *Nullable[int64]                              `json:"durationMs,omitempty"`
+	ID           string                                        `json:"id"`
+	Namespace    *Nullable[string]                             `json:"namespace,omitempty"`
+	Status       DynamicToolCallStatus                         `json:"status"`
+	Success      *Nullable[bool]                               `json:"success,omitempty"`
+	Tool         string                                        `json:"tool"`
+}
+
+type ThreadListItemCollabAgentToolCall struct {
+	AgentsStates      map[string]CollabAgentState `json:"agentsStates"`
+	ID                string                      `json:"id"`
+	Model             *Nullable[string]           `json:"model,omitempty"`
+	Prompt            *Nullable[string]           `json:"prompt,omitempty"`
+	ReasoningEffort   *Nullable[ReasoningEffort]  `json:"reasoningEffort,omitempty"`
+	ReceiverThreadIDs []string                    `json:"receiverThreadIds"`
+	SenderThreadID    string                      `json:"senderThreadId"`
+	Status            CollabAgentToolCallStatus   `json:"status"`
+	Tool              CollabAgentTool             `json:"tool"`
+}
+
+type ThreadListItemSubAgentActivity struct {
+	AgentPath       string                     `json:"agentPath"`
+	AgentThreadID   string                     `json:"agentThreadId"`
+	ID              string                     `json:"id"`
+	Kind            SubAgentActivityKind       `json:"kind"`
+	Model           *Nullable[string]          `json:"model,omitempty"`
+	ReasoningEffort *Nullable[ReasoningEffort] `json:"reasoningEffort,omitempty"`
+}
+
+type ThreadListItemWebSearch struct {
+	Action  *Nullable[WebSearchAction] `json:"action,omitempty"`
+	ID      string                     `json:"id"`
+	Query   string                     `json:"query"`
+	Results *Nullable[[]JSONValue]     `json:"results,omitempty"`
+}
+
+type ThreadListItemImageView struct {
+	ID   string `json:"id"`
+	Path string `json:"path"`
+}
+
+type ThreadListItemSleep struct {
+	DurationMS uint64 `json:"durationMs"`
+	ID         string `json:"id"`
+}
+
+type ThreadListItemImageGeneration struct {
+	Failure               *JSONValue                   `json:"failure,omitempty"`
+	FileID                *JSONValue                   `json:"fileId,omitempty"`
+	GenerationID          *JSONValue                   `json:"generationId,omitempty"`
+	ID                    string                       `json:"id"`
+	ImageMetadata         *map[string]JSONValue        `json:"imageMetadata,omitempty"`
+	ImageRef              *JSONValue                   `json:"imageRef,omitempty"`
+	InputImages           *[]ImageGenerationInputImage `json:"inputImages,omitempty"`
+	Result                *JSONValue                   `json:"result,omitempty"`
+	RevisedPrompt         *Nullable[string]            `json:"revisedPrompt,omitempty"`
+	SavedPath             *Nullable[string]            `json:"savedPath,omitempty"`
+	Status                string                       `json:"status"`
+	TransparentBackground *Nullable[bool]              `json:"transparentBackground,omitempty"`
+}
+
+func validateThreadListItemImageGenerationAnyOf(input map[string]JSONValue, mode wireDecodeMode) error {
+	if err := func() error {
+		fields := cloneJSONValueMap(input)
+		var err error
+		var decoded struct {
+			Failure      *Nullable[ImageGenerationFailure]
+			FileID       string
+			GenerationID *Nullable[string]
+		}
+		_, err = decodeNullableJSONField[ImageGenerationFailure](fields, "failure", "ThreadListItemImageGeneration.failure", mode, decodeWireValue[ImageGenerationFailure], &decoded.Failure)
+		if err != nil {
+			return err
+		}
+		seenFileID, err := decodeJSONField(fields, "fileId", "ThreadListItemImageGeneration.fileId", false, mode, decodeWireValue[string], &decoded.FileID)
+		if err != nil {
+			return err
+		}
+		if !seenFileID {
+			return missingRequiredField("ThreadListItemImageGeneration.fileId")
+		}
+		_, err = decodeNullableJSONField[string](fields, "generationId", "ThreadListItemImageGeneration.generationId", mode, decodeWireValue[string], &decoded.GenerationID)
+		if err != nil {
+			return err
+		}
+		return nil
+	}(); err == nil {
+		return nil
+	}
+	if err := func() error {
+		fields := cloneJSONValueMap(input)
+		var err error
+		var decoded struct {
+			Failure      *Nullable[ImageGenerationFailure]
+			GenerationID *Nullable[string]
+			Result       string
+		}
+		_, err = decodeNullableJSONField[ImageGenerationFailure](fields, "failure", "ThreadListItemImageGeneration.failure", mode, decodeWireValue[ImageGenerationFailure], &decoded.Failure)
+		if err != nil {
+			return err
+		}
+		_, err = decodeNullableJSONField[string](fields, "generationId", "ThreadListItemImageGeneration.generationId", mode, decodeWireValue[string], &decoded.GenerationID)
+		if err != nil {
+			return err
+		}
+		seenResult, err := decodeJSONField(fields, "result", "ThreadListItemImageGeneration.result", false, mode, decodeWireValue[string], &decoded.Result)
+		if err != nil {
+			return err
+		}
+		if !seenResult {
+			return missingRequiredField("ThreadListItemImageGeneration.result")
+		}
+		return nil
+	}(); err == nil {
+		return nil
+	}
+	if err := func() error {
+		fields := cloneJSONValueMap(input)
+		var err error
+		var decoded struct {
+			Failure      *Nullable[ImageGenerationFailure]
+			GenerationID *Nullable[string]
+			ImageRef     ThreadImageRef
+		}
+		_, err = decodeNullableJSONField[ImageGenerationFailure](fields, "failure", "ThreadListItemImageGeneration.failure", mode, decodeWireValue[ImageGenerationFailure], &decoded.Failure)
+		if err != nil {
+			return err
+		}
+		_, err = decodeNullableJSONField[string](fields, "generationId", "ThreadListItemImageGeneration.generationId", mode, decodeWireValue[string], &decoded.GenerationID)
+		if err != nil {
+			return err
+		}
+		seenImageRef, err := decodeJSONField(fields, "imageRef", "ThreadListItemImageGeneration.imageRef", false, mode, decodeWireValue[ThreadImageRef], &decoded.ImageRef)
+		if err != nil {
+			return err
+		}
+		if !seenImageRef {
+			return missingRequiredField("ThreadListItemImageGeneration.imageRef")
+		}
+		return nil
+	}(); err == nil {
+		return nil
+	}
+	return fmt.Errorf("decode ThreadListItemImageGeneration: no anyOf branch matches")
+}
+
+type ThreadListItemEnteredReviewMode struct {
+	ID     string `json:"id"`
+	Review string `json:"review"`
+}
+
+type ThreadListItemExitedReviewMode struct {
+	ID     string `json:"id"`
+	Review string `json:"review"`
+}
+
+type ThreadListItemContextCompaction struct {
+	ID string `json:"id"`
+}
+
+func NewThreadListItemUserMessage(payload ThreadListItemUserMessage) ThreadListItem {
+	return ThreadListItem{kind: ThreadListItemKindUserMessage, variantUserMessage: &payload}
+}
+
+func NewThreadListItemHookPrompt(payload ThreadListItemHookPrompt) ThreadListItem {
+	return ThreadListItem{kind: ThreadListItemKindHookPrompt, variantHookPrompt: &payload}
+}
+
+func NewThreadListItemAgentMessage(payload ThreadListItemAgentMessage) ThreadListItem {
+	return ThreadListItem{kind: ThreadListItemKindAgentMessage, variantAgentMessage: &payload}
+}
+
+func NewThreadListItemFunctionCallOutput(payload ThreadListItemFunctionCallOutput) ThreadListItem {
+	return ThreadListItem{kind: ThreadListItemKindFunctionCallOutput, variantFunctionCallOutput: &payload}
+}
+
+func NewThreadListItemPlan(payload ThreadListItemPlan) ThreadListItem {
+	return ThreadListItem{kind: ThreadListItemKindPlan, variantPlan: &payload}
+}
+
+func NewThreadListItemReasoning(payload ThreadListItemReasoning) ThreadListItem {
+	return ThreadListItem{kind: ThreadListItemKindReasoning, variantReasoning: &payload}
+}
+
+func NewThreadListItemCommandExecution(payload ThreadListItemCommandExecution) ThreadListItem {
+	return ThreadListItem{kind: ThreadListItemKindCommandExecution, variantCommandExecution: &payload}
+}
+
+func NewThreadListItemFileChange(payload ThreadListItemFileChange) ThreadListItem {
+	return ThreadListItem{kind: ThreadListItemKindFileChange, variantFileChange: &payload}
+}
+
+func NewThreadListItemMCPToolCall(payload ThreadListItemMCPToolCall) ThreadListItem {
+	return ThreadListItem{kind: ThreadListItemKindMCPToolCall, variantMCPToolCall: &payload}
+}
+
+func NewThreadListItemDynamicToolCall(payload ThreadListItemDynamicToolCall) ThreadListItem {
+	return ThreadListItem{kind: ThreadListItemKindDynamicToolCall, variantDynamicToolCall: &payload}
+}
+
+func NewThreadListItemCollabAgentToolCall(payload ThreadListItemCollabAgentToolCall) ThreadListItem {
+	return ThreadListItem{kind: ThreadListItemKindCollabAgentToolCall, variantCollabAgentToolCall: &payload}
+}
+
+func NewThreadListItemSubAgentActivity(payload ThreadListItemSubAgentActivity) ThreadListItem {
+	return ThreadListItem{kind: ThreadListItemKindSubAgentActivity, variantSubAgentActivity: &payload}
+}
+
+func NewThreadListItemWebSearch(payload ThreadListItemWebSearch) ThreadListItem {
+	return ThreadListItem{kind: ThreadListItemKindWebSearch, variantWebSearch: &payload}
+}
+
+func NewThreadListItemImageView(payload ThreadListItemImageView) ThreadListItem {
+	return ThreadListItem{kind: ThreadListItemKindImageView, variantImageView: &payload}
+}
+
+func NewThreadListItemSleep(payload ThreadListItemSleep) ThreadListItem {
+	return ThreadListItem{kind: ThreadListItemKindSleep, variantSleep: &payload}
+}
+
+func NewThreadListItemImageGeneration(payload ThreadListItemImageGeneration) ThreadListItem {
+	return ThreadListItem{kind: ThreadListItemKindImageGeneration, variantImageGeneration: &payload}
+}
+
+func NewThreadListItemEnteredReviewMode(payload ThreadListItemEnteredReviewMode) ThreadListItem {
+	return ThreadListItem{kind: ThreadListItemKindEnteredReviewMode, variantEnteredReviewMode: &payload}
+}
+
+func NewThreadListItemExitedReviewMode(payload ThreadListItemExitedReviewMode) ThreadListItem {
+	return ThreadListItem{kind: ThreadListItemKindExitedReviewMode, variantExitedReviewMode: &payload}
+}
+
+func NewThreadListItemContextCompaction(payload ThreadListItemContextCompaction) ThreadListItem {
+	return ThreadListItem{kind: ThreadListItemKindContextCompaction, variantContextCompaction: &payload}
+}
+
+func (value ThreadListItem) Kind() ThreadListItemKind {
+	return value.kind
+}
+
+func (value ThreadListItem) IsValid() bool {
+	switch value.kind {
+	case ThreadListItemKindUserMessage:
+		return value.variantUserMessage != nil
+	case ThreadListItemKindHookPrompt:
+		return value.variantHookPrompt != nil
+	case ThreadListItemKindAgentMessage:
+		return value.variantAgentMessage != nil
+	case ThreadListItemKindFunctionCallOutput:
+		return value.variantFunctionCallOutput != nil
+	case ThreadListItemKindPlan:
+		return value.variantPlan != nil
+	case ThreadListItemKindReasoning:
+		return value.variantReasoning != nil
+	case ThreadListItemKindCommandExecution:
+		return value.variantCommandExecution != nil
+	case ThreadListItemKindFileChange:
+		return value.variantFileChange != nil
+	case ThreadListItemKindMCPToolCall:
+		return value.variantMCPToolCall != nil
+	case ThreadListItemKindDynamicToolCall:
+		return value.variantDynamicToolCall != nil
+	case ThreadListItemKindCollabAgentToolCall:
+		return value.variantCollabAgentToolCall != nil
+	case ThreadListItemKindSubAgentActivity:
+		return value.variantSubAgentActivity != nil
+	case ThreadListItemKindWebSearch:
+		return value.variantWebSearch != nil
+	case ThreadListItemKindImageView:
+		return value.variantImageView != nil
+	case ThreadListItemKindSleep:
+		return value.variantSleep != nil
+	case ThreadListItemKindImageGeneration:
+		return value.variantImageGeneration != nil
+	case ThreadListItemKindEnteredReviewMode:
+		return value.variantEnteredReviewMode != nil
+	case ThreadListItemKindExitedReviewMode:
+		return value.variantExitedReviewMode != nil
+	case ThreadListItemKindContextCompaction:
+		return value.variantContextCompaction != nil
+	default:
+		return false
+	}
+}
+
+func (value ThreadListItem) AsUserMessage() (ThreadListItemUserMessage, bool) {
+	if value.kind != ThreadListItemKindUserMessage || value.variantUserMessage == nil {
+		return ThreadListItemUserMessage{}, false
+	}
+	return *value.variantUserMessage, true
+}
+
+func (value ThreadListItem) AsHookPrompt() (ThreadListItemHookPrompt, bool) {
+	if value.kind != ThreadListItemKindHookPrompt || value.variantHookPrompt == nil {
+		return ThreadListItemHookPrompt{}, false
+	}
+	return *value.variantHookPrompt, true
+}
+
+func (value ThreadListItem) AsAgentMessage() (ThreadListItemAgentMessage, bool) {
+	if value.kind != ThreadListItemKindAgentMessage || value.variantAgentMessage == nil {
+		return ThreadListItemAgentMessage{}, false
+	}
+	return *value.variantAgentMessage, true
+}
+
+func (value ThreadListItem) AsFunctionCallOutput() (ThreadListItemFunctionCallOutput, bool) {
+	if value.kind != ThreadListItemKindFunctionCallOutput || value.variantFunctionCallOutput == nil {
+		return ThreadListItemFunctionCallOutput{}, false
+	}
+	return *value.variantFunctionCallOutput, true
+}
+
+func (value ThreadListItem) AsPlan() (ThreadListItemPlan, bool) {
+	if value.kind != ThreadListItemKindPlan || value.variantPlan == nil {
+		return ThreadListItemPlan{}, false
+	}
+	return *value.variantPlan, true
+}
+
+func (value ThreadListItem) AsReasoning() (ThreadListItemReasoning, bool) {
+	if value.kind != ThreadListItemKindReasoning || value.variantReasoning == nil {
+		return ThreadListItemReasoning{}, false
+	}
+	return *value.variantReasoning, true
+}
+
+func (value ThreadListItem) AsCommandExecution() (ThreadListItemCommandExecution, bool) {
+	if value.kind != ThreadListItemKindCommandExecution || value.variantCommandExecution == nil {
+		return ThreadListItemCommandExecution{}, false
+	}
+	return *value.variantCommandExecution, true
+}
+
+func (value ThreadListItem) AsFileChange() (ThreadListItemFileChange, bool) {
+	if value.kind != ThreadListItemKindFileChange || value.variantFileChange == nil {
+		return ThreadListItemFileChange{}, false
+	}
+	return *value.variantFileChange, true
+}
+
+func (value ThreadListItem) AsMCPToolCall() (ThreadListItemMCPToolCall, bool) {
+	if value.kind != ThreadListItemKindMCPToolCall || value.variantMCPToolCall == nil {
+		return ThreadListItemMCPToolCall{}, false
+	}
+	return *value.variantMCPToolCall, true
+}
+
+func (value ThreadListItem) AsDynamicToolCall() (ThreadListItemDynamicToolCall, bool) {
+	if value.kind != ThreadListItemKindDynamicToolCall || value.variantDynamicToolCall == nil {
+		return ThreadListItemDynamicToolCall{}, false
+	}
+	return *value.variantDynamicToolCall, true
+}
+
+func (value ThreadListItem) AsCollabAgentToolCall() (ThreadListItemCollabAgentToolCall, bool) {
+	if value.kind != ThreadListItemKindCollabAgentToolCall || value.variantCollabAgentToolCall == nil {
+		return ThreadListItemCollabAgentToolCall{}, false
+	}
+	return *value.variantCollabAgentToolCall, true
+}
+
+func (value ThreadListItem) AsSubAgentActivity() (ThreadListItemSubAgentActivity, bool) {
+	if value.kind != ThreadListItemKindSubAgentActivity || value.variantSubAgentActivity == nil {
+		return ThreadListItemSubAgentActivity{}, false
+	}
+	return *value.variantSubAgentActivity, true
+}
+
+func (value ThreadListItem) AsWebSearch() (ThreadListItemWebSearch, bool) {
+	if value.kind != ThreadListItemKindWebSearch || value.variantWebSearch == nil {
+		return ThreadListItemWebSearch{}, false
+	}
+	return *value.variantWebSearch, true
+}
+
+func (value ThreadListItem) AsImageView() (ThreadListItemImageView, bool) {
+	if value.kind != ThreadListItemKindImageView || value.variantImageView == nil {
+		return ThreadListItemImageView{}, false
+	}
+	return *value.variantImageView, true
+}
+
+func (value ThreadListItem) AsSleep() (ThreadListItemSleep, bool) {
+	if value.kind != ThreadListItemKindSleep || value.variantSleep == nil {
+		return ThreadListItemSleep{}, false
+	}
+	return *value.variantSleep, true
+}
+
+func (value ThreadListItem) AsImageGeneration() (ThreadListItemImageGeneration, bool) {
+	if value.kind != ThreadListItemKindImageGeneration || value.variantImageGeneration == nil {
+		return ThreadListItemImageGeneration{}, false
+	}
+	return *value.variantImageGeneration, true
+}
+
+func (value ThreadListItem) AsEnteredReviewMode() (ThreadListItemEnteredReviewMode, bool) {
+	if value.kind != ThreadListItemKindEnteredReviewMode || value.variantEnteredReviewMode == nil {
+		return ThreadListItemEnteredReviewMode{}, false
+	}
+	return *value.variantEnteredReviewMode, true
+}
+
+func (value ThreadListItem) AsExitedReviewMode() (ThreadListItemExitedReviewMode, bool) {
+	if value.kind != ThreadListItemKindExitedReviewMode || value.variantExitedReviewMode == nil {
+		return ThreadListItemExitedReviewMode{}, false
+	}
+	return *value.variantExitedReviewMode, true
+}
+
+func (value ThreadListItem) AsContextCompaction() (ThreadListItemContextCompaction, bool) {
+	if value.kind != ThreadListItemKindContextCompaction || value.variantContextCompaction == nil {
+		return ThreadListItemContextCompaction{}, false
+	}
+	return *value.variantContextCompaction, true
+}
+
+func (value ThreadListItem) MarshalJSON() ([]byte, error) {
+	switch value.kind {
+	case ThreadListItemKindUserMessage:
+		if value.variantUserMessage == nil {
+			return nil, invalidUnionVariant("ThreadListItem", "userMessage")
+		}
+		data, err := json.Marshal(struct {
+			ClientID      *Nullable[string] `json:"clientId,omitempty"`
+			CompletedAtMS *Nullable[int64]  `json:"completedAtMs,omitempty"`
+			Content       *JSONValue        `json:"content,omitempty"`
+			ID            string            `json:"id"`
+			StartedAtMS   *Nullable[int64]  `json:"startedAtMs,omitempty"`
+			Type          string            `json:"type"`
+		}{
+			ClientID:      value.variantUserMessage.ClientID,
+			CompletedAtMS: value.CompletedAtMS,
+			Content:       value.variantUserMessage.Content,
+			ID:            value.variantUserMessage.ID,
+			StartedAtMS:   value.StartedAtMS,
+			Type:          "userMessage",
+		})
+		if err != nil {
+			return nil, err
+		}
+		fields, err := decodeObjectFields(data, "ThreadListItem")
+		if err != nil {
+			return nil, err
+		}
+		if err := validateThreadListItemUserMessageAnyOf(fields, wireDecodeClosed); err != nil {
+			return nil, err
+		}
+		return data, nil
+	case ThreadListItemKindHookPrompt:
+		if value.variantHookPrompt == nil {
+			return nil, invalidUnionVariant("ThreadListItem", "hookPrompt")
+		}
+		if value.variantHookPrompt.Fragments == nil {
+			return nil, fmt.Errorf("encode ThreadListItem.hookPrompt.fragments: nil is not allowed")
+		}
+		return json.Marshal(struct {
+			CompletedAtMS *Nullable[int64]     `json:"completedAtMs,omitempty"`
+			Fragments     []HookPromptFragment `json:"fragments"`
+			ID            string               `json:"id"`
+			StartedAtMS   *Nullable[int64]     `json:"startedAtMs,omitempty"`
+			Type          string               `json:"type"`
+		}{
+			CompletedAtMS: value.CompletedAtMS,
+			Fragments:     value.variantHookPrompt.Fragments,
+			ID:            value.variantHookPrompt.ID,
+			StartedAtMS:   value.StartedAtMS,
+			Type:          "hookPrompt",
+		})
+	case ThreadListItemKindAgentMessage:
+		if value.variantAgentMessage == nil {
+			return nil, invalidUnionVariant("ThreadListItem", "agentMessage")
+		}
+		return json.Marshal(struct {
+			CompletedAtMS  *Nullable[int64]                    `json:"completedAtMs,omitempty"`
+			Delivery       *Nullable[AgentMessageDelivery]     `json:"delivery,omitempty"`
+			ID             string                              `json:"id"`
+			MemoryCitation *Nullable[MemoryCitation]           `json:"memoryCitation,omitempty"`
+			Moderation     *Nullable[AgentMessageModeration]   `json:"moderation,omitempty"`
+			Phase          *Nullable[MessagePhase]             `json:"phase,omitempty"`
+			Questions      *Nullable[[]AsyncUserInputQuestion] `json:"questions,omitempty"`
+			StartedAtMS    *Nullable[int64]                    `json:"startedAtMs,omitempty"`
+			Text           string                              `json:"text"`
+			Type           string                              `json:"type"`
+		}{
+			CompletedAtMS:  value.CompletedAtMS,
+			Delivery:       value.variantAgentMessage.Delivery,
+			ID:             value.variantAgentMessage.ID,
+			MemoryCitation: value.variantAgentMessage.MemoryCitation,
+			Moderation:     value.variantAgentMessage.Moderation,
+			Phase:          value.variantAgentMessage.Phase,
+			Questions:      value.variantAgentMessage.Questions,
+			StartedAtMS:    value.StartedAtMS,
+			Text:           value.variantAgentMessage.Text,
+			Type:           "agentMessage",
+		})
+	case ThreadListItemKindFunctionCallOutput:
+		if value.variantFunctionCallOutput == nil {
+			return nil, invalidUnionVariant("ThreadListItem", "functionCallOutput")
+		}
+		return json.Marshal(struct {
+			CompletedAtMS *Nullable[int64]       `json:"completedAtMs,omitempty"`
+			ID            string                 `json:"id"`
+			Name          string                 `json:"name"`
+			Namespace     *Nullable[string]      `json:"namespace,omitempty"`
+			Output        FunctionCallOutputBody `json:"output"`
+			StartedAtMS   *Nullable[int64]       `json:"startedAtMs,omitempty"`
+			Type          string                 `json:"type"`
+		}{
+			CompletedAtMS: value.CompletedAtMS,
+			ID:            value.variantFunctionCallOutput.ID,
+			Name:          value.variantFunctionCallOutput.Name,
+			Namespace:     value.variantFunctionCallOutput.Namespace,
+			Output:        value.variantFunctionCallOutput.Output,
+			StartedAtMS:   value.StartedAtMS,
+			Type:          "functionCallOutput",
+		})
+	case ThreadListItemKindPlan:
+		if value.variantPlan == nil {
+			return nil, invalidUnionVariant("ThreadListItem", "plan")
+		}
+		return json.Marshal(struct {
+			CompletedAtMS *Nullable[int64] `json:"completedAtMs,omitempty"`
+			ID            string           `json:"id"`
+			StartedAtMS   *Nullable[int64] `json:"startedAtMs,omitempty"`
+			Text          string           `json:"text"`
+			Type          string           `json:"type"`
+		}{
+			CompletedAtMS: value.CompletedAtMS,
+			ID:            value.variantPlan.ID,
+			StartedAtMS:   value.StartedAtMS,
+			Text:          value.variantPlan.Text,
+			Type:          "plan",
+		})
+	case ThreadListItemKindReasoning:
+		if value.variantReasoning == nil {
+			return nil, invalidUnionVariant("ThreadListItem", "reasoning")
+		}
+		return json.Marshal(struct {
+			CompletedAtMS *Nullable[int64] `json:"completedAtMs,omitempty"`
+			Content       *[]string        `json:"content,omitempty"`
+			ID            string           `json:"id"`
+			StartedAtMS   *Nullable[int64] `json:"startedAtMs,omitempty"`
+			Summary       *[]string        `json:"summary,omitempty"`
+			Type          string           `json:"type"`
+		}{
+			CompletedAtMS: value.CompletedAtMS,
+			Content:       value.variantReasoning.Content,
+			ID:            value.variantReasoning.ID,
+			StartedAtMS:   value.StartedAtMS,
+			Summary:       value.variantReasoning.Summary,
+			Type:          "reasoning",
+		})
+	case ThreadListItemKindCommandExecution:
+		if value.variantCommandExecution == nil {
+			return nil, invalidUnionVariant("ThreadListItem", "commandExecution")
+		}
+		if value.variantCommandExecution.CommandActions == nil {
+			return nil, fmt.Errorf("encode ThreadListItem.commandExecution.commandActions: nil is not allowed")
+		}
+		return json.Marshal(struct {
+			AggregatedOutput *Nullable[string]       `json:"aggregatedOutput,omitempty"`
+			Command          string                  `json:"command"`
+			CommandActions   []CommandAction         `json:"commandActions"`
+			CompletedAtMS    *Nullable[int64]        `json:"completedAtMs,omitempty"`
+			CWD              string                  `json:"cwd"`
+			DurationMS       *Nullable[int64]        `json:"durationMs,omitempty"`
+			ExitCode         *Nullable[int32]        `json:"exitCode,omitempty"`
+			ID               string                  `json:"id"`
+			PluginID         *Nullable[string]       `json:"pluginId,omitempty"`
+			ProcessID        *Nullable[string]       `json:"processId,omitempty"`
+			ScriptPath       *Nullable[string]       `json:"scriptPath,omitempty"`
+			Source           *CommandExecutionSource `json:"source,omitempty"`
+			StartedAtMS      *Nullable[int64]        `json:"startedAtMs,omitempty"`
+			Status           CommandExecutionStatus  `json:"status"`
+			Type             string                  `json:"type"`
+		}{
+			AggregatedOutput: value.variantCommandExecution.AggregatedOutput,
+			Command:          value.variantCommandExecution.Command,
+			CommandActions:   value.variantCommandExecution.CommandActions,
+			CompletedAtMS:    value.CompletedAtMS,
+			CWD:              value.variantCommandExecution.CWD,
+			DurationMS:       value.variantCommandExecution.DurationMS,
+			ExitCode:         value.variantCommandExecution.ExitCode,
+			ID:               value.variantCommandExecution.ID,
+			PluginID:         value.variantCommandExecution.PluginID,
+			ProcessID:        value.variantCommandExecution.ProcessID,
+			ScriptPath:       value.variantCommandExecution.ScriptPath,
+			Source:           value.variantCommandExecution.Source,
+			StartedAtMS:      value.StartedAtMS,
+			Status:           value.variantCommandExecution.Status,
+			Type:             "commandExecution",
+		})
+	case ThreadListItemKindFileChange:
+		if value.variantFileChange == nil {
+			return nil, invalidUnionVariant("ThreadListItem", "fileChange")
+		}
+		if value.variantFileChange.Changes == nil {
+			return nil, fmt.Errorf("encode ThreadListItem.fileChange.changes: nil is not allowed")
+		}
+		return json.Marshal(struct {
+			Changes       []FileUpdateChange `json:"changes"`
+			CompletedAtMS *Nullable[int64]   `json:"completedAtMs,omitempty"`
+			ID            string             `json:"id"`
+			StartedAtMS   *Nullable[int64]   `json:"startedAtMs,omitempty"`
+			Status        PatchApplyStatus   `json:"status"`
+			Type          string             `json:"type"`
+		}{
+			Changes:       value.variantFileChange.Changes,
+			CompletedAtMS: value.CompletedAtMS,
+			ID:            value.variantFileChange.ID,
+			StartedAtMS:   value.StartedAtMS,
+			Status:        value.variantFileChange.Status,
+			Type:          "fileChange",
+		})
+	case ThreadListItemKindMCPToolCall:
+		if value.variantMCPToolCall == nil {
+			return nil, invalidUnionVariant("ThreadListItem", "mcpToolCall")
+		}
+		return json.Marshal(struct {
+			AppContext        *Nullable[McpToolCallAppContext] `json:"appContext,omitempty"`
+			Arguments         JSONValue                        `json:"arguments"`
+			CompletedAtMS     *Nullable[int64]                 `json:"completedAtMs,omitempty"`
+			DurationMS        *Nullable[int64]                 `json:"durationMs,omitempty"`
+			EnvironmentID     *Nullable[string]                `json:"environmentId,omitempty"`
+			Error             *Nullable[McpToolCallError]      `json:"error,omitempty"`
+			ID                string                           `json:"id"`
+			MCPAppResourceURI *Nullable[string]                `json:"mcpAppResourceUri,omitempty"`
+			MCPAppUI          *Nullable[McpAppUi]              `json:"mcpAppUi,omitempty"`
+			PluginID          *Nullable[string]                `json:"pluginId,omitempty"`
+			ReadOnlyHint      *Nullable[bool]                  `json:"readOnlyHint,omitempty"`
+			Result            *Nullable[McpToolCallResult]     `json:"result,omitempty"`
+			Server            string                           `json:"server"`
+			StartedAtMS       *Nullable[int64]                 `json:"startedAtMs,omitempty"`
+			Status            McpToolCallStatus                `json:"status"`
+			Tool              string                           `json:"tool"`
+			Type              string                           `json:"type"`
+		}{
+			AppContext:        value.variantMCPToolCall.AppContext,
+			Arguments:         value.variantMCPToolCall.Arguments,
+			CompletedAtMS:     value.CompletedAtMS,
+			DurationMS:        value.variantMCPToolCall.DurationMS,
+			EnvironmentID:     value.variantMCPToolCall.EnvironmentID,
+			Error:             value.variantMCPToolCall.Error,
+			ID:                value.variantMCPToolCall.ID,
+			MCPAppResourceURI: value.variantMCPToolCall.MCPAppResourceURI,
+			MCPAppUI:          value.variantMCPToolCall.MCPAppUI,
+			PluginID:          value.variantMCPToolCall.PluginID,
+			ReadOnlyHint:      value.variantMCPToolCall.ReadOnlyHint,
+			Result:            value.variantMCPToolCall.Result,
+			Server:            value.variantMCPToolCall.Server,
+			StartedAtMS:       value.StartedAtMS,
+			Status:            value.variantMCPToolCall.Status,
+			Tool:              value.variantMCPToolCall.Tool,
+			Type:              "mcpToolCall",
+		})
+	case ThreadListItemKindDynamicToolCall:
+		if value.variantDynamicToolCall == nil {
+			return nil, invalidUnionVariant("ThreadListItem", "dynamicToolCall")
+		}
+		return json.Marshal(struct {
+			Arguments     JSONValue                                     `json:"arguments"`
+			CompletedAtMS *Nullable[int64]                              `json:"completedAtMs,omitempty"`
+			ContentItems  *Nullable[[]DynamicToolCallOutputContentItem] `json:"contentItems,omitempty"`
+			DurationMS    *Nullable[int64]                              `json:"durationMs,omitempty"`
+			ID            string                                        `json:"id"`
+			Namespace     *Nullable[string]                             `json:"namespace,omitempty"`
+			StartedAtMS   *Nullable[int64]                              `json:"startedAtMs,omitempty"`
+			Status        DynamicToolCallStatus                         `json:"status"`
+			Success       *Nullable[bool]                               `json:"success,omitempty"`
+			Tool          string                                        `json:"tool"`
+			Type          string                                        `json:"type"`
+		}{
+			Arguments:     value.variantDynamicToolCall.Arguments,
+			CompletedAtMS: value.CompletedAtMS,
+			ContentItems:  value.variantDynamicToolCall.ContentItems,
+			DurationMS:    value.variantDynamicToolCall.DurationMS,
+			ID:            value.variantDynamicToolCall.ID,
+			Namespace:     value.variantDynamicToolCall.Namespace,
+			StartedAtMS:   value.StartedAtMS,
+			Status:        value.variantDynamicToolCall.Status,
+			Success:       value.variantDynamicToolCall.Success,
+			Tool:          value.variantDynamicToolCall.Tool,
+			Type:          "dynamicToolCall",
+		})
+	case ThreadListItemKindCollabAgentToolCall:
+		if value.variantCollabAgentToolCall == nil {
+			return nil, invalidUnionVariant("ThreadListItem", "collabAgentToolCall")
+		}
+		if value.variantCollabAgentToolCall.AgentsStates == nil {
+			return nil, fmt.Errorf("encode ThreadListItem.collabAgentToolCall.agentsStates: nil is not allowed")
+		}
+		if value.variantCollabAgentToolCall.ReceiverThreadIDs == nil {
+			return nil, fmt.Errorf("encode ThreadListItem.collabAgentToolCall.receiverThreadIds: nil is not allowed")
+		}
+		return json.Marshal(struct {
+			AgentsStates      map[string]CollabAgentState `json:"agentsStates"`
+			CompletedAtMS     *Nullable[int64]            `json:"completedAtMs,omitempty"`
+			ID                string                      `json:"id"`
+			Model             *Nullable[string]           `json:"model,omitempty"`
+			Prompt            *Nullable[string]           `json:"prompt,omitempty"`
+			ReasoningEffort   *Nullable[ReasoningEffort]  `json:"reasoningEffort,omitempty"`
+			ReceiverThreadIDs []string                    `json:"receiverThreadIds"`
+			SenderThreadID    string                      `json:"senderThreadId"`
+			StartedAtMS       *Nullable[int64]            `json:"startedAtMs,omitempty"`
+			Status            CollabAgentToolCallStatus   `json:"status"`
+			Tool              CollabAgentTool             `json:"tool"`
+			Type              string                      `json:"type"`
+		}{
+			AgentsStates:      value.variantCollabAgentToolCall.AgentsStates,
+			CompletedAtMS:     value.CompletedAtMS,
+			ID:                value.variantCollabAgentToolCall.ID,
+			Model:             value.variantCollabAgentToolCall.Model,
+			Prompt:            value.variantCollabAgentToolCall.Prompt,
+			ReasoningEffort:   value.variantCollabAgentToolCall.ReasoningEffort,
+			ReceiverThreadIDs: value.variantCollabAgentToolCall.ReceiverThreadIDs,
+			SenderThreadID:    value.variantCollabAgentToolCall.SenderThreadID,
+			StartedAtMS:       value.StartedAtMS,
+			Status:            value.variantCollabAgentToolCall.Status,
+			Tool:              value.variantCollabAgentToolCall.Tool,
+			Type:              "collabAgentToolCall",
+		})
+	case ThreadListItemKindSubAgentActivity:
+		if value.variantSubAgentActivity == nil {
+			return nil, invalidUnionVariant("ThreadListItem", "subAgentActivity")
+		}
+		return json.Marshal(struct {
+			AgentPath       string                     `json:"agentPath"`
+			AgentThreadID   string                     `json:"agentThreadId"`
+			CompletedAtMS   *Nullable[int64]           `json:"completedAtMs,omitempty"`
+			ID              string                     `json:"id"`
+			Kind            SubAgentActivityKind       `json:"kind"`
+			Model           *Nullable[string]          `json:"model,omitempty"`
+			ReasoningEffort *Nullable[ReasoningEffort] `json:"reasoningEffort,omitempty"`
+			StartedAtMS     *Nullable[int64]           `json:"startedAtMs,omitempty"`
+			Type            string                     `json:"type"`
+		}{
+			AgentPath:       value.variantSubAgentActivity.AgentPath,
+			AgentThreadID:   value.variantSubAgentActivity.AgentThreadID,
+			CompletedAtMS:   value.CompletedAtMS,
+			ID:              value.variantSubAgentActivity.ID,
+			Kind:            value.variantSubAgentActivity.Kind,
+			Model:           value.variantSubAgentActivity.Model,
+			ReasoningEffort: value.variantSubAgentActivity.ReasoningEffort,
+			StartedAtMS:     value.StartedAtMS,
+			Type:            "subAgentActivity",
+		})
+	case ThreadListItemKindWebSearch:
+		if value.variantWebSearch == nil {
+			return nil, invalidUnionVariant("ThreadListItem", "webSearch")
+		}
+		return json.Marshal(struct {
+			Action        *Nullable[WebSearchAction] `json:"action,omitempty"`
+			CompletedAtMS *Nullable[int64]           `json:"completedAtMs,omitempty"`
+			ID            string                     `json:"id"`
+			Query         string                     `json:"query"`
+			Results       *Nullable[[]JSONValue]     `json:"results,omitempty"`
+			StartedAtMS   *Nullable[int64]           `json:"startedAtMs,omitempty"`
+			Type          string                     `json:"type"`
+		}{
+			Action:        value.variantWebSearch.Action,
+			CompletedAtMS: value.CompletedAtMS,
+			ID:            value.variantWebSearch.ID,
+			Query:         value.variantWebSearch.Query,
+			Results:       value.variantWebSearch.Results,
+			StartedAtMS:   value.StartedAtMS,
+			Type:          "webSearch",
+		})
+	case ThreadListItemKindImageView:
+		if value.variantImageView == nil {
+			return nil, invalidUnionVariant("ThreadListItem", "imageView")
+		}
+		return json.Marshal(struct {
+			CompletedAtMS *Nullable[int64] `json:"completedAtMs,omitempty"`
+			ID            string           `json:"id"`
+			Path          string           `json:"path"`
+			StartedAtMS   *Nullable[int64] `json:"startedAtMs,omitempty"`
+			Type          string           `json:"type"`
+		}{
+			CompletedAtMS: value.CompletedAtMS,
+			ID:            value.variantImageView.ID,
+			Path:          value.variantImageView.Path,
+			StartedAtMS:   value.StartedAtMS,
+			Type:          "imageView",
+		})
+	case ThreadListItemKindSleep:
+		if value.variantSleep == nil {
+			return nil, invalidUnionVariant("ThreadListItem", "sleep")
+		}
+		return json.Marshal(struct {
+			CompletedAtMS *Nullable[int64] `json:"completedAtMs,omitempty"`
+			DurationMS    uint64           `json:"durationMs"`
+			ID            string           `json:"id"`
+			StartedAtMS   *Nullable[int64] `json:"startedAtMs,omitempty"`
+			Type          string           `json:"type"`
+		}{
+			CompletedAtMS: value.CompletedAtMS,
+			DurationMS:    value.variantSleep.DurationMS,
+			ID:            value.variantSleep.ID,
+			StartedAtMS:   value.StartedAtMS,
+			Type:          "sleep",
+		})
+	case ThreadListItemKindImageGeneration:
+		if value.variantImageGeneration == nil {
+			return nil, invalidUnionVariant("ThreadListItem", "imageGeneration")
+		}
+		data, err := json.Marshal(struct {
+			CompletedAtMS         *Nullable[int64]             `json:"completedAtMs,omitempty"`
+			Failure               *JSONValue                   `json:"failure,omitempty"`
+			FileID                *JSONValue                   `json:"fileId,omitempty"`
+			GenerationID          *JSONValue                   `json:"generationId,omitempty"`
+			ID                    string                       `json:"id"`
+			ImageMetadata         *map[string]JSONValue        `json:"imageMetadata,omitempty"`
+			ImageRef              *JSONValue                   `json:"imageRef,omitempty"`
+			InputImages           *[]ImageGenerationInputImage `json:"inputImages,omitempty"`
+			Result                *JSONValue                   `json:"result,omitempty"`
+			RevisedPrompt         *Nullable[string]            `json:"revisedPrompt,omitempty"`
+			SavedPath             *Nullable[string]            `json:"savedPath,omitempty"`
+			StartedAtMS           *Nullable[int64]             `json:"startedAtMs,omitempty"`
+			Status                string                       `json:"status"`
+			TransparentBackground *Nullable[bool]              `json:"transparentBackground,omitempty"`
+			Type                  string                       `json:"type"`
+		}{
+			CompletedAtMS:         value.CompletedAtMS,
+			Failure:               value.variantImageGeneration.Failure,
+			FileID:                value.variantImageGeneration.FileID,
+			GenerationID:          value.variantImageGeneration.GenerationID,
+			ID:                    value.variantImageGeneration.ID,
+			ImageMetadata:         value.variantImageGeneration.ImageMetadata,
+			ImageRef:              value.variantImageGeneration.ImageRef,
+			InputImages:           value.variantImageGeneration.InputImages,
+			Result:                value.variantImageGeneration.Result,
+			RevisedPrompt:         value.variantImageGeneration.RevisedPrompt,
+			SavedPath:             value.variantImageGeneration.SavedPath,
+			StartedAtMS:           value.StartedAtMS,
+			Status:                value.variantImageGeneration.Status,
+			TransparentBackground: value.variantImageGeneration.TransparentBackground,
+			Type:                  "imageGeneration",
+		})
+		if err != nil {
+			return nil, err
+		}
+		fields, err := decodeObjectFields(data, "ThreadListItem")
+		if err != nil {
+			return nil, err
+		}
+		if err := validateThreadListItemImageGenerationAnyOf(fields, wireDecodeClosed); err != nil {
+			return nil, err
+		}
+		return data, nil
+	case ThreadListItemKindEnteredReviewMode:
+		if value.variantEnteredReviewMode == nil {
+			return nil, invalidUnionVariant("ThreadListItem", "enteredReviewMode")
+		}
+		return json.Marshal(struct {
+			CompletedAtMS *Nullable[int64] `json:"completedAtMs,omitempty"`
+			ID            string           `json:"id"`
+			Review        string           `json:"review"`
+			StartedAtMS   *Nullable[int64] `json:"startedAtMs,omitempty"`
+			Type          string           `json:"type"`
+		}{
+			CompletedAtMS: value.CompletedAtMS,
+			ID:            value.variantEnteredReviewMode.ID,
+			Review:        value.variantEnteredReviewMode.Review,
+			StartedAtMS:   value.StartedAtMS,
+			Type:          "enteredReviewMode",
+		})
+	case ThreadListItemKindExitedReviewMode:
+		if value.variantExitedReviewMode == nil {
+			return nil, invalidUnionVariant("ThreadListItem", "exitedReviewMode")
+		}
+		return json.Marshal(struct {
+			CompletedAtMS *Nullable[int64] `json:"completedAtMs,omitempty"`
+			ID            string           `json:"id"`
+			Review        string           `json:"review"`
+			StartedAtMS   *Nullable[int64] `json:"startedAtMs,omitempty"`
+			Type          string           `json:"type"`
+		}{
+			CompletedAtMS: value.CompletedAtMS,
+			ID:            value.variantExitedReviewMode.ID,
+			Review:        value.variantExitedReviewMode.Review,
+			StartedAtMS:   value.StartedAtMS,
+			Type:          "exitedReviewMode",
+		})
+	case ThreadListItemKindContextCompaction:
+		if value.variantContextCompaction == nil {
+			return nil, invalidUnionVariant("ThreadListItem", "contextCompaction")
+		}
+		return json.Marshal(struct {
+			CompletedAtMS *Nullable[int64] `json:"completedAtMs,omitempty"`
+			ID            string           `json:"id"`
+			StartedAtMS   *Nullable[int64] `json:"startedAtMs,omitempty"`
+			Type          string           `json:"type"`
+		}{
+			CompletedAtMS: value.CompletedAtMS,
+			ID:            value.variantContextCompaction.ID,
+			StartedAtMS:   value.StartedAtMS,
+			Type:          "contextCompaction",
+		})
+	default:
+		return nil, invalidUnionValue("ThreadListItem")
+	}
+}
+
+func (value *ThreadListItem) UnmarshalJSON(data []byte) error {
+	return value.unmarshalJSON(data, wireDecodeClosed)
+}
+
+func (value *ThreadListItem) unmarshalJSON(data []byte, mode wireDecodeMode) error {
+	fields, err := decodeObjectFields(data, "ThreadListItem")
+	if err != nil {
+		return err
+	}
+	var shared ThreadListItem
+	_, err = decodeNullableJSONField[int64](fields, "completedAtMs", "ThreadListItem.completedAtMs", mode, decodeWireValue[int64], &shared.CompletedAtMS)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[int64](fields, "startedAtMs", "ThreadListItem.startedAtMs", mode, decodeWireValue[int64], &shared.StartedAtMS)
+	if err != nil {
+		return err
+	}
+	variant, err := decodeTaggedUnionDiscriminator(fields, "type", "ThreadListItem")
+	if err != nil {
+		return err
+	}
+	switch variant {
+	case "userMessage":
+		var decoded ThreadListItemUserMessage
+		if err := validateThreadListItemUserMessageAnyOf(fields, mode); err != nil {
+			return err
+		}
+		_, err = decodeNullableJSONField[string](fields, "clientId", "ThreadListItem.clientId", mode, decodeWireValue[string], &decoded.ClientID)
+		if err != nil {
+			return err
+		}
+		_, err = decodeOptionalJSONValueField(fields, "content", "ThreadListItem.content", &decoded.Content)
+		if err != nil {
+			return err
+		}
+		seenID, err := decodeJSONField(fields, "id", "ThreadListItem.id", false, mode, decodeWireValue[string], &decoded.ID)
+		if err != nil {
+			return err
+		}
+		if !seenID {
+			return missingRequiredField("ThreadListItem.id")
+		}
+		if err := rejectUnexpectedFieldsForMode(fields, "ThreadListItem.userMessage", mode); err != nil {
+			return err
+		}
+		*value = ThreadListItem{CompletedAtMS: shared.CompletedAtMS, StartedAtMS: shared.StartedAtMS, kind: ThreadListItemKindUserMessage, variantUserMessage: &decoded}
+		return nil
+	case "hookPrompt":
+		var decoded ThreadListItemHookPrompt
+		seenFragments, err := decodeJSONField(fields, "fragments", "ThreadListItem.fragments", false, mode, wireSliceDecoder(decodeWireValue[HookPromptFragment]), &decoded.Fragments)
+		if err != nil {
+			return err
+		}
+		if !seenFragments {
+			return missingRequiredField("ThreadListItem.fragments")
+		}
+		seenID, err := decodeJSONField(fields, "id", "ThreadListItem.id", false, mode, decodeWireValue[string], &decoded.ID)
+		if err != nil {
+			return err
+		}
+		if !seenID {
+			return missingRequiredField("ThreadListItem.id")
+		}
+		if err := rejectUnexpectedFieldsForMode(fields, "ThreadListItem.hookPrompt", mode); err != nil {
+			return err
+		}
+		*value = ThreadListItem{CompletedAtMS: shared.CompletedAtMS, StartedAtMS: shared.StartedAtMS, kind: ThreadListItemKindHookPrompt, variantHookPrompt: &decoded}
+		return nil
+	case "agentMessage":
+		var decoded ThreadListItemAgentMessage
+		_, err = decodeNullableJSONField[AgentMessageDelivery](fields, "delivery", "ThreadListItem.delivery", mode, decodeWireValue[AgentMessageDelivery], &decoded.Delivery)
+		if err != nil {
+			return err
+		}
+		seenID, err := decodeJSONField(fields, "id", "ThreadListItem.id", false, mode, decodeWireValue[string], &decoded.ID)
+		if err != nil {
+			return err
+		}
+		if !seenID {
+			return missingRequiredField("ThreadListItem.id")
+		}
+		_, err = decodeNullableJSONField[MemoryCitation](fields, "memoryCitation", "ThreadListItem.memoryCitation", mode, decodeWireValue[MemoryCitation], &decoded.MemoryCitation)
+		if err != nil {
+			return err
+		}
+		_, err = decodeNullableJSONField[AgentMessageModeration](fields, "moderation", "ThreadListItem.moderation", mode, decodeWireValue[AgentMessageModeration], &decoded.Moderation)
+		if err != nil {
+			return err
+		}
+		_, err = decodeNullableJSONField[MessagePhase](fields, "phase", "ThreadListItem.phase", mode, decodeWireValue[MessagePhase], &decoded.Phase)
+		if err != nil {
+			return err
+		}
+		_, err = decodeNullableJSONField[[]AsyncUserInputQuestion](fields, "questions", "ThreadListItem.questions", mode, wireSliceDecoder(decodeWireValue[AsyncUserInputQuestion]), &decoded.Questions)
+		if err != nil {
+			return err
+		}
+		seenText, err := decodeJSONField(fields, "text", "ThreadListItem.text", false, mode, decodeWireValue[string], &decoded.Text)
+		if err != nil {
+			return err
+		}
+		if !seenText {
+			return missingRequiredField("ThreadListItem.text")
+		}
+		if err := rejectUnexpectedFieldsForMode(fields, "ThreadListItem.agentMessage", mode); err != nil {
+			return err
+		}
+		*value = ThreadListItem{CompletedAtMS: shared.CompletedAtMS, StartedAtMS: shared.StartedAtMS, kind: ThreadListItemKindAgentMessage, variantAgentMessage: &decoded}
+		return nil
+	case "functionCallOutput":
+		var decoded ThreadListItemFunctionCallOutput
+		seenID, err := decodeJSONField(fields, "id", "ThreadListItem.id", false, mode, decodeWireValue[string], &decoded.ID)
+		if err != nil {
+			return err
+		}
+		if !seenID {
+			return missingRequiredField("ThreadListItem.id")
+		}
+		seenName, err := decodeJSONField(fields, "name", "ThreadListItem.name", false, mode, decodeWireValue[string], &decoded.Name)
+		if err != nil {
+			return err
+		}
+		if !seenName {
+			return missingRequiredField("ThreadListItem.name")
+		}
+		_, err = decodeNullableJSONField[string](fields, "namespace", "ThreadListItem.namespace", mode, decodeWireValue[string], &decoded.Namespace)
+		if err != nil {
+			return err
+		}
+		seenOutput, err := decodeJSONField(fields, "output", "ThreadListItem.output", false, mode, decodeWireValue[FunctionCallOutputBody], &decoded.Output)
+		if err != nil {
+			return err
+		}
+		if !seenOutput {
+			return missingRequiredField("ThreadListItem.output")
+		}
+		if err := rejectUnexpectedFieldsForMode(fields, "ThreadListItem.functionCallOutput", mode); err != nil {
+			return err
+		}
+		*value = ThreadListItem{CompletedAtMS: shared.CompletedAtMS, StartedAtMS: shared.StartedAtMS, kind: ThreadListItemKindFunctionCallOutput, variantFunctionCallOutput: &decoded}
+		return nil
+	case "plan":
+		var decoded ThreadListItemPlan
+		seenID, err := decodeJSONField(fields, "id", "ThreadListItem.id", false, mode, decodeWireValue[string], &decoded.ID)
+		if err != nil {
+			return err
+		}
+		if !seenID {
+			return missingRequiredField("ThreadListItem.id")
+		}
+		seenText, err := decodeJSONField(fields, "text", "ThreadListItem.text", false, mode, decodeWireValue[string], &decoded.Text)
+		if err != nil {
+			return err
+		}
+		if !seenText {
+			return missingRequiredField("ThreadListItem.text")
+		}
+		if err := rejectUnexpectedFieldsForMode(fields, "ThreadListItem.plan", mode); err != nil {
+			return err
+		}
+		*value = ThreadListItem{CompletedAtMS: shared.CompletedAtMS, StartedAtMS: shared.StartedAtMS, kind: ThreadListItemKindPlan, variantPlan: &decoded}
+		return nil
+	case "reasoning":
+		var decoded ThreadListItemReasoning
+		_, err = decodeJSONField(fields, "content", "ThreadListItem.content", false, mode, wirePointerDecoder(wireSliceDecoder(decodeWireValue[string])), &decoded.Content)
+		if err != nil {
+			return err
+		}
+		seenID, err := decodeJSONField(fields, "id", "ThreadListItem.id", false, mode, decodeWireValue[string], &decoded.ID)
+		if err != nil {
+			return err
+		}
+		if !seenID {
+			return missingRequiredField("ThreadListItem.id")
+		}
+		_, err = decodeJSONField(fields, "summary", "ThreadListItem.summary", false, mode, wirePointerDecoder(wireSliceDecoder(decodeWireValue[string])), &decoded.Summary)
+		if err != nil {
+			return err
+		}
+		if err := rejectUnexpectedFieldsForMode(fields, "ThreadListItem.reasoning", mode); err != nil {
+			return err
+		}
+		*value = ThreadListItem{CompletedAtMS: shared.CompletedAtMS, StartedAtMS: shared.StartedAtMS, kind: ThreadListItemKindReasoning, variantReasoning: &decoded}
+		return nil
+	case "commandExecution":
+		var decoded ThreadListItemCommandExecution
+		_, err = decodeNullableJSONField[string](fields, "aggregatedOutput", "ThreadListItem.aggregatedOutput", mode, decodeWireValue[string], &decoded.AggregatedOutput)
+		if err != nil {
+			return err
+		}
+		seenCommand, err := decodeJSONField(fields, "command", "ThreadListItem.command", false, mode, decodeWireValue[string], &decoded.Command)
+		if err != nil {
+			return err
+		}
+		if !seenCommand {
+			return missingRequiredField("ThreadListItem.command")
+		}
+		seenCommandActions, err := decodeJSONField(fields, "commandActions", "ThreadListItem.commandActions", false, mode, wireSliceDecoder(decodeWireValue[CommandAction]), &decoded.CommandActions)
+		if err != nil {
+			return err
+		}
+		if !seenCommandActions {
+			return missingRequiredField("ThreadListItem.commandActions")
+		}
+		seenCWD, err := decodeJSONField(fields, "cwd", "ThreadListItem.cwd", false, mode, decodeWireValue[string], &decoded.CWD)
+		if err != nil {
+			return err
+		}
+		if !seenCWD {
+			return missingRequiredField("ThreadListItem.cwd")
+		}
+		_, err = decodeNullableJSONField[int64](fields, "durationMs", "ThreadListItem.durationMs", mode, decodeWireValue[int64], &decoded.DurationMS)
+		if err != nil {
+			return err
+		}
+		_, err = decodeNullableJSONField[int32](fields, "exitCode", "ThreadListItem.exitCode", mode, decodeWireValue[int32], &decoded.ExitCode)
+		if err != nil {
+			return err
+		}
+		seenID, err := decodeJSONField(fields, "id", "ThreadListItem.id", false, mode, decodeWireValue[string], &decoded.ID)
+		if err != nil {
+			return err
+		}
+		if !seenID {
+			return missingRequiredField("ThreadListItem.id")
+		}
+		_, err = decodeNullableJSONField[string](fields, "pluginId", "ThreadListItem.pluginId", mode, decodeWireValue[string], &decoded.PluginID)
+		if err != nil {
+			return err
+		}
+		_, err = decodeNullableJSONField[string](fields, "processId", "ThreadListItem.processId", mode, decodeWireValue[string], &decoded.ProcessID)
+		if err != nil {
+			return err
+		}
+		_, err = decodeNullableJSONField[string](fields, "scriptPath", "ThreadListItem.scriptPath", mode, decodeWireValue[string], &decoded.ScriptPath)
+		if err != nil {
+			return err
+		}
+		_, err = decodeJSONField(fields, "source", "ThreadListItem.source", false, mode, wirePointerDecoder(decodeWireValue[CommandExecutionSource]), &decoded.Source)
+		if err != nil {
+			return err
+		}
+		seenStatus, err := decodeJSONField(fields, "status", "ThreadListItem.status", false, mode, decodeWireValue[CommandExecutionStatus], &decoded.Status)
+		if err != nil {
+			return err
+		}
+		if !seenStatus {
+			return missingRequiredField("ThreadListItem.status")
+		}
+		if err := rejectUnexpectedFieldsForMode(fields, "ThreadListItem.commandExecution", mode); err != nil {
+			return err
+		}
+		*value = ThreadListItem{CompletedAtMS: shared.CompletedAtMS, StartedAtMS: shared.StartedAtMS, kind: ThreadListItemKindCommandExecution, variantCommandExecution: &decoded}
+		return nil
+	case "fileChange":
+		var decoded ThreadListItemFileChange
+		seenChanges, err := decodeJSONField(fields, "changes", "ThreadListItem.changes", false, mode, wireSliceDecoder(decodeWireValue[FileUpdateChange]), &decoded.Changes)
+		if err != nil {
+			return err
+		}
+		if !seenChanges {
+			return missingRequiredField("ThreadListItem.changes")
+		}
+		seenID, err := decodeJSONField(fields, "id", "ThreadListItem.id", false, mode, decodeWireValue[string], &decoded.ID)
+		if err != nil {
+			return err
+		}
+		if !seenID {
+			return missingRequiredField("ThreadListItem.id")
+		}
+		seenStatus, err := decodeJSONField(fields, "status", "ThreadListItem.status", false, mode, decodeWireValue[PatchApplyStatus], &decoded.Status)
+		if err != nil {
+			return err
+		}
+		if !seenStatus {
+			return missingRequiredField("ThreadListItem.status")
+		}
+		if err := rejectUnexpectedFieldsForMode(fields, "ThreadListItem.fileChange", mode); err != nil {
+			return err
+		}
+		*value = ThreadListItem{CompletedAtMS: shared.CompletedAtMS, StartedAtMS: shared.StartedAtMS, kind: ThreadListItemKindFileChange, variantFileChange: &decoded}
+		return nil
+	case "mcpToolCall":
+		var decoded ThreadListItemMCPToolCall
+		_, err = decodeNullableJSONField[McpToolCallAppContext](fields, "appContext", "ThreadListItem.appContext", mode, decodeWireValue[McpToolCallAppContext], &decoded.AppContext)
+		if err != nil {
+			return err
+		}
+		seenArguments, err := decodeJSONValueField(fields, "arguments", "ThreadListItem.arguments", &decoded.Arguments)
+		if err != nil {
+			return err
+		}
+		if !seenArguments {
+			return missingRequiredField("ThreadListItem.arguments")
+		}
+		_, err = decodeNullableJSONField[int64](fields, "durationMs", "ThreadListItem.durationMs", mode, decodeWireValue[int64], &decoded.DurationMS)
+		if err != nil {
+			return err
+		}
+		_, err = decodeNullableJSONField[string](fields, "environmentId", "ThreadListItem.environmentId", mode, decodeWireValue[string], &decoded.EnvironmentID)
+		if err != nil {
+			return err
+		}
+		_, err = decodeNullableJSONField[McpToolCallError](fields, "error", "ThreadListItem.error", mode, decodeWireValue[McpToolCallError], &decoded.Error)
+		if err != nil {
+			return err
+		}
+		seenID, err := decodeJSONField(fields, "id", "ThreadListItem.id", false, mode, decodeWireValue[string], &decoded.ID)
+		if err != nil {
+			return err
+		}
+		if !seenID {
+			return missingRequiredField("ThreadListItem.id")
+		}
+		_, err = decodeNullableJSONField[string](fields, "mcpAppResourceUri", "ThreadListItem.mcpAppResourceUri", mode, decodeWireValue[string], &decoded.MCPAppResourceURI)
+		if err != nil {
+			return err
+		}
+		_, err = decodeNullableJSONField[McpAppUi](fields, "mcpAppUi", "ThreadListItem.mcpAppUi", mode, decodeWireValue[McpAppUi], &decoded.MCPAppUI)
+		if err != nil {
+			return err
+		}
+		_, err = decodeNullableJSONField[string](fields, "pluginId", "ThreadListItem.pluginId", mode, decodeWireValue[string], &decoded.PluginID)
+		if err != nil {
+			return err
+		}
+		_, err = decodeNullableJSONField[bool](fields, "readOnlyHint", "ThreadListItem.readOnlyHint", mode, decodeWireValue[bool], &decoded.ReadOnlyHint)
+		if err != nil {
+			return err
+		}
+		_, err = decodeNullableJSONField[McpToolCallResult](fields, "result", "ThreadListItem.result", mode, decodeWireValue[McpToolCallResult], &decoded.Result)
+		if err != nil {
+			return err
+		}
+		seenServer, err := decodeJSONField(fields, "server", "ThreadListItem.server", false, mode, decodeWireValue[string], &decoded.Server)
+		if err != nil {
+			return err
+		}
+		if !seenServer {
+			return missingRequiredField("ThreadListItem.server")
+		}
+		seenStatus, err := decodeJSONField(fields, "status", "ThreadListItem.status", false, mode, decodeWireValue[McpToolCallStatus], &decoded.Status)
+		if err != nil {
+			return err
+		}
+		if !seenStatus {
+			return missingRequiredField("ThreadListItem.status")
+		}
+		seenTool, err := decodeJSONField(fields, "tool", "ThreadListItem.tool", false, mode, decodeWireValue[string], &decoded.Tool)
+		if err != nil {
+			return err
+		}
+		if !seenTool {
+			return missingRequiredField("ThreadListItem.tool")
+		}
+		if err := rejectUnexpectedFieldsForMode(fields, "ThreadListItem.mcpToolCall", mode); err != nil {
+			return err
+		}
+		*value = ThreadListItem{CompletedAtMS: shared.CompletedAtMS, StartedAtMS: shared.StartedAtMS, kind: ThreadListItemKindMCPToolCall, variantMCPToolCall: &decoded}
+		return nil
+	case "dynamicToolCall":
+		var decoded ThreadListItemDynamicToolCall
+		seenArguments, err := decodeJSONValueField(fields, "arguments", "ThreadListItem.arguments", &decoded.Arguments)
+		if err != nil {
+			return err
+		}
+		if !seenArguments {
+			return missingRequiredField("ThreadListItem.arguments")
+		}
+		_, err = decodeNullableJSONField[[]DynamicToolCallOutputContentItem](fields, "contentItems", "ThreadListItem.contentItems", mode, wireSliceDecoder(decodeWireValue[DynamicToolCallOutputContentItem]), &decoded.ContentItems)
+		if err != nil {
+			return err
+		}
+		_, err = decodeNullableJSONField[int64](fields, "durationMs", "ThreadListItem.durationMs", mode, decodeWireValue[int64], &decoded.DurationMS)
+		if err != nil {
+			return err
+		}
+		seenID, err := decodeJSONField(fields, "id", "ThreadListItem.id", false, mode, decodeWireValue[string], &decoded.ID)
+		if err != nil {
+			return err
+		}
+		if !seenID {
+			return missingRequiredField("ThreadListItem.id")
+		}
+		_, err = decodeNullableJSONField[string](fields, "namespace", "ThreadListItem.namespace", mode, decodeWireValue[string], &decoded.Namespace)
+		if err != nil {
+			return err
+		}
+		seenStatus, err := decodeJSONField(fields, "status", "ThreadListItem.status", false, mode, decodeWireValue[DynamicToolCallStatus], &decoded.Status)
+		if err != nil {
+			return err
+		}
+		if !seenStatus {
+			return missingRequiredField("ThreadListItem.status")
+		}
+		_, err = decodeNullableJSONField[bool](fields, "success", "ThreadListItem.success", mode, decodeWireValue[bool], &decoded.Success)
+		if err != nil {
+			return err
+		}
+		seenTool, err := decodeJSONField(fields, "tool", "ThreadListItem.tool", false, mode, decodeWireValue[string], &decoded.Tool)
+		if err != nil {
+			return err
+		}
+		if !seenTool {
+			return missingRequiredField("ThreadListItem.tool")
+		}
+		if err := rejectUnexpectedFieldsForMode(fields, "ThreadListItem.dynamicToolCall", mode); err != nil {
+			return err
+		}
+		*value = ThreadListItem{CompletedAtMS: shared.CompletedAtMS, StartedAtMS: shared.StartedAtMS, kind: ThreadListItemKindDynamicToolCall, variantDynamicToolCall: &decoded}
+		return nil
+	case "collabAgentToolCall":
+		var decoded ThreadListItemCollabAgentToolCall
+		seenAgentsStates, err := decodeJSONField(fields, "agentsStates", "ThreadListItem.agentsStates", false, mode, wireMapDecoder(decodeWireValue[CollabAgentState]), &decoded.AgentsStates)
+		if err != nil {
+			return err
+		}
+		if !seenAgentsStates {
+			return missingRequiredField("ThreadListItem.agentsStates")
+		}
+		seenID, err := decodeJSONField(fields, "id", "ThreadListItem.id", false, mode, decodeWireValue[string], &decoded.ID)
+		if err != nil {
+			return err
+		}
+		if !seenID {
+			return missingRequiredField("ThreadListItem.id")
+		}
+		_, err = decodeNullableJSONField[string](fields, "model", "ThreadListItem.model", mode, decodeWireValue[string], &decoded.Model)
+		if err != nil {
+			return err
+		}
+		_, err = decodeNullableJSONField[string](fields, "prompt", "ThreadListItem.prompt", mode, decodeWireValue[string], &decoded.Prompt)
+		if err != nil {
+			return err
+		}
+		_, err = decodeNullableJSONField[ReasoningEffort](fields, "reasoningEffort", "ThreadListItem.reasoningEffort", mode, decodeWireValue[ReasoningEffort], &decoded.ReasoningEffort)
+		if err != nil {
+			return err
+		}
+		seenReceiverThreadIDs, err := decodeJSONField(fields, "receiverThreadIds", "ThreadListItem.receiverThreadIds", false, mode, wireSliceDecoder(decodeWireValue[string]), &decoded.ReceiverThreadIDs)
+		if err != nil {
+			return err
+		}
+		if !seenReceiverThreadIDs {
+			return missingRequiredField("ThreadListItem.receiverThreadIds")
+		}
+		seenSenderThreadID, err := decodeJSONField(fields, "senderThreadId", "ThreadListItem.senderThreadId", false, mode, decodeWireValue[string], &decoded.SenderThreadID)
+		if err != nil {
+			return err
+		}
+		if !seenSenderThreadID {
+			return missingRequiredField("ThreadListItem.senderThreadId")
+		}
+		seenStatus, err := decodeJSONField(fields, "status", "ThreadListItem.status", false, mode, decodeWireValue[CollabAgentToolCallStatus], &decoded.Status)
+		if err != nil {
+			return err
+		}
+		if !seenStatus {
+			return missingRequiredField("ThreadListItem.status")
+		}
+		seenTool, err := decodeJSONField(fields, "tool", "ThreadListItem.tool", false, mode, decodeWireValue[CollabAgentTool], &decoded.Tool)
+		if err != nil {
+			return err
+		}
+		if !seenTool {
+			return missingRequiredField("ThreadListItem.tool")
+		}
+		if err := rejectUnexpectedFieldsForMode(fields, "ThreadListItem.collabAgentToolCall", mode); err != nil {
+			return err
+		}
+		*value = ThreadListItem{CompletedAtMS: shared.CompletedAtMS, StartedAtMS: shared.StartedAtMS, kind: ThreadListItemKindCollabAgentToolCall, variantCollabAgentToolCall: &decoded}
+		return nil
+	case "subAgentActivity":
+		var decoded ThreadListItemSubAgentActivity
+		seenAgentPath, err := decodeJSONField(fields, "agentPath", "ThreadListItem.agentPath", false, mode, decodeWireValue[string], &decoded.AgentPath)
+		if err != nil {
+			return err
+		}
+		if !seenAgentPath {
+			return missingRequiredField("ThreadListItem.agentPath")
+		}
+		seenAgentThreadID, err := decodeJSONField(fields, "agentThreadId", "ThreadListItem.agentThreadId", false, mode, decodeWireValue[string], &decoded.AgentThreadID)
+		if err != nil {
+			return err
+		}
+		if !seenAgentThreadID {
+			return missingRequiredField("ThreadListItem.agentThreadId")
+		}
+		seenID, err := decodeJSONField(fields, "id", "ThreadListItem.id", false, mode, decodeWireValue[string], &decoded.ID)
+		if err != nil {
+			return err
+		}
+		if !seenID {
+			return missingRequiredField("ThreadListItem.id")
+		}
+		seenKind, err := decodeJSONField(fields, "kind", "ThreadListItem.kind", false, mode, decodeWireValue[SubAgentActivityKind], &decoded.Kind)
+		if err != nil {
+			return err
+		}
+		if !seenKind {
+			return missingRequiredField("ThreadListItem.kind")
+		}
+		_, err = decodeNullableJSONField[string](fields, "model", "ThreadListItem.model", mode, decodeWireValue[string], &decoded.Model)
+		if err != nil {
+			return err
+		}
+		_, err = decodeNullableJSONField[ReasoningEffort](fields, "reasoningEffort", "ThreadListItem.reasoningEffort", mode, decodeWireValue[ReasoningEffort], &decoded.ReasoningEffort)
+		if err != nil {
+			return err
+		}
+		if err := rejectUnexpectedFieldsForMode(fields, "ThreadListItem.subAgentActivity", mode); err != nil {
+			return err
+		}
+		*value = ThreadListItem{CompletedAtMS: shared.CompletedAtMS, StartedAtMS: shared.StartedAtMS, kind: ThreadListItemKindSubAgentActivity, variantSubAgentActivity: &decoded}
+		return nil
+	case "webSearch":
+		var decoded ThreadListItemWebSearch
+		_, err = decodeNullableJSONField[WebSearchAction](fields, "action", "ThreadListItem.action", mode, decodeWireValue[WebSearchAction], &decoded.Action)
+		if err != nil {
+			return err
+		}
+		seenID, err := decodeJSONField(fields, "id", "ThreadListItem.id", false, mode, decodeWireValue[string], &decoded.ID)
+		if err != nil {
+			return err
+		}
+		if !seenID {
+			return missingRequiredField("ThreadListItem.id")
+		}
+		seenQuery, err := decodeJSONField(fields, "query", "ThreadListItem.query", false, mode, decodeWireValue[string], &decoded.Query)
+		if err != nil {
+			return err
+		}
+		if !seenQuery {
+			return missingRequiredField("ThreadListItem.query")
+		}
+		_, err = decodeNullableJSONField[[]JSONValue](fields, "results", "ThreadListItem.results", mode, wireSliceDecoder(decodeWireValue[JSONValue]), &decoded.Results)
+		if err != nil {
+			return err
+		}
+		if err := rejectUnexpectedFieldsForMode(fields, "ThreadListItem.webSearch", mode); err != nil {
+			return err
+		}
+		*value = ThreadListItem{CompletedAtMS: shared.CompletedAtMS, StartedAtMS: shared.StartedAtMS, kind: ThreadListItemKindWebSearch, variantWebSearch: &decoded}
+		return nil
+	case "imageView":
+		var decoded ThreadListItemImageView
+		seenID, err := decodeJSONField(fields, "id", "ThreadListItem.id", false, mode, decodeWireValue[string], &decoded.ID)
+		if err != nil {
+			return err
+		}
+		if !seenID {
+			return missingRequiredField("ThreadListItem.id")
+		}
+		seenPath, err := decodeJSONField(fields, "path", "ThreadListItem.path", false, mode, decodeWireValue[string], &decoded.Path)
+		if err != nil {
+			return err
+		}
+		if !seenPath {
+			return missingRequiredField("ThreadListItem.path")
+		}
+		if err := rejectUnexpectedFieldsForMode(fields, "ThreadListItem.imageView", mode); err != nil {
+			return err
+		}
+		*value = ThreadListItem{CompletedAtMS: shared.CompletedAtMS, StartedAtMS: shared.StartedAtMS, kind: ThreadListItemKindImageView, variantImageView: &decoded}
+		return nil
+	case "sleep":
+		var decoded ThreadListItemSleep
+		seenDurationMS, err := decodeJSONField(fields, "durationMs", "ThreadListItem.durationMs", false, mode, decodeWireValue[uint64], &decoded.DurationMS)
+		if err != nil {
+			return err
+		}
+		if !seenDurationMS {
+			return missingRequiredField("ThreadListItem.durationMs")
+		}
+		seenID, err := decodeJSONField(fields, "id", "ThreadListItem.id", false, mode, decodeWireValue[string], &decoded.ID)
+		if err != nil {
+			return err
+		}
+		if !seenID {
+			return missingRequiredField("ThreadListItem.id")
+		}
+		if err := rejectUnexpectedFieldsForMode(fields, "ThreadListItem.sleep", mode); err != nil {
+			return err
+		}
+		*value = ThreadListItem{CompletedAtMS: shared.CompletedAtMS, StartedAtMS: shared.StartedAtMS, kind: ThreadListItemKindSleep, variantSleep: &decoded}
+		return nil
+	case "imageGeneration":
+		var decoded ThreadListItemImageGeneration
+		if err := validateThreadListItemImageGenerationAnyOf(fields, mode); err != nil {
+			return err
+		}
+		_, err = decodeOptionalJSONValueField(fields, "failure", "ThreadListItem.failure", &decoded.Failure)
+		if err != nil {
+			return err
+		}
+		_, err = decodeOptionalJSONValueField(fields, "fileId", "ThreadListItem.fileId", &decoded.FileID)
+		if err != nil {
+			return err
+		}
+		_, err = decodeOptionalJSONValueField(fields, "generationId", "ThreadListItem.generationId", &decoded.GenerationID)
+		if err != nil {
+			return err
+		}
+		seenID, err := decodeJSONField(fields, "id", "ThreadListItem.id", false, mode, decodeWireValue[string], &decoded.ID)
+		if err != nil {
+			return err
+		}
+		if !seenID {
+			return missingRequiredField("ThreadListItem.id")
+		}
+		_, err = decodeJSONField(fields, "imageMetadata", "ThreadListItem.imageMetadata", false, mode, wirePointerDecoder(wireMapDecoder(decodeWireValue[JSONValue])), &decoded.ImageMetadata)
+		if err != nil {
+			return err
+		}
+		_, err = decodeOptionalJSONValueField(fields, "imageRef", "ThreadListItem.imageRef", &decoded.ImageRef)
+		if err != nil {
+			return err
+		}
+		_, err = decodeJSONField(fields, "inputImages", "ThreadListItem.inputImages", false, mode, wirePointerDecoder(wireSliceDecoder(decodeWireValue[ImageGenerationInputImage])), &decoded.InputImages)
+		if err != nil {
+			return err
+		}
+		_, err = decodeOptionalJSONValueField(fields, "result", "ThreadListItem.result", &decoded.Result)
+		if err != nil {
+			return err
+		}
+		_, err = decodeNullableJSONField[string](fields, "revisedPrompt", "ThreadListItem.revisedPrompt", mode, decodeWireValue[string], &decoded.RevisedPrompt)
+		if err != nil {
+			return err
+		}
+		_, err = decodeNullableJSONField[string](fields, "savedPath", "ThreadListItem.savedPath", mode, decodeWireValue[string], &decoded.SavedPath)
+		if err != nil {
+			return err
+		}
+		seenStatus, err := decodeJSONField(fields, "status", "ThreadListItem.status", false, mode, decodeWireValue[string], &decoded.Status)
+		if err != nil {
+			return err
+		}
+		if !seenStatus {
+			return missingRequiredField("ThreadListItem.status")
+		}
+		_, err = decodeNullableJSONField[bool](fields, "transparentBackground", "ThreadListItem.transparentBackground", mode, decodeWireValue[bool], &decoded.TransparentBackground)
+		if err != nil {
+			return err
+		}
+		if err := rejectUnexpectedFieldsForMode(fields, "ThreadListItem.imageGeneration", mode); err != nil {
+			return err
+		}
+		*value = ThreadListItem{CompletedAtMS: shared.CompletedAtMS, StartedAtMS: shared.StartedAtMS, kind: ThreadListItemKindImageGeneration, variantImageGeneration: &decoded}
+		return nil
+	case "enteredReviewMode":
+		var decoded ThreadListItemEnteredReviewMode
+		seenID, err := decodeJSONField(fields, "id", "ThreadListItem.id", false, mode, decodeWireValue[string], &decoded.ID)
+		if err != nil {
+			return err
+		}
+		if !seenID {
+			return missingRequiredField("ThreadListItem.id")
+		}
+		seenReview, err := decodeJSONField(fields, "review", "ThreadListItem.review", false, mode, decodeWireValue[string], &decoded.Review)
+		if err != nil {
+			return err
+		}
+		if !seenReview {
+			return missingRequiredField("ThreadListItem.review")
+		}
+		if err := rejectUnexpectedFieldsForMode(fields, "ThreadListItem.enteredReviewMode", mode); err != nil {
+			return err
+		}
+		*value = ThreadListItem{CompletedAtMS: shared.CompletedAtMS, StartedAtMS: shared.StartedAtMS, kind: ThreadListItemKindEnteredReviewMode, variantEnteredReviewMode: &decoded}
+		return nil
+	case "exitedReviewMode":
+		var decoded ThreadListItemExitedReviewMode
+		seenID, err := decodeJSONField(fields, "id", "ThreadListItem.id", false, mode, decodeWireValue[string], &decoded.ID)
+		if err != nil {
+			return err
+		}
+		if !seenID {
+			return missingRequiredField("ThreadListItem.id")
+		}
+		seenReview, err := decodeJSONField(fields, "review", "ThreadListItem.review", false, mode, decodeWireValue[string], &decoded.Review)
+		if err != nil {
+			return err
+		}
+		if !seenReview {
+			return missingRequiredField("ThreadListItem.review")
+		}
+		if err := rejectUnexpectedFieldsForMode(fields, "ThreadListItem.exitedReviewMode", mode); err != nil {
+			return err
+		}
+		*value = ThreadListItem{CompletedAtMS: shared.CompletedAtMS, StartedAtMS: shared.StartedAtMS, kind: ThreadListItemKindExitedReviewMode, variantExitedReviewMode: &decoded}
+		return nil
+	case "contextCompaction":
+		var decoded ThreadListItemContextCompaction
+		seenID, err := decodeJSONField(fields, "id", "ThreadListItem.id", false, mode, decodeWireValue[string], &decoded.ID)
+		if err != nil {
+			return err
+		}
+		if !seenID {
+			return missingRequiredField("ThreadListItem.id")
+		}
+		if err := rejectUnexpectedFieldsForMode(fields, "ThreadListItem.contextCompaction", mode); err != nil {
+			return err
+		}
+		*value = ThreadListItem{CompletedAtMS: shared.CompletedAtMS, StartedAtMS: shared.StartedAtMS, kind: ThreadListItemKindContextCompaction, variantContextCompaction: &decoded}
+		return nil
+	default:
+		return unknownUnionVariant("ThreadListItem", "type", variant)
+	}
+}
+
 type ThreadPredictionResultKind string
 
 const (
@@ -68781,6 +73868,1630 @@ func (value *ThreadTimelineEntry) unmarshalJSON(data []byte, mode wireDecodeMode
 	}
 }
 
+type ThreadTurnAgentActivityKind string
+
+const (
+	ThreadTurnAgentActivityKindLifecycle     ThreadTurnAgentActivityKind = "lifecycle"
+	ThreadTurnAgentActivityKindCollaboration ThreadTurnAgentActivityKind = "collaboration"
+	ThreadTurnAgentActivityKindParticipant   ThreadTurnAgentActivityKind = "participant"
+)
+
+type ThreadTurnAgentActivity struct {
+	kind                 ThreadTurnAgentActivityKind
+	variantLifecycle     *ThreadTurnAgentActivityLifecycle
+	variantCollaboration *ThreadTurnAgentActivityCollaboration
+	variantParticipant   *ThreadTurnAgentActivityParticipant
+}
+
+type ThreadTurnAgentActivityLifecycle struct {
+	AgentPath     string               `json:"agentPath"`
+	AgentThreadID string               `json:"agentThreadId"`
+	Kind          SubAgentActivityKind `json:"kind"`
+	Model         *Nullable[string]    `json:"model,omitempty"`
+}
+
+type ThreadTurnAgentActivityCollaboration struct {
+	AssignmentPreview         *Nullable[string]         `json:"assignmentPreview,omitempty"`
+	AssignmentPreviewDeferred *bool                     `json:"assignmentPreviewDeferred,omitempty"`
+	Model                     *Nullable[string]         `json:"model,omitempty"`
+	SenderThreadID            string                    `json:"senderThreadId"`
+	Status                    CollabAgentToolCallStatus `json:"status"`
+	Tool                      CollabAgentTool           `json:"tool"`
+}
+
+type ThreadTurnAgentActivityParticipant struct {
+	ReceiverIndex *Nullable[uint32]            `json:"receiverIndex,omitempty"`
+	Status        *Nullable[CollabAgentStatus] `json:"status,omitempty"`
+	ThreadID      string                       `json:"threadId"`
+}
+
+func NewThreadTurnAgentActivityLifecycle(payload ThreadTurnAgentActivityLifecycle) ThreadTurnAgentActivity {
+	return ThreadTurnAgentActivity{kind: ThreadTurnAgentActivityKindLifecycle, variantLifecycle: &payload}
+}
+
+func NewThreadTurnAgentActivityCollaboration(payload ThreadTurnAgentActivityCollaboration) ThreadTurnAgentActivity {
+	return ThreadTurnAgentActivity{kind: ThreadTurnAgentActivityKindCollaboration, variantCollaboration: &payload}
+}
+
+func NewThreadTurnAgentActivityParticipant(payload ThreadTurnAgentActivityParticipant) ThreadTurnAgentActivity {
+	return ThreadTurnAgentActivity{kind: ThreadTurnAgentActivityKindParticipant, variantParticipant: &payload}
+}
+
+func (value ThreadTurnAgentActivity) Kind() ThreadTurnAgentActivityKind {
+	return value.kind
+}
+
+func (value ThreadTurnAgentActivity) IsValid() bool {
+	switch value.kind {
+	case ThreadTurnAgentActivityKindLifecycle:
+		return value.variantLifecycle != nil
+	case ThreadTurnAgentActivityKindCollaboration:
+		return value.variantCollaboration != nil
+	case ThreadTurnAgentActivityKindParticipant:
+		return value.variantParticipant != nil
+	default:
+		return false
+	}
+}
+
+func (value ThreadTurnAgentActivity) AsLifecycle() (ThreadTurnAgentActivityLifecycle, bool) {
+	if value.kind != ThreadTurnAgentActivityKindLifecycle || value.variantLifecycle == nil {
+		return ThreadTurnAgentActivityLifecycle{}, false
+	}
+	return *value.variantLifecycle, true
+}
+
+func (value ThreadTurnAgentActivity) AsCollaboration() (ThreadTurnAgentActivityCollaboration, bool) {
+	if value.kind != ThreadTurnAgentActivityKindCollaboration || value.variantCollaboration == nil {
+		return ThreadTurnAgentActivityCollaboration{}, false
+	}
+	return *value.variantCollaboration, true
+}
+
+func (value ThreadTurnAgentActivity) AsParticipant() (ThreadTurnAgentActivityParticipant, bool) {
+	if value.kind != ThreadTurnAgentActivityKindParticipant || value.variantParticipant == nil {
+		return ThreadTurnAgentActivityParticipant{}, false
+	}
+	return *value.variantParticipant, true
+}
+
+func (value ThreadTurnAgentActivity) MarshalJSON() ([]byte, error) {
+	switch value.kind {
+	case ThreadTurnAgentActivityKindLifecycle:
+		if value.variantLifecycle == nil {
+			return nil, invalidUnionVariant("ThreadTurnAgentActivity", "lifecycle")
+		}
+		return json.Marshal(struct {
+			AgentPath     string               `json:"agentPath"`
+			AgentThreadID string               `json:"agentThreadId"`
+			Kind          SubAgentActivityKind `json:"kind"`
+			Model         *Nullable[string]    `json:"model,omitempty"`
+			Type          string               `json:"type"`
+		}{
+			AgentPath:     value.variantLifecycle.AgentPath,
+			AgentThreadID: value.variantLifecycle.AgentThreadID,
+			Kind:          value.variantLifecycle.Kind,
+			Model:         value.variantLifecycle.Model,
+			Type:          "lifecycle",
+		})
+	case ThreadTurnAgentActivityKindCollaboration:
+		if value.variantCollaboration == nil {
+			return nil, invalidUnionVariant("ThreadTurnAgentActivity", "collaboration")
+		}
+		return json.Marshal(struct {
+			AssignmentPreview         *Nullable[string]         `json:"assignmentPreview,omitempty"`
+			AssignmentPreviewDeferred *bool                     `json:"assignmentPreviewDeferred,omitempty"`
+			Model                     *Nullable[string]         `json:"model,omitempty"`
+			SenderThreadID            string                    `json:"senderThreadId"`
+			Status                    CollabAgentToolCallStatus `json:"status"`
+			Tool                      CollabAgentTool           `json:"tool"`
+			Type                      string                    `json:"type"`
+		}{
+			AssignmentPreview:         value.variantCollaboration.AssignmentPreview,
+			AssignmentPreviewDeferred: value.variantCollaboration.AssignmentPreviewDeferred,
+			Model:                     value.variantCollaboration.Model,
+			SenderThreadID:            value.variantCollaboration.SenderThreadID,
+			Status:                    value.variantCollaboration.Status,
+			Tool:                      value.variantCollaboration.Tool,
+			Type:                      "collaboration",
+		})
+	case ThreadTurnAgentActivityKindParticipant:
+		if value.variantParticipant == nil {
+			return nil, invalidUnionVariant("ThreadTurnAgentActivity", "participant")
+		}
+		return json.Marshal(struct {
+			ReceiverIndex *Nullable[uint32]            `json:"receiverIndex,omitempty"`
+			Status        *Nullable[CollabAgentStatus] `json:"status,omitempty"`
+			ThreadID      string                       `json:"threadId"`
+			Type          string                       `json:"type"`
+		}{
+			ReceiverIndex: value.variantParticipant.ReceiverIndex,
+			Status:        value.variantParticipant.Status,
+			ThreadID:      value.variantParticipant.ThreadID,
+			Type:          "participant",
+		})
+	default:
+		return nil, invalidUnionValue("ThreadTurnAgentActivity")
+	}
+}
+
+func (value *ThreadTurnAgentActivity) UnmarshalJSON(data []byte) error {
+	return value.unmarshalJSON(data, wireDecodeClosed)
+}
+
+func (value *ThreadTurnAgentActivity) unmarshalJSON(data []byte, mode wireDecodeMode) error {
+	fields, err := decodeObjectFields(data, "ThreadTurnAgentActivity")
+	if err != nil {
+		return err
+	}
+	variant, err := decodeTaggedUnionDiscriminator(fields, "type", "ThreadTurnAgentActivity")
+	if err != nil {
+		return err
+	}
+	switch variant {
+	case "lifecycle":
+		var decoded ThreadTurnAgentActivityLifecycle
+		seenAgentPath, err := decodeJSONField(fields, "agentPath", "ThreadTurnAgentActivity.agentPath", false, mode, decodeWireValue[string], &decoded.AgentPath)
+		if err != nil {
+			return err
+		}
+		if !seenAgentPath {
+			return missingRequiredField("ThreadTurnAgentActivity.agentPath")
+		}
+		seenAgentThreadID, err := decodeJSONField(fields, "agentThreadId", "ThreadTurnAgentActivity.agentThreadId", false, mode, decodeWireValue[string], &decoded.AgentThreadID)
+		if err != nil {
+			return err
+		}
+		if !seenAgentThreadID {
+			return missingRequiredField("ThreadTurnAgentActivity.agentThreadId")
+		}
+		seenKind, err := decodeJSONField(fields, "kind", "ThreadTurnAgentActivity.kind", false, mode, decodeWireValue[SubAgentActivityKind], &decoded.Kind)
+		if err != nil {
+			return err
+		}
+		if !seenKind {
+			return missingRequiredField("ThreadTurnAgentActivity.kind")
+		}
+		_, err = decodeNullableJSONField[string](fields, "model", "ThreadTurnAgentActivity.model", mode, decodeWireValue[string], &decoded.Model)
+		if err != nil {
+			return err
+		}
+		if err := rejectUnexpectedFieldsForMode(fields, "ThreadTurnAgentActivity.lifecycle", mode); err != nil {
+			return err
+		}
+		*value = ThreadTurnAgentActivity{kind: ThreadTurnAgentActivityKindLifecycle, variantLifecycle: &decoded}
+		return nil
+	case "collaboration":
+		var decoded ThreadTurnAgentActivityCollaboration
+		_, err = decodeNullableJSONField[string](fields, "assignmentPreview", "ThreadTurnAgentActivity.assignmentPreview", mode, decodeWireValue[string], &decoded.AssignmentPreview)
+		if err != nil {
+			return err
+		}
+		_, err = decodeJSONField(fields, "assignmentPreviewDeferred", "ThreadTurnAgentActivity.assignmentPreviewDeferred", false, mode, wirePointerDecoder(decodeWireValue[bool]), &decoded.AssignmentPreviewDeferred)
+		if err != nil {
+			return err
+		}
+		_, err = decodeNullableJSONField[string](fields, "model", "ThreadTurnAgentActivity.model", mode, decodeWireValue[string], &decoded.Model)
+		if err != nil {
+			return err
+		}
+		seenSenderThreadID, err := decodeJSONField(fields, "senderThreadId", "ThreadTurnAgentActivity.senderThreadId", false, mode, decodeWireValue[string], &decoded.SenderThreadID)
+		if err != nil {
+			return err
+		}
+		if !seenSenderThreadID {
+			return missingRequiredField("ThreadTurnAgentActivity.senderThreadId")
+		}
+		seenStatus, err := decodeJSONField(fields, "status", "ThreadTurnAgentActivity.status", false, mode, decodeWireValue[CollabAgentToolCallStatus], &decoded.Status)
+		if err != nil {
+			return err
+		}
+		if !seenStatus {
+			return missingRequiredField("ThreadTurnAgentActivity.status")
+		}
+		seenTool, err := decodeJSONField(fields, "tool", "ThreadTurnAgentActivity.tool", false, mode, decodeWireValue[CollabAgentTool], &decoded.Tool)
+		if err != nil {
+			return err
+		}
+		if !seenTool {
+			return missingRequiredField("ThreadTurnAgentActivity.tool")
+		}
+		if err := rejectUnexpectedFieldsForMode(fields, "ThreadTurnAgentActivity.collaboration", mode); err != nil {
+			return err
+		}
+		*value = ThreadTurnAgentActivity{kind: ThreadTurnAgentActivityKindCollaboration, variantCollaboration: &decoded}
+		return nil
+	case "participant":
+		var decoded ThreadTurnAgentActivityParticipant
+		_, err = decodeNullableJSONField[uint32](fields, "receiverIndex", "ThreadTurnAgentActivity.receiverIndex", mode, decodeWireValue[uint32], &decoded.ReceiverIndex)
+		if err != nil {
+			return err
+		}
+		_, err = decodeNullableJSONField[CollabAgentStatus](fields, "status", "ThreadTurnAgentActivity.status", mode, decodeWireValue[CollabAgentStatus], &decoded.Status)
+		if err != nil {
+			return err
+		}
+		seenThreadID, err := decodeJSONField(fields, "threadId", "ThreadTurnAgentActivity.threadId", false, mode, decodeWireValue[string], &decoded.ThreadID)
+		if err != nil {
+			return err
+		}
+		if !seenThreadID {
+			return missingRequiredField("ThreadTurnAgentActivity.threadId")
+		}
+		if err := rejectUnexpectedFieldsForMode(fields, "ThreadTurnAgentActivity.participant", mode); err != nil {
+			return err
+		}
+		*value = ThreadTurnAgentActivity{kind: ThreadTurnAgentActivityKindParticipant, variantParticipant: &decoded}
+		return nil
+	default:
+		return unknownUnionVariant("ThreadTurnAgentActivity", "type", variant)
+	}
+}
+
+type ThreadTurnMetadataRecordKind string
+
+const (
+	ThreadTurnMetadataRecordKindFileEdits        ThreadTurnMetadataRecordKind = "fileEdits"
+	ThreadTurnMetadataRecordKindToolCard         ThreadTurnMetadataRecordKind = "toolCard"
+	ThreadTurnMetadataRecordKindMCPToolCall      ThreadTurnMetadataRecordKind = "mcpToolCall"
+	ThreadTurnMetadataRecordKindAgent            ThreadTurnMetadataRecordKind = "agent"
+	ThreadTurnMetadataRecordKindCommand          ThreadTurnMetadataRecordKind = "command"
+	ThreadTurnMetadataRecordKindReasoning        ThreadTurnMetadataRecordKind = "reasoning"
+	ThreadTurnMetadataRecordKindCommentary       ThreadTurnMetadataRecordKind = "commentary"
+	ThreadTurnMetadataRecordKindSteer            ThreadTurnMetadataRecordKind = "steer"
+	ThreadTurnMetadataRecordKindSteerInlineImage ThreadTurnMetadataRecordKind = "steerInlineImage"
+	ThreadTurnMetadataRecordKindAttachment       ThreadTurnMetadataRecordKind = "attachment"
+	ThreadTurnMetadataRecordKindGeneratedImage   ThreadTurnMetadataRecordKind = "generatedImage"
+	ThreadTurnMetadataRecordKindWebSearch        ThreadTurnMetadataRecordKind = "webSearch"
+)
+
+type ThreadTurnMetadataRecord struct {
+	kind                    ThreadTurnMetadataRecordKind
+	variantFileEdits        *ThreadTurnMetadataRecordFileEdits
+	variantToolCard         *ThreadTurnMetadataRecordToolCard
+	variantMCPToolCall      *ThreadTurnMetadataRecordMCPToolCall
+	variantAgent            *ThreadTurnMetadataRecordAgent
+	variantCommand          *ThreadTurnMetadataRecordCommand
+	variantReasoning        *ThreadTurnMetadataRecordReasoning
+	variantCommentary       *ThreadTurnMetadataRecordCommentary
+	variantSteer            *ThreadTurnMetadataRecordSteer
+	variantSteerInlineImage *ThreadTurnMetadataRecordSteerInlineImage
+	variantAttachment       *ThreadTurnMetadataRecordAttachment
+	variantGeneratedImage   *ThreadTurnMetadataRecordGeneratedImage
+	variantWebSearch        *ThreadTurnMetadataRecordWebSearch
+}
+
+type ThreadTurnMetadataRecordFileEdits struct {
+	CWD   *Nullable[string]            `json:"cwd,omitempty"`
+	Files []ThreadTurnMetadataFileEdit `json:"files"`
+}
+
+type ThreadTurnMetadataRecordToolCard struct {
+	Card ThreadTurnToolCard `json:"card"`
+}
+
+type ThreadTurnMetadataRecordMCPToolCall struct {
+	AppContext                    *Nullable[McpToolCallAppContext]      `json:"appContext,omitempty"`
+	Card                          *Nullable[ThreadTurnToolCard]         `json:"card,omitempty"`
+	HasExplicitResourceActivities bool                                  `json:"hasExplicitResourceActivities"`
+	PluginID                      *Nullable[string]                     `json:"pluginId,omitempty"`
+	Providers                     *Nullable[[]ThreadTurnProviderCredit] `json:"providers,omitempty"`
+	RequiresFullItem              *bool                                 `json:"requiresFullItem,omitempty"`
+	ResourceURI                   *Nullable[string]                     `json:"resourceUri,omitempty"`
+	Resources                     []ThreadTurnMetadataExternalResource  `json:"resources"`
+	Server                        string                                `json:"server"`
+	Tool                          string                                `json:"tool"`
+}
+
+type ThreadTurnMetadataRecordAgent struct {
+	Activity ThreadTurnAgentActivity `json:"activity"`
+}
+
+type ThreadTurnMetadataRecordCommand struct{}
+
+type ThreadTurnMetadataRecordReasoning struct{}
+
+type ThreadTurnMetadataRecordCommentary struct{}
+
+type ThreadTurnMetadataRecordSteer struct {
+	ClientID     *Nullable[string] `json:"clientId,omitempty"`
+	ContentIndex uint32            `json:"contentIndex"`
+	Input        UserInput         `json:"input"`
+}
+
+type ThreadTurnMetadataRecordSteerInlineImage struct {
+	ClientID     *Nullable[string] `json:"clientId,omitempty"`
+	ContentIndex uint32            `json:"contentIndex"`
+}
+
+type ThreadTurnMetadataRecordAttachment struct {
+	Path string `json:"path"`
+}
+
+type ThreadTurnMetadataRecordGeneratedImage struct {
+	Failure               *Nullable[ImageGenerationFailure] `json:"failure,omitempty"`
+	FileID                *Nullable[string]                 `json:"fileId,omitempty"`
+	HasPanoramaPrompt     *Nullable[bool]                   `json:"hasPanoramaPrompt,omitempty"`
+	SavedPath             *Nullable[string]                 `json:"savedPath,omitempty"`
+	Status                string                            `json:"status"`
+	TransparentBackground *Nullable[bool]                   `json:"transparentBackground,omitempty"`
+}
+
+type ThreadTurnMetadataRecordWebSearch struct {
+	Links     []ThreadTurnSearchLink `json:"links"`
+	Queries   []string               `json:"queries"`
+	Query     *Nullable[string]      `json:"query,omitempty"`
+	ViewedURL *Nullable[string]      `json:"viewedUrl,omitempty"`
+}
+
+func NewThreadTurnMetadataRecordFileEdits(payload ThreadTurnMetadataRecordFileEdits) ThreadTurnMetadataRecord {
+	return ThreadTurnMetadataRecord{kind: ThreadTurnMetadataRecordKindFileEdits, variantFileEdits: &payload}
+}
+
+func NewThreadTurnMetadataRecordToolCard(payload ThreadTurnMetadataRecordToolCard) ThreadTurnMetadataRecord {
+	return ThreadTurnMetadataRecord{kind: ThreadTurnMetadataRecordKindToolCard, variantToolCard: &payload}
+}
+
+func NewThreadTurnMetadataRecordMCPToolCall(payload ThreadTurnMetadataRecordMCPToolCall) ThreadTurnMetadataRecord {
+	return ThreadTurnMetadataRecord{kind: ThreadTurnMetadataRecordKindMCPToolCall, variantMCPToolCall: &payload}
+}
+
+func NewThreadTurnMetadataRecordAgent(payload ThreadTurnMetadataRecordAgent) ThreadTurnMetadataRecord {
+	return ThreadTurnMetadataRecord{kind: ThreadTurnMetadataRecordKindAgent, variantAgent: &payload}
+}
+
+func NewThreadTurnMetadataRecordCommand() ThreadTurnMetadataRecord {
+	payload := ThreadTurnMetadataRecordCommand{}
+	return ThreadTurnMetadataRecord{kind: ThreadTurnMetadataRecordKindCommand, variantCommand: &payload}
+}
+
+func NewThreadTurnMetadataRecordReasoning() ThreadTurnMetadataRecord {
+	payload := ThreadTurnMetadataRecordReasoning{}
+	return ThreadTurnMetadataRecord{kind: ThreadTurnMetadataRecordKindReasoning, variantReasoning: &payload}
+}
+
+func NewThreadTurnMetadataRecordCommentary() ThreadTurnMetadataRecord {
+	payload := ThreadTurnMetadataRecordCommentary{}
+	return ThreadTurnMetadataRecord{kind: ThreadTurnMetadataRecordKindCommentary, variantCommentary: &payload}
+}
+
+func NewThreadTurnMetadataRecordSteer(payload ThreadTurnMetadataRecordSteer) ThreadTurnMetadataRecord {
+	return ThreadTurnMetadataRecord{kind: ThreadTurnMetadataRecordKindSteer, variantSteer: &payload}
+}
+
+func NewThreadTurnMetadataRecordSteerInlineImage(payload ThreadTurnMetadataRecordSteerInlineImage) ThreadTurnMetadataRecord {
+	return ThreadTurnMetadataRecord{kind: ThreadTurnMetadataRecordKindSteerInlineImage, variantSteerInlineImage: &payload}
+}
+
+func NewThreadTurnMetadataRecordAttachment(payload ThreadTurnMetadataRecordAttachment) ThreadTurnMetadataRecord {
+	return ThreadTurnMetadataRecord{kind: ThreadTurnMetadataRecordKindAttachment, variantAttachment: &payload}
+}
+
+func NewThreadTurnMetadataRecordGeneratedImage(payload ThreadTurnMetadataRecordGeneratedImage) ThreadTurnMetadataRecord {
+	return ThreadTurnMetadataRecord{kind: ThreadTurnMetadataRecordKindGeneratedImage, variantGeneratedImage: &payload}
+}
+
+func NewThreadTurnMetadataRecordWebSearch(payload ThreadTurnMetadataRecordWebSearch) ThreadTurnMetadataRecord {
+	return ThreadTurnMetadataRecord{kind: ThreadTurnMetadataRecordKindWebSearch, variantWebSearch: &payload}
+}
+
+func (value ThreadTurnMetadataRecord) Kind() ThreadTurnMetadataRecordKind {
+	return value.kind
+}
+
+func (value ThreadTurnMetadataRecord) IsValid() bool {
+	switch value.kind {
+	case ThreadTurnMetadataRecordKindFileEdits:
+		return value.variantFileEdits != nil
+	case ThreadTurnMetadataRecordKindToolCard:
+		return value.variantToolCard != nil
+	case ThreadTurnMetadataRecordKindMCPToolCall:
+		return value.variantMCPToolCall != nil
+	case ThreadTurnMetadataRecordKindAgent:
+		return value.variantAgent != nil
+	case ThreadTurnMetadataRecordKindCommand:
+		return value.variantCommand != nil
+	case ThreadTurnMetadataRecordKindReasoning:
+		return value.variantReasoning != nil
+	case ThreadTurnMetadataRecordKindCommentary:
+		return value.variantCommentary != nil
+	case ThreadTurnMetadataRecordKindSteer:
+		return value.variantSteer != nil
+	case ThreadTurnMetadataRecordKindSteerInlineImage:
+		return value.variantSteerInlineImage != nil
+	case ThreadTurnMetadataRecordKindAttachment:
+		return value.variantAttachment != nil
+	case ThreadTurnMetadataRecordKindGeneratedImage:
+		return value.variantGeneratedImage != nil
+	case ThreadTurnMetadataRecordKindWebSearch:
+		return value.variantWebSearch != nil
+	default:
+		return false
+	}
+}
+
+func (value ThreadTurnMetadataRecord) AsFileEdits() (ThreadTurnMetadataRecordFileEdits, bool) {
+	if value.kind != ThreadTurnMetadataRecordKindFileEdits || value.variantFileEdits == nil {
+		return ThreadTurnMetadataRecordFileEdits{}, false
+	}
+	return *value.variantFileEdits, true
+}
+
+func (value ThreadTurnMetadataRecord) AsToolCard() (ThreadTurnMetadataRecordToolCard, bool) {
+	if value.kind != ThreadTurnMetadataRecordKindToolCard || value.variantToolCard == nil {
+		return ThreadTurnMetadataRecordToolCard{}, false
+	}
+	return *value.variantToolCard, true
+}
+
+func (value ThreadTurnMetadataRecord) AsMCPToolCall() (ThreadTurnMetadataRecordMCPToolCall, bool) {
+	if value.kind != ThreadTurnMetadataRecordKindMCPToolCall || value.variantMCPToolCall == nil {
+		return ThreadTurnMetadataRecordMCPToolCall{}, false
+	}
+	return *value.variantMCPToolCall, true
+}
+
+func (value ThreadTurnMetadataRecord) AsAgent() (ThreadTurnMetadataRecordAgent, bool) {
+	if value.kind != ThreadTurnMetadataRecordKindAgent || value.variantAgent == nil {
+		return ThreadTurnMetadataRecordAgent{}, false
+	}
+	return *value.variantAgent, true
+}
+
+func (value ThreadTurnMetadataRecord) AsCommand() (ThreadTurnMetadataRecordCommand, bool) {
+	if value.kind != ThreadTurnMetadataRecordKindCommand || value.variantCommand == nil {
+		return ThreadTurnMetadataRecordCommand{}, false
+	}
+	return *value.variantCommand, true
+}
+
+func (value ThreadTurnMetadataRecord) AsReasoning() (ThreadTurnMetadataRecordReasoning, bool) {
+	if value.kind != ThreadTurnMetadataRecordKindReasoning || value.variantReasoning == nil {
+		return ThreadTurnMetadataRecordReasoning{}, false
+	}
+	return *value.variantReasoning, true
+}
+
+func (value ThreadTurnMetadataRecord) AsCommentary() (ThreadTurnMetadataRecordCommentary, bool) {
+	if value.kind != ThreadTurnMetadataRecordKindCommentary || value.variantCommentary == nil {
+		return ThreadTurnMetadataRecordCommentary{}, false
+	}
+	return *value.variantCommentary, true
+}
+
+func (value ThreadTurnMetadataRecord) AsSteer() (ThreadTurnMetadataRecordSteer, bool) {
+	if value.kind != ThreadTurnMetadataRecordKindSteer || value.variantSteer == nil {
+		return ThreadTurnMetadataRecordSteer{}, false
+	}
+	return *value.variantSteer, true
+}
+
+func (value ThreadTurnMetadataRecord) AsSteerInlineImage() (ThreadTurnMetadataRecordSteerInlineImage, bool) {
+	if value.kind != ThreadTurnMetadataRecordKindSteerInlineImage || value.variantSteerInlineImage == nil {
+		return ThreadTurnMetadataRecordSteerInlineImage{}, false
+	}
+	return *value.variantSteerInlineImage, true
+}
+
+func (value ThreadTurnMetadataRecord) AsAttachment() (ThreadTurnMetadataRecordAttachment, bool) {
+	if value.kind != ThreadTurnMetadataRecordKindAttachment || value.variantAttachment == nil {
+		return ThreadTurnMetadataRecordAttachment{}, false
+	}
+	return *value.variantAttachment, true
+}
+
+func (value ThreadTurnMetadataRecord) AsGeneratedImage() (ThreadTurnMetadataRecordGeneratedImage, bool) {
+	if value.kind != ThreadTurnMetadataRecordKindGeneratedImage || value.variantGeneratedImage == nil {
+		return ThreadTurnMetadataRecordGeneratedImage{}, false
+	}
+	return *value.variantGeneratedImage, true
+}
+
+func (value ThreadTurnMetadataRecord) AsWebSearch() (ThreadTurnMetadataRecordWebSearch, bool) {
+	if value.kind != ThreadTurnMetadataRecordKindWebSearch || value.variantWebSearch == nil {
+		return ThreadTurnMetadataRecordWebSearch{}, false
+	}
+	return *value.variantWebSearch, true
+}
+
+func (value ThreadTurnMetadataRecord) MarshalJSON() ([]byte, error) {
+	switch value.kind {
+	case ThreadTurnMetadataRecordKindFileEdits:
+		if value.variantFileEdits == nil {
+			return nil, invalidUnionVariant("ThreadTurnMetadataRecord", "fileEdits")
+		}
+		if value.variantFileEdits.Files == nil {
+			return nil, fmt.Errorf("encode ThreadTurnMetadataRecord.fileEdits.files: nil is not allowed")
+		}
+		return json.Marshal(struct {
+			CWD   *Nullable[string]            `json:"cwd,omitempty"`
+			Files []ThreadTurnMetadataFileEdit `json:"files"`
+			Type  string                       `json:"type"`
+		}{
+			CWD:   value.variantFileEdits.CWD,
+			Files: value.variantFileEdits.Files,
+			Type:  "fileEdits",
+		})
+	case ThreadTurnMetadataRecordKindToolCard:
+		if value.variantToolCard == nil {
+			return nil, invalidUnionVariant("ThreadTurnMetadataRecord", "toolCard")
+		}
+		return json.Marshal(struct {
+			Card ThreadTurnToolCard `json:"card"`
+			Type string             `json:"type"`
+		}{
+			Card: value.variantToolCard.Card,
+			Type: "toolCard",
+		})
+	case ThreadTurnMetadataRecordKindMCPToolCall:
+		if value.variantMCPToolCall == nil {
+			return nil, invalidUnionVariant("ThreadTurnMetadataRecord", "mcpToolCall")
+		}
+		if value.variantMCPToolCall.Resources == nil {
+			return nil, fmt.Errorf("encode ThreadTurnMetadataRecord.mcpToolCall.resources: nil is not allowed")
+		}
+		return json.Marshal(struct {
+			AppContext                    *Nullable[McpToolCallAppContext]      `json:"appContext,omitempty"`
+			Card                          *Nullable[ThreadTurnToolCard]         `json:"card,omitempty"`
+			HasExplicitResourceActivities bool                                  `json:"hasExplicitResourceActivities"`
+			PluginID                      *Nullable[string]                     `json:"pluginId,omitempty"`
+			Providers                     *Nullable[[]ThreadTurnProviderCredit] `json:"providers,omitempty"`
+			RequiresFullItem              *bool                                 `json:"requiresFullItem,omitempty"`
+			ResourceURI                   *Nullable[string]                     `json:"resourceUri,omitempty"`
+			Resources                     []ThreadTurnMetadataExternalResource  `json:"resources"`
+			Server                        string                                `json:"server"`
+			Tool                          string                                `json:"tool"`
+			Type                          string                                `json:"type"`
+		}{
+			AppContext:                    value.variantMCPToolCall.AppContext,
+			Card:                          value.variantMCPToolCall.Card,
+			HasExplicitResourceActivities: value.variantMCPToolCall.HasExplicitResourceActivities,
+			PluginID:                      value.variantMCPToolCall.PluginID,
+			Providers:                     value.variantMCPToolCall.Providers,
+			RequiresFullItem:              value.variantMCPToolCall.RequiresFullItem,
+			ResourceURI:                   value.variantMCPToolCall.ResourceURI,
+			Resources:                     value.variantMCPToolCall.Resources,
+			Server:                        value.variantMCPToolCall.Server,
+			Tool:                          value.variantMCPToolCall.Tool,
+			Type:                          "mcpToolCall",
+		})
+	case ThreadTurnMetadataRecordKindAgent:
+		if value.variantAgent == nil {
+			return nil, invalidUnionVariant("ThreadTurnMetadataRecord", "agent")
+		}
+		return json.Marshal(struct {
+			Activity ThreadTurnAgentActivity `json:"activity"`
+			Type     string                  `json:"type"`
+		}{
+			Activity: value.variantAgent.Activity,
+			Type:     "agent",
+		})
+	case ThreadTurnMetadataRecordKindCommand:
+		if value.variantCommand == nil {
+			return nil, invalidUnionVariant("ThreadTurnMetadataRecord", "command")
+		}
+		return json.Marshal(struct {
+			Type string `json:"type"`
+		}{
+			Type: "command",
+		})
+	case ThreadTurnMetadataRecordKindReasoning:
+		if value.variantReasoning == nil {
+			return nil, invalidUnionVariant("ThreadTurnMetadataRecord", "reasoning")
+		}
+		return json.Marshal(struct {
+			Type string `json:"type"`
+		}{
+			Type: "reasoning",
+		})
+	case ThreadTurnMetadataRecordKindCommentary:
+		if value.variantCommentary == nil {
+			return nil, invalidUnionVariant("ThreadTurnMetadataRecord", "commentary")
+		}
+		return json.Marshal(struct {
+			Type string `json:"type"`
+		}{
+			Type: "commentary",
+		})
+	case ThreadTurnMetadataRecordKindSteer:
+		if value.variantSteer == nil {
+			return nil, invalidUnionVariant("ThreadTurnMetadataRecord", "steer")
+		}
+		return json.Marshal(struct {
+			ClientID     *Nullable[string] `json:"clientId,omitempty"`
+			ContentIndex uint32            `json:"contentIndex"`
+			Input        UserInput         `json:"input"`
+			Type         string            `json:"type"`
+		}{
+			ClientID:     value.variantSteer.ClientID,
+			ContentIndex: value.variantSteer.ContentIndex,
+			Input:        value.variantSteer.Input,
+			Type:         "steer",
+		})
+	case ThreadTurnMetadataRecordKindSteerInlineImage:
+		if value.variantSteerInlineImage == nil {
+			return nil, invalidUnionVariant("ThreadTurnMetadataRecord", "steerInlineImage")
+		}
+		return json.Marshal(struct {
+			ClientID     *Nullable[string] `json:"clientId,omitempty"`
+			ContentIndex uint32            `json:"contentIndex"`
+			Type         string            `json:"type"`
+		}{
+			ClientID:     value.variantSteerInlineImage.ClientID,
+			ContentIndex: value.variantSteerInlineImage.ContentIndex,
+			Type:         "steerInlineImage",
+		})
+	case ThreadTurnMetadataRecordKindAttachment:
+		if value.variantAttachment == nil {
+			return nil, invalidUnionVariant("ThreadTurnMetadataRecord", "attachment")
+		}
+		return json.Marshal(struct {
+			Path string `json:"path"`
+			Type string `json:"type"`
+		}{
+			Path: value.variantAttachment.Path,
+			Type: "attachment",
+		})
+	case ThreadTurnMetadataRecordKindGeneratedImage:
+		if value.variantGeneratedImage == nil {
+			return nil, invalidUnionVariant("ThreadTurnMetadataRecord", "generatedImage")
+		}
+		return json.Marshal(struct {
+			Failure               *Nullable[ImageGenerationFailure] `json:"failure,omitempty"`
+			FileID                *Nullable[string]                 `json:"fileId,omitempty"`
+			HasPanoramaPrompt     *Nullable[bool]                   `json:"hasPanoramaPrompt,omitempty"`
+			SavedPath             *Nullable[string]                 `json:"savedPath,omitempty"`
+			Status                string                            `json:"status"`
+			TransparentBackground *Nullable[bool]                   `json:"transparentBackground,omitempty"`
+			Type                  string                            `json:"type"`
+		}{
+			Failure:               value.variantGeneratedImage.Failure,
+			FileID:                value.variantGeneratedImage.FileID,
+			HasPanoramaPrompt:     value.variantGeneratedImage.HasPanoramaPrompt,
+			SavedPath:             value.variantGeneratedImage.SavedPath,
+			Status:                value.variantGeneratedImage.Status,
+			TransparentBackground: value.variantGeneratedImage.TransparentBackground,
+			Type:                  "generatedImage",
+		})
+	case ThreadTurnMetadataRecordKindWebSearch:
+		if value.variantWebSearch == nil {
+			return nil, invalidUnionVariant("ThreadTurnMetadataRecord", "webSearch")
+		}
+		if value.variantWebSearch.Links == nil {
+			return nil, fmt.Errorf("encode ThreadTurnMetadataRecord.webSearch.links: nil is not allowed")
+		}
+		if value.variantWebSearch.Queries == nil {
+			return nil, fmt.Errorf("encode ThreadTurnMetadataRecord.webSearch.queries: nil is not allowed")
+		}
+		return json.Marshal(struct {
+			Links     []ThreadTurnSearchLink `json:"links"`
+			Queries   []string               `json:"queries"`
+			Query     *Nullable[string]      `json:"query,omitempty"`
+			Type      string                 `json:"type"`
+			ViewedURL *Nullable[string]      `json:"viewedUrl,omitempty"`
+		}{
+			Links:     value.variantWebSearch.Links,
+			Queries:   value.variantWebSearch.Queries,
+			Query:     value.variantWebSearch.Query,
+			Type:      "webSearch",
+			ViewedURL: value.variantWebSearch.ViewedURL,
+		})
+	default:
+		return nil, invalidUnionValue("ThreadTurnMetadataRecord")
+	}
+}
+
+func (value *ThreadTurnMetadataRecord) UnmarshalJSON(data []byte) error {
+	return value.unmarshalJSON(data, wireDecodeClosed)
+}
+
+func (value *ThreadTurnMetadataRecord) unmarshalJSON(data []byte, mode wireDecodeMode) error {
+	fields, err := decodeObjectFields(data, "ThreadTurnMetadataRecord")
+	if err != nil {
+		return err
+	}
+	variant, err := decodeTaggedUnionDiscriminator(fields, "type", "ThreadTurnMetadataRecord")
+	if err != nil {
+		return err
+	}
+	switch variant {
+	case "fileEdits":
+		var decoded ThreadTurnMetadataRecordFileEdits
+		_, err = decodeNullableJSONField[string](fields, "cwd", "ThreadTurnMetadataRecord.cwd", mode, decodeWireValue[string], &decoded.CWD)
+		if err != nil {
+			return err
+		}
+		seenFiles, err := decodeJSONField(fields, "files", "ThreadTurnMetadataRecord.files", false, mode, wireSliceDecoder(decodeWireValue[ThreadTurnMetadataFileEdit]), &decoded.Files)
+		if err != nil {
+			return err
+		}
+		if !seenFiles {
+			return missingRequiredField("ThreadTurnMetadataRecord.files")
+		}
+		if err := rejectUnexpectedFieldsForMode(fields, "ThreadTurnMetadataRecord.fileEdits", mode); err != nil {
+			return err
+		}
+		*value = ThreadTurnMetadataRecord{kind: ThreadTurnMetadataRecordKindFileEdits, variantFileEdits: &decoded}
+		return nil
+	case "toolCard":
+		var decoded ThreadTurnMetadataRecordToolCard
+		seenCard, err := decodeJSONField(fields, "card", "ThreadTurnMetadataRecord.card", false, mode, decodeWireValue[ThreadTurnToolCard], &decoded.Card)
+		if err != nil {
+			return err
+		}
+		if !seenCard {
+			return missingRequiredField("ThreadTurnMetadataRecord.card")
+		}
+		if err := rejectUnexpectedFieldsForMode(fields, "ThreadTurnMetadataRecord.toolCard", mode); err != nil {
+			return err
+		}
+		*value = ThreadTurnMetadataRecord{kind: ThreadTurnMetadataRecordKindToolCard, variantToolCard: &decoded}
+		return nil
+	case "mcpToolCall":
+		var decoded ThreadTurnMetadataRecordMCPToolCall
+		_, err = decodeNullableJSONField[McpToolCallAppContext](fields, "appContext", "ThreadTurnMetadataRecord.appContext", mode, decodeWireValue[McpToolCallAppContext], &decoded.AppContext)
+		if err != nil {
+			return err
+		}
+		_, err = decodeNullableJSONField[ThreadTurnToolCard](fields, "card", "ThreadTurnMetadataRecord.card", mode, decodeWireValue[ThreadTurnToolCard], &decoded.Card)
+		if err != nil {
+			return err
+		}
+		seenHasExplicitResourceActivities, err := decodeJSONField(fields, "hasExplicitResourceActivities", "ThreadTurnMetadataRecord.hasExplicitResourceActivities", false, mode, decodeWireValue[bool], &decoded.HasExplicitResourceActivities)
+		if err != nil {
+			return err
+		}
+		if !seenHasExplicitResourceActivities {
+			return missingRequiredField("ThreadTurnMetadataRecord.hasExplicitResourceActivities")
+		}
+		_, err = decodeNullableJSONField[string](fields, "pluginId", "ThreadTurnMetadataRecord.pluginId", mode, decodeWireValue[string], &decoded.PluginID)
+		if err != nil {
+			return err
+		}
+		_, err = decodeNullableJSONField[[]ThreadTurnProviderCredit](fields, "providers", "ThreadTurnMetadataRecord.providers", mode, wireSliceDecoder(decodeWireValue[ThreadTurnProviderCredit]), &decoded.Providers)
+		if err != nil {
+			return err
+		}
+		_, err = decodeJSONField(fields, "requiresFullItem", "ThreadTurnMetadataRecord.requiresFullItem", false, mode, wirePointerDecoder(decodeWireValue[bool]), &decoded.RequiresFullItem)
+		if err != nil {
+			return err
+		}
+		_, err = decodeNullableJSONField[string](fields, "resourceUri", "ThreadTurnMetadataRecord.resourceUri", mode, decodeWireValue[string], &decoded.ResourceURI)
+		if err != nil {
+			return err
+		}
+		seenResources, err := decodeJSONField(fields, "resources", "ThreadTurnMetadataRecord.resources", false, mode, wireSliceDecoder(decodeWireValue[ThreadTurnMetadataExternalResource]), &decoded.Resources)
+		if err != nil {
+			return err
+		}
+		if !seenResources {
+			return missingRequiredField("ThreadTurnMetadataRecord.resources")
+		}
+		seenServer, err := decodeJSONField(fields, "server", "ThreadTurnMetadataRecord.server", false, mode, decodeWireValue[string], &decoded.Server)
+		if err != nil {
+			return err
+		}
+		if !seenServer {
+			return missingRequiredField("ThreadTurnMetadataRecord.server")
+		}
+		seenTool, err := decodeJSONField(fields, "tool", "ThreadTurnMetadataRecord.tool", false, mode, decodeWireValue[string], &decoded.Tool)
+		if err != nil {
+			return err
+		}
+		if !seenTool {
+			return missingRequiredField("ThreadTurnMetadataRecord.tool")
+		}
+		if err := rejectUnexpectedFieldsForMode(fields, "ThreadTurnMetadataRecord.mcpToolCall", mode); err != nil {
+			return err
+		}
+		*value = ThreadTurnMetadataRecord{kind: ThreadTurnMetadataRecordKindMCPToolCall, variantMCPToolCall: &decoded}
+		return nil
+	case "agent":
+		var decoded ThreadTurnMetadataRecordAgent
+		seenActivity, err := decodeJSONField(fields, "activity", "ThreadTurnMetadataRecord.activity", false, mode, decodeWireValue[ThreadTurnAgentActivity], &decoded.Activity)
+		if err != nil {
+			return err
+		}
+		if !seenActivity {
+			return missingRequiredField("ThreadTurnMetadataRecord.activity")
+		}
+		if err := rejectUnexpectedFieldsForMode(fields, "ThreadTurnMetadataRecord.agent", mode); err != nil {
+			return err
+		}
+		*value = ThreadTurnMetadataRecord{kind: ThreadTurnMetadataRecordKindAgent, variantAgent: &decoded}
+		return nil
+	case "command":
+		var decoded ThreadTurnMetadataRecordCommand
+		if err := rejectUnexpectedFieldsForMode(fields, "ThreadTurnMetadataRecord.command", mode); err != nil {
+			return err
+		}
+		*value = ThreadTurnMetadataRecord{kind: ThreadTurnMetadataRecordKindCommand, variantCommand: &decoded}
+		return nil
+	case "reasoning":
+		var decoded ThreadTurnMetadataRecordReasoning
+		if err := rejectUnexpectedFieldsForMode(fields, "ThreadTurnMetadataRecord.reasoning", mode); err != nil {
+			return err
+		}
+		*value = ThreadTurnMetadataRecord{kind: ThreadTurnMetadataRecordKindReasoning, variantReasoning: &decoded}
+		return nil
+	case "commentary":
+		var decoded ThreadTurnMetadataRecordCommentary
+		if err := rejectUnexpectedFieldsForMode(fields, "ThreadTurnMetadataRecord.commentary", mode); err != nil {
+			return err
+		}
+		*value = ThreadTurnMetadataRecord{kind: ThreadTurnMetadataRecordKindCommentary, variantCommentary: &decoded}
+		return nil
+	case "steer":
+		var decoded ThreadTurnMetadataRecordSteer
+		_, err = decodeNullableJSONField[string](fields, "clientId", "ThreadTurnMetadataRecord.clientId", mode, decodeWireValue[string], &decoded.ClientID)
+		if err != nil {
+			return err
+		}
+		seenContentIndex, err := decodeJSONField(fields, "contentIndex", "ThreadTurnMetadataRecord.contentIndex", false, mode, decodeWireValue[uint32], &decoded.ContentIndex)
+		if err != nil {
+			return err
+		}
+		if !seenContentIndex {
+			return missingRequiredField("ThreadTurnMetadataRecord.contentIndex")
+		}
+		seenInput, err := decodeJSONField(fields, "input", "ThreadTurnMetadataRecord.input", false, mode, decodeWireValue[UserInput], &decoded.Input)
+		if err != nil {
+			return err
+		}
+		if !seenInput {
+			return missingRequiredField("ThreadTurnMetadataRecord.input")
+		}
+		if err := rejectUnexpectedFieldsForMode(fields, "ThreadTurnMetadataRecord.steer", mode); err != nil {
+			return err
+		}
+		*value = ThreadTurnMetadataRecord{kind: ThreadTurnMetadataRecordKindSteer, variantSteer: &decoded}
+		return nil
+	case "steerInlineImage":
+		var decoded ThreadTurnMetadataRecordSteerInlineImage
+		_, err = decodeNullableJSONField[string](fields, "clientId", "ThreadTurnMetadataRecord.clientId", mode, decodeWireValue[string], &decoded.ClientID)
+		if err != nil {
+			return err
+		}
+		seenContentIndex, err := decodeJSONField(fields, "contentIndex", "ThreadTurnMetadataRecord.contentIndex", false, mode, decodeWireValue[uint32], &decoded.ContentIndex)
+		if err != nil {
+			return err
+		}
+		if !seenContentIndex {
+			return missingRequiredField("ThreadTurnMetadataRecord.contentIndex")
+		}
+		if err := rejectUnexpectedFieldsForMode(fields, "ThreadTurnMetadataRecord.steerInlineImage", mode); err != nil {
+			return err
+		}
+		*value = ThreadTurnMetadataRecord{kind: ThreadTurnMetadataRecordKindSteerInlineImage, variantSteerInlineImage: &decoded}
+		return nil
+	case "attachment":
+		var decoded ThreadTurnMetadataRecordAttachment
+		seenPath, err := decodeJSONField(fields, "path", "ThreadTurnMetadataRecord.path", false, mode, decodeWireValue[string], &decoded.Path)
+		if err != nil {
+			return err
+		}
+		if !seenPath {
+			return missingRequiredField("ThreadTurnMetadataRecord.path")
+		}
+		if err := rejectUnexpectedFieldsForMode(fields, "ThreadTurnMetadataRecord.attachment", mode); err != nil {
+			return err
+		}
+		*value = ThreadTurnMetadataRecord{kind: ThreadTurnMetadataRecordKindAttachment, variantAttachment: &decoded}
+		return nil
+	case "generatedImage":
+		var decoded ThreadTurnMetadataRecordGeneratedImage
+		_, err = decodeNullableJSONField[ImageGenerationFailure](fields, "failure", "ThreadTurnMetadataRecord.failure", mode, decodeWireValue[ImageGenerationFailure], &decoded.Failure)
+		if err != nil {
+			return err
+		}
+		_, err = decodeNullableJSONField[string](fields, "fileId", "ThreadTurnMetadataRecord.fileId", mode, decodeWireValue[string], &decoded.FileID)
+		if err != nil {
+			return err
+		}
+		_, err = decodeNullableJSONField[bool](fields, "hasPanoramaPrompt", "ThreadTurnMetadataRecord.hasPanoramaPrompt", mode, decodeWireValue[bool], &decoded.HasPanoramaPrompt)
+		if err != nil {
+			return err
+		}
+		_, err = decodeNullableJSONField[string](fields, "savedPath", "ThreadTurnMetadataRecord.savedPath", mode, decodeWireValue[string], &decoded.SavedPath)
+		if err != nil {
+			return err
+		}
+		seenStatus, err := decodeJSONField(fields, "status", "ThreadTurnMetadataRecord.status", false, mode, decodeWireValue[string], &decoded.Status)
+		if err != nil {
+			return err
+		}
+		if !seenStatus {
+			return missingRequiredField("ThreadTurnMetadataRecord.status")
+		}
+		_, err = decodeNullableJSONField[bool](fields, "transparentBackground", "ThreadTurnMetadataRecord.transparentBackground", mode, decodeWireValue[bool], &decoded.TransparentBackground)
+		if err != nil {
+			return err
+		}
+		if err := rejectUnexpectedFieldsForMode(fields, "ThreadTurnMetadataRecord.generatedImage", mode); err != nil {
+			return err
+		}
+		*value = ThreadTurnMetadataRecord{kind: ThreadTurnMetadataRecordKindGeneratedImage, variantGeneratedImage: &decoded}
+		return nil
+	case "webSearch":
+		var decoded ThreadTurnMetadataRecordWebSearch
+		seenLinks, err := decodeJSONField(fields, "links", "ThreadTurnMetadataRecord.links", false, mode, wireSliceDecoder(decodeWireValue[ThreadTurnSearchLink]), &decoded.Links)
+		if err != nil {
+			return err
+		}
+		if !seenLinks {
+			return missingRequiredField("ThreadTurnMetadataRecord.links")
+		}
+		seenQueries, err := decodeJSONField(fields, "queries", "ThreadTurnMetadataRecord.queries", false, mode, wireSliceDecoder(decodeWireValue[string]), &decoded.Queries)
+		if err != nil {
+			return err
+		}
+		if !seenQueries {
+			return missingRequiredField("ThreadTurnMetadataRecord.queries")
+		}
+		_, err = decodeNullableJSONField[string](fields, "query", "ThreadTurnMetadataRecord.query", mode, decodeWireValue[string], &decoded.Query)
+		if err != nil {
+			return err
+		}
+		_, err = decodeNullableJSONField[string](fields, "viewedUrl", "ThreadTurnMetadataRecord.viewedUrl", mode, decodeWireValue[string], &decoded.ViewedURL)
+		if err != nil {
+			return err
+		}
+		if err := rejectUnexpectedFieldsForMode(fields, "ThreadTurnMetadataRecord.webSearch", mode); err != nil {
+			return err
+		}
+		*value = ThreadTurnMetadataRecord{kind: ThreadTurnMetadataRecordKindWebSearch, variantWebSearch: &decoded}
+		return nil
+	default:
+		return unknownUnionVariant("ThreadTurnMetadataRecord", "type", variant)
+	}
+}
+
+type ThreadTurnToolCardKind string
+
+const (
+	ThreadTurnToolCardKindPage              ThreadTurnToolCardKind = "page"
+	ThreadTurnToolCardKindDrive             ThreadTurnToolCardKind = "drive"
+	ThreadTurnToolCardKindSiteSchedule      ThreadTurnToolCardKind = "siteSchedule"
+	ThreadTurnToolCardKindSite              ThreadTurnToolCardKind = "site"
+	ThreadTurnToolCardKindBrowserTool       ThreadTurnToolCardKind = "browserTool"
+	ThreadTurnToolCardKindEnvironmentReview ThreadTurnToolCardKind = "environmentReview"
+	ThreadTurnToolCardKindCreatedTask       ThreadTurnToolCardKind = "createdTask"
+	ThreadTurnToolCardKindAutomationView    ThreadTurnToolCardKind = "automationView"
+	ThreadTurnToolCardKindAutomationDelete  ThreadTurnToolCardKind = "automationDelete"
+	ThreadTurnToolCardKindEnvironmentSetup  ThreadTurnToolCardKind = "environmentSetup"
+)
+
+type ThreadTurnToolCard struct {
+	kind                     ThreadTurnToolCardKind
+	variantPage              *ThreadTurnToolCardPage
+	variantDrive             *ThreadTurnToolCardDrive
+	variantSiteSchedule      *ThreadTurnToolCardSiteSchedule
+	variantSite              *ThreadTurnToolCardSite
+	variantBrowserTool       *ThreadTurnToolCardBrowserTool
+	variantEnvironmentReview *ThreadTurnToolCardEnvironmentReview
+	variantCreatedTask       *ThreadTurnToolCardCreatedTask
+	variantAutomationView    *ThreadTurnToolCardAutomationView
+	variantAutomationDelete  *ThreadTurnToolCardAutomationDelete
+	variantEnvironmentSetup  *ThreadTurnToolCardEnvironmentSetup
+}
+
+type ThreadTurnToolCardPage struct {
+	Activity ThreadTurnMetadataResourceActivity `json:"activity"`
+	PageID   string                             `json:"pageId"`
+	Title    *Nullable[string]                  `json:"title,omitempty"`
+}
+
+type ThreadTurnToolCardDrive struct {
+	MimeType *Nullable[string] `json:"mimeType,omitempty"`
+	Title    *Nullable[string] `json:"title,omitempty"`
+	URLs     []string          `json:"urls"`
+}
+
+type ThreadTurnToolCardSiteSchedule struct {
+	Automation SiteAutomation `json:"automation"`
+}
+
+type ThreadTurnToolCardSite struct {
+	ProjectID *Nullable[string] `json:"projectId,omitempty"`
+	Receipt   SiteReceipt       `json:"receipt"`
+}
+
+type ThreadTurnToolCardBrowserTool struct {
+	ComputerUseChrome bool                   `json:"computerUseChrome"`
+	PageURL           *Nullable[string]      `json:"pageUrl,omitempty"`
+	Surface           *Nullable[ToolSurface] `json:"surface,omitempty"`
+	Title             *Nullable[string]      `json:"title,omitempty"`
+}
+
+type ThreadTurnToolCardEnvironmentReview struct{}
+
+type ThreadTurnToolCardCreatedTask struct {
+	ClientThreadID *Nullable[string] `json:"clientThreadId,omitempty"`
+	HostID         *Nullable[string] `json:"hostId,omitempty"`
+	Kind           string            `json:"kind"`
+	Target         *Nullable[string] `json:"target,omitempty"`
+	ThreadID       *Nullable[string] `json:"threadId,omitempty"`
+}
+
+type ThreadTurnToolCardAutomationView struct {
+	AutomationID string `json:"automationId"`
+}
+
+type ThreadTurnToolCardAutomationDelete struct {
+	AutomationID string                        `json:"automationId"`
+	Snapshot     *Nullable[AutomationSnapshot] `json:"snapshot,omitempty"`
+	Status       AutomationDeleteStatus        `json:"status"`
+}
+
+type ThreadTurnToolCardEnvironmentSetup struct {
+	Access         string              `json:"access"`
+	Name           string              `json:"name"`
+	NetworkDomains *Nullable[[]string] `json:"networkDomains,omitempty"`
+	NetworkEnabled bool                `json:"networkEnabled"`
+	Repositories   []string            `json:"repositories"`
+	SecretNames    []string            `json:"secretNames"`
+	Success        bool                `json:"success"`
+}
+
+func NewThreadTurnToolCardPage(payload ThreadTurnToolCardPage) ThreadTurnToolCard {
+	return ThreadTurnToolCard{kind: ThreadTurnToolCardKindPage, variantPage: &payload}
+}
+
+func NewThreadTurnToolCardDrive(payload ThreadTurnToolCardDrive) ThreadTurnToolCard {
+	return ThreadTurnToolCard{kind: ThreadTurnToolCardKindDrive, variantDrive: &payload}
+}
+
+func NewThreadTurnToolCardSiteSchedule(payload ThreadTurnToolCardSiteSchedule) ThreadTurnToolCard {
+	return ThreadTurnToolCard{kind: ThreadTurnToolCardKindSiteSchedule, variantSiteSchedule: &payload}
+}
+
+func NewThreadTurnToolCardSite(payload ThreadTurnToolCardSite) ThreadTurnToolCard {
+	return ThreadTurnToolCard{kind: ThreadTurnToolCardKindSite, variantSite: &payload}
+}
+
+func NewThreadTurnToolCardBrowserTool(payload ThreadTurnToolCardBrowserTool) ThreadTurnToolCard {
+	return ThreadTurnToolCard{kind: ThreadTurnToolCardKindBrowserTool, variantBrowserTool: &payload}
+}
+
+func NewThreadTurnToolCardEnvironmentReview() ThreadTurnToolCard {
+	payload := ThreadTurnToolCardEnvironmentReview{}
+	return ThreadTurnToolCard{kind: ThreadTurnToolCardKindEnvironmentReview, variantEnvironmentReview: &payload}
+}
+
+func NewThreadTurnToolCardCreatedTask(payload ThreadTurnToolCardCreatedTask) ThreadTurnToolCard {
+	return ThreadTurnToolCard{kind: ThreadTurnToolCardKindCreatedTask, variantCreatedTask: &payload}
+}
+
+func NewThreadTurnToolCardAutomationView(payload ThreadTurnToolCardAutomationView) ThreadTurnToolCard {
+	return ThreadTurnToolCard{kind: ThreadTurnToolCardKindAutomationView, variantAutomationView: &payload}
+}
+
+func NewThreadTurnToolCardAutomationDelete(payload ThreadTurnToolCardAutomationDelete) ThreadTurnToolCard {
+	return ThreadTurnToolCard{kind: ThreadTurnToolCardKindAutomationDelete, variantAutomationDelete: &payload}
+}
+
+func NewThreadTurnToolCardEnvironmentSetup(payload ThreadTurnToolCardEnvironmentSetup) ThreadTurnToolCard {
+	return ThreadTurnToolCard{kind: ThreadTurnToolCardKindEnvironmentSetup, variantEnvironmentSetup: &payload}
+}
+
+func (value ThreadTurnToolCard) Kind() ThreadTurnToolCardKind {
+	return value.kind
+}
+
+func (value ThreadTurnToolCard) IsValid() bool {
+	switch value.kind {
+	case ThreadTurnToolCardKindPage:
+		return value.variantPage != nil
+	case ThreadTurnToolCardKindDrive:
+		return value.variantDrive != nil
+	case ThreadTurnToolCardKindSiteSchedule:
+		return value.variantSiteSchedule != nil
+	case ThreadTurnToolCardKindSite:
+		return value.variantSite != nil
+	case ThreadTurnToolCardKindBrowserTool:
+		return value.variantBrowserTool != nil
+	case ThreadTurnToolCardKindEnvironmentReview:
+		return value.variantEnvironmentReview != nil
+	case ThreadTurnToolCardKindCreatedTask:
+		return value.variantCreatedTask != nil
+	case ThreadTurnToolCardKindAutomationView:
+		return value.variantAutomationView != nil
+	case ThreadTurnToolCardKindAutomationDelete:
+		return value.variantAutomationDelete != nil
+	case ThreadTurnToolCardKindEnvironmentSetup:
+		return value.variantEnvironmentSetup != nil
+	default:
+		return false
+	}
+}
+
+func (value ThreadTurnToolCard) AsPage() (ThreadTurnToolCardPage, bool) {
+	if value.kind != ThreadTurnToolCardKindPage || value.variantPage == nil {
+		return ThreadTurnToolCardPage{}, false
+	}
+	return *value.variantPage, true
+}
+
+func (value ThreadTurnToolCard) AsDrive() (ThreadTurnToolCardDrive, bool) {
+	if value.kind != ThreadTurnToolCardKindDrive || value.variantDrive == nil {
+		return ThreadTurnToolCardDrive{}, false
+	}
+	return *value.variantDrive, true
+}
+
+func (value ThreadTurnToolCard) AsSiteSchedule() (ThreadTurnToolCardSiteSchedule, bool) {
+	if value.kind != ThreadTurnToolCardKindSiteSchedule || value.variantSiteSchedule == nil {
+		return ThreadTurnToolCardSiteSchedule{}, false
+	}
+	return *value.variantSiteSchedule, true
+}
+
+func (value ThreadTurnToolCard) AsSite() (ThreadTurnToolCardSite, bool) {
+	if value.kind != ThreadTurnToolCardKindSite || value.variantSite == nil {
+		return ThreadTurnToolCardSite{}, false
+	}
+	return *value.variantSite, true
+}
+
+func (value ThreadTurnToolCard) AsBrowserTool() (ThreadTurnToolCardBrowserTool, bool) {
+	if value.kind != ThreadTurnToolCardKindBrowserTool || value.variantBrowserTool == nil {
+		return ThreadTurnToolCardBrowserTool{}, false
+	}
+	return *value.variantBrowserTool, true
+}
+
+func (value ThreadTurnToolCard) AsEnvironmentReview() (ThreadTurnToolCardEnvironmentReview, bool) {
+	if value.kind != ThreadTurnToolCardKindEnvironmentReview || value.variantEnvironmentReview == nil {
+		return ThreadTurnToolCardEnvironmentReview{}, false
+	}
+	return *value.variantEnvironmentReview, true
+}
+
+func (value ThreadTurnToolCard) AsCreatedTask() (ThreadTurnToolCardCreatedTask, bool) {
+	if value.kind != ThreadTurnToolCardKindCreatedTask || value.variantCreatedTask == nil {
+		return ThreadTurnToolCardCreatedTask{}, false
+	}
+	return *value.variantCreatedTask, true
+}
+
+func (value ThreadTurnToolCard) AsAutomationView() (ThreadTurnToolCardAutomationView, bool) {
+	if value.kind != ThreadTurnToolCardKindAutomationView || value.variantAutomationView == nil {
+		return ThreadTurnToolCardAutomationView{}, false
+	}
+	return *value.variantAutomationView, true
+}
+
+func (value ThreadTurnToolCard) AsAutomationDelete() (ThreadTurnToolCardAutomationDelete, bool) {
+	if value.kind != ThreadTurnToolCardKindAutomationDelete || value.variantAutomationDelete == nil {
+		return ThreadTurnToolCardAutomationDelete{}, false
+	}
+	return *value.variantAutomationDelete, true
+}
+
+func (value ThreadTurnToolCard) AsEnvironmentSetup() (ThreadTurnToolCardEnvironmentSetup, bool) {
+	if value.kind != ThreadTurnToolCardKindEnvironmentSetup || value.variantEnvironmentSetup == nil {
+		return ThreadTurnToolCardEnvironmentSetup{}, false
+	}
+	return *value.variantEnvironmentSetup, true
+}
+
+func (value ThreadTurnToolCard) MarshalJSON() ([]byte, error) {
+	switch value.kind {
+	case ThreadTurnToolCardKindPage:
+		if value.variantPage == nil {
+			return nil, invalidUnionVariant("ThreadTurnToolCard", "page")
+		}
+		return json.Marshal(struct {
+			Activity ThreadTurnMetadataResourceActivity `json:"activity"`
+			PageID   string                             `json:"pageId"`
+			Title    *Nullable[string]                  `json:"title,omitempty"`
+			Type     string                             `json:"type"`
+		}{
+			Activity: value.variantPage.Activity,
+			PageID:   value.variantPage.PageID,
+			Title:    value.variantPage.Title,
+			Type:     "page",
+		})
+	case ThreadTurnToolCardKindDrive:
+		if value.variantDrive == nil {
+			return nil, invalidUnionVariant("ThreadTurnToolCard", "drive")
+		}
+		if value.variantDrive.URLs == nil {
+			return nil, fmt.Errorf("encode ThreadTurnToolCard.drive.urls: nil is not allowed")
+		}
+		return json.Marshal(struct {
+			MimeType *Nullable[string] `json:"mimeType,omitempty"`
+			Title    *Nullable[string] `json:"title,omitempty"`
+			Type     string            `json:"type"`
+			URLs     []string          `json:"urls"`
+		}{
+			MimeType: value.variantDrive.MimeType,
+			Title:    value.variantDrive.Title,
+			Type:     "drive",
+			URLs:     value.variantDrive.URLs,
+		})
+	case ThreadTurnToolCardKindSiteSchedule:
+		if value.variantSiteSchedule == nil {
+			return nil, invalidUnionVariant("ThreadTurnToolCard", "siteSchedule")
+		}
+		return json.Marshal(struct {
+			Automation SiteAutomation `json:"automation"`
+			Type       string         `json:"type"`
+		}{
+			Automation: value.variantSiteSchedule.Automation,
+			Type:       "siteSchedule",
+		})
+	case ThreadTurnToolCardKindSite:
+		if value.variantSite == nil {
+			return nil, invalidUnionVariant("ThreadTurnToolCard", "site")
+		}
+		return json.Marshal(struct {
+			ProjectID *Nullable[string] `json:"projectId,omitempty"`
+			Receipt   SiteReceipt       `json:"receipt"`
+			Type      string            `json:"type"`
+		}{
+			ProjectID: value.variantSite.ProjectID,
+			Receipt:   value.variantSite.Receipt,
+			Type:      "site",
+		})
+	case ThreadTurnToolCardKindBrowserTool:
+		if value.variantBrowserTool == nil {
+			return nil, invalidUnionVariant("ThreadTurnToolCard", "browserTool")
+		}
+		return json.Marshal(struct {
+			ComputerUseChrome bool                   `json:"computerUseChrome"`
+			PageURL           *Nullable[string]      `json:"pageUrl,omitempty"`
+			Surface           *Nullable[ToolSurface] `json:"surface,omitempty"`
+			Title             *Nullable[string]      `json:"title,omitempty"`
+			Type              string                 `json:"type"`
+		}{
+			ComputerUseChrome: value.variantBrowserTool.ComputerUseChrome,
+			PageURL:           value.variantBrowserTool.PageURL,
+			Surface:           value.variantBrowserTool.Surface,
+			Title:             value.variantBrowserTool.Title,
+			Type:              "browserTool",
+		})
+	case ThreadTurnToolCardKindEnvironmentReview:
+		if value.variantEnvironmentReview == nil {
+			return nil, invalidUnionVariant("ThreadTurnToolCard", "environmentReview")
+		}
+		return json.Marshal(struct {
+			Type string `json:"type"`
+		}{
+			Type: "environmentReview",
+		})
+	case ThreadTurnToolCardKindCreatedTask:
+		if value.variantCreatedTask == nil {
+			return nil, invalidUnionVariant("ThreadTurnToolCard", "createdTask")
+		}
+		return json.Marshal(struct {
+			ClientThreadID *Nullable[string] `json:"clientThreadId,omitempty"`
+			HostID         *Nullable[string] `json:"hostId,omitempty"`
+			Kind           string            `json:"kind"`
+			Target         *Nullable[string] `json:"target,omitempty"`
+			ThreadID       *Nullable[string] `json:"threadId,omitempty"`
+			Type           string            `json:"type"`
+		}{
+			ClientThreadID: value.variantCreatedTask.ClientThreadID,
+			HostID:         value.variantCreatedTask.HostID,
+			Kind:           value.variantCreatedTask.Kind,
+			Target:         value.variantCreatedTask.Target,
+			ThreadID:       value.variantCreatedTask.ThreadID,
+			Type:           "createdTask",
+		})
+	case ThreadTurnToolCardKindAutomationView:
+		if value.variantAutomationView == nil {
+			return nil, invalidUnionVariant("ThreadTurnToolCard", "automationView")
+		}
+		return json.Marshal(struct {
+			AutomationID string `json:"automationId"`
+			Type         string `json:"type"`
+		}{
+			AutomationID: value.variantAutomationView.AutomationID,
+			Type:         "automationView",
+		})
+	case ThreadTurnToolCardKindAutomationDelete:
+		if value.variantAutomationDelete == nil {
+			return nil, invalidUnionVariant("ThreadTurnToolCard", "automationDelete")
+		}
+		return json.Marshal(struct {
+			AutomationID string                        `json:"automationId"`
+			Snapshot     *Nullable[AutomationSnapshot] `json:"snapshot,omitempty"`
+			Status       AutomationDeleteStatus        `json:"status"`
+			Type         string                        `json:"type"`
+		}{
+			AutomationID: value.variantAutomationDelete.AutomationID,
+			Snapshot:     value.variantAutomationDelete.Snapshot,
+			Status:       value.variantAutomationDelete.Status,
+			Type:         "automationDelete",
+		})
+	case ThreadTurnToolCardKindEnvironmentSetup:
+		if value.variantEnvironmentSetup == nil {
+			return nil, invalidUnionVariant("ThreadTurnToolCard", "environmentSetup")
+		}
+		if value.variantEnvironmentSetup.Repositories == nil {
+			return nil, fmt.Errorf("encode ThreadTurnToolCard.environmentSetup.repositories: nil is not allowed")
+		}
+		if value.variantEnvironmentSetup.SecretNames == nil {
+			return nil, fmt.Errorf("encode ThreadTurnToolCard.environmentSetup.secretNames: nil is not allowed")
+		}
+		return json.Marshal(struct {
+			Access         string              `json:"access"`
+			Name           string              `json:"name"`
+			NetworkDomains *Nullable[[]string] `json:"networkDomains,omitempty"`
+			NetworkEnabled bool                `json:"networkEnabled"`
+			Repositories   []string            `json:"repositories"`
+			SecretNames    []string            `json:"secretNames"`
+			Success        bool                `json:"success"`
+			Type           string              `json:"type"`
+		}{
+			Access:         value.variantEnvironmentSetup.Access,
+			Name:           value.variantEnvironmentSetup.Name,
+			NetworkDomains: value.variantEnvironmentSetup.NetworkDomains,
+			NetworkEnabled: value.variantEnvironmentSetup.NetworkEnabled,
+			Repositories:   value.variantEnvironmentSetup.Repositories,
+			SecretNames:    value.variantEnvironmentSetup.SecretNames,
+			Success:        value.variantEnvironmentSetup.Success,
+			Type:           "environmentSetup",
+		})
+	default:
+		return nil, invalidUnionValue("ThreadTurnToolCard")
+	}
+}
+
+func (value *ThreadTurnToolCard) UnmarshalJSON(data []byte) error {
+	return value.unmarshalJSON(data, wireDecodeClosed)
+}
+
+func (value *ThreadTurnToolCard) unmarshalJSON(data []byte, mode wireDecodeMode) error {
+	fields, err := decodeObjectFields(data, "ThreadTurnToolCard")
+	if err != nil {
+		return err
+	}
+	variant, err := decodeTaggedUnionDiscriminator(fields, "type", "ThreadTurnToolCard")
+	if err != nil {
+		return err
+	}
+	switch variant {
+	case "page":
+		var decoded ThreadTurnToolCardPage
+		seenActivity, err := decodeJSONField(fields, "activity", "ThreadTurnToolCard.activity", false, mode, decodeWireValue[ThreadTurnMetadataResourceActivity], &decoded.Activity)
+		if err != nil {
+			return err
+		}
+		if !seenActivity {
+			return missingRequiredField("ThreadTurnToolCard.activity")
+		}
+		seenPageID, err := decodeJSONField(fields, "pageId", "ThreadTurnToolCard.pageId", false, mode, decodeWireValue[string], &decoded.PageID)
+		if err != nil {
+			return err
+		}
+		if !seenPageID {
+			return missingRequiredField("ThreadTurnToolCard.pageId")
+		}
+		_, err = decodeNullableJSONField[string](fields, "title", "ThreadTurnToolCard.title", mode, decodeWireValue[string], &decoded.Title)
+		if err != nil {
+			return err
+		}
+		if err := rejectUnexpectedFieldsForMode(fields, "ThreadTurnToolCard.page", mode); err != nil {
+			return err
+		}
+		*value = ThreadTurnToolCard{kind: ThreadTurnToolCardKindPage, variantPage: &decoded}
+		return nil
+	case "drive":
+		var decoded ThreadTurnToolCardDrive
+		_, err = decodeNullableJSONField[string](fields, "mimeType", "ThreadTurnToolCard.mimeType", mode, decodeWireValue[string], &decoded.MimeType)
+		if err != nil {
+			return err
+		}
+		_, err = decodeNullableJSONField[string](fields, "title", "ThreadTurnToolCard.title", mode, decodeWireValue[string], &decoded.Title)
+		if err != nil {
+			return err
+		}
+		seenURLs, err := decodeJSONField(fields, "urls", "ThreadTurnToolCard.urls", false, mode, wireSliceDecoder(decodeWireValue[string]), &decoded.URLs)
+		if err != nil {
+			return err
+		}
+		if !seenURLs {
+			return missingRequiredField("ThreadTurnToolCard.urls")
+		}
+		if err := rejectUnexpectedFieldsForMode(fields, "ThreadTurnToolCard.drive", mode); err != nil {
+			return err
+		}
+		*value = ThreadTurnToolCard{kind: ThreadTurnToolCardKindDrive, variantDrive: &decoded}
+		return nil
+	case "siteSchedule":
+		var decoded ThreadTurnToolCardSiteSchedule
+		seenAutomation, err := decodeJSONField(fields, "automation", "ThreadTurnToolCard.automation", false, mode, decodeWireValue[SiteAutomation], &decoded.Automation)
+		if err != nil {
+			return err
+		}
+		if !seenAutomation {
+			return missingRequiredField("ThreadTurnToolCard.automation")
+		}
+		if err := rejectUnexpectedFieldsForMode(fields, "ThreadTurnToolCard.siteSchedule", mode); err != nil {
+			return err
+		}
+		*value = ThreadTurnToolCard{kind: ThreadTurnToolCardKindSiteSchedule, variantSiteSchedule: &decoded}
+		return nil
+	case "site":
+		var decoded ThreadTurnToolCardSite
+		_, err = decodeNullableJSONField[string](fields, "projectId", "ThreadTurnToolCard.projectId", mode, decodeWireValue[string], &decoded.ProjectID)
+		if err != nil {
+			return err
+		}
+		seenReceipt, err := decodeJSONField(fields, "receipt", "ThreadTurnToolCard.receipt", false, mode, decodeWireValue[SiteReceipt], &decoded.Receipt)
+		if err != nil {
+			return err
+		}
+		if !seenReceipt {
+			return missingRequiredField("ThreadTurnToolCard.receipt")
+		}
+		if err := rejectUnexpectedFieldsForMode(fields, "ThreadTurnToolCard.site", mode); err != nil {
+			return err
+		}
+		*value = ThreadTurnToolCard{kind: ThreadTurnToolCardKindSite, variantSite: &decoded}
+		return nil
+	case "browserTool":
+		var decoded ThreadTurnToolCardBrowserTool
+		seenComputerUseChrome, err := decodeJSONField(fields, "computerUseChrome", "ThreadTurnToolCard.computerUseChrome", false, mode, decodeWireValue[bool], &decoded.ComputerUseChrome)
+		if err != nil {
+			return err
+		}
+		if !seenComputerUseChrome {
+			return missingRequiredField("ThreadTurnToolCard.computerUseChrome")
+		}
+		_, err = decodeNullableJSONField[string](fields, "pageUrl", "ThreadTurnToolCard.pageUrl", mode, decodeWireValue[string], &decoded.PageURL)
+		if err != nil {
+			return err
+		}
+		_, err = decodeNullableJSONField[ToolSurface](fields, "surface", "ThreadTurnToolCard.surface", mode, decodeWireValue[ToolSurface], &decoded.Surface)
+		if err != nil {
+			return err
+		}
+		_, err = decodeNullableJSONField[string](fields, "title", "ThreadTurnToolCard.title", mode, decodeWireValue[string], &decoded.Title)
+		if err != nil {
+			return err
+		}
+		if err := rejectUnexpectedFieldsForMode(fields, "ThreadTurnToolCard.browserTool", mode); err != nil {
+			return err
+		}
+		*value = ThreadTurnToolCard{kind: ThreadTurnToolCardKindBrowserTool, variantBrowserTool: &decoded}
+		return nil
+	case "environmentReview":
+		var decoded ThreadTurnToolCardEnvironmentReview
+		if err := rejectUnexpectedFieldsForMode(fields, "ThreadTurnToolCard.environmentReview", mode); err != nil {
+			return err
+		}
+		*value = ThreadTurnToolCard{kind: ThreadTurnToolCardKindEnvironmentReview, variantEnvironmentReview: &decoded}
+		return nil
+	case "createdTask":
+		var decoded ThreadTurnToolCardCreatedTask
+		_, err = decodeNullableJSONField[string](fields, "clientThreadId", "ThreadTurnToolCard.clientThreadId", mode, decodeWireValue[string], &decoded.ClientThreadID)
+		if err != nil {
+			return err
+		}
+		_, err = decodeNullableJSONField[string](fields, "hostId", "ThreadTurnToolCard.hostId", mode, decodeWireValue[string], &decoded.HostID)
+		if err != nil {
+			return err
+		}
+		seenKind, err := decodeJSONField(fields, "kind", "ThreadTurnToolCard.kind", false, mode, decodeWireValue[string], &decoded.Kind)
+		if err != nil {
+			return err
+		}
+		if !seenKind {
+			return missingRequiredField("ThreadTurnToolCard.kind")
+		}
+		_, err = decodeNullableJSONField[string](fields, "target", "ThreadTurnToolCard.target", mode, decodeWireValue[string], &decoded.Target)
+		if err != nil {
+			return err
+		}
+		_, err = decodeNullableJSONField[string](fields, "threadId", "ThreadTurnToolCard.threadId", mode, decodeWireValue[string], &decoded.ThreadID)
+		if err != nil {
+			return err
+		}
+		if err := rejectUnexpectedFieldsForMode(fields, "ThreadTurnToolCard.createdTask", mode); err != nil {
+			return err
+		}
+		*value = ThreadTurnToolCard{kind: ThreadTurnToolCardKindCreatedTask, variantCreatedTask: &decoded}
+		return nil
+	case "automationView":
+		var decoded ThreadTurnToolCardAutomationView
+		seenAutomationID, err := decodeJSONField(fields, "automationId", "ThreadTurnToolCard.automationId", false, mode, decodeWireValue[string], &decoded.AutomationID)
+		if err != nil {
+			return err
+		}
+		if !seenAutomationID {
+			return missingRequiredField("ThreadTurnToolCard.automationId")
+		}
+		if err := rejectUnexpectedFieldsForMode(fields, "ThreadTurnToolCard.automationView", mode); err != nil {
+			return err
+		}
+		*value = ThreadTurnToolCard{kind: ThreadTurnToolCardKindAutomationView, variantAutomationView: &decoded}
+		return nil
+	case "automationDelete":
+		var decoded ThreadTurnToolCardAutomationDelete
+		seenAutomationID, err := decodeJSONField(fields, "automationId", "ThreadTurnToolCard.automationId", false, mode, decodeWireValue[string], &decoded.AutomationID)
+		if err != nil {
+			return err
+		}
+		if !seenAutomationID {
+			return missingRequiredField("ThreadTurnToolCard.automationId")
+		}
+		_, err = decodeNullableJSONField[AutomationSnapshot](fields, "snapshot", "ThreadTurnToolCard.snapshot", mode, decodeWireValue[AutomationSnapshot], &decoded.Snapshot)
+		if err != nil {
+			return err
+		}
+		seenStatus, err := decodeJSONField(fields, "status", "ThreadTurnToolCard.status", false, mode, decodeWireValue[AutomationDeleteStatus], &decoded.Status)
+		if err != nil {
+			return err
+		}
+		if !seenStatus {
+			return missingRequiredField("ThreadTurnToolCard.status")
+		}
+		if err := rejectUnexpectedFieldsForMode(fields, "ThreadTurnToolCard.automationDelete", mode); err != nil {
+			return err
+		}
+		*value = ThreadTurnToolCard{kind: ThreadTurnToolCardKindAutomationDelete, variantAutomationDelete: &decoded}
+		return nil
+	case "environmentSetup":
+		var decoded ThreadTurnToolCardEnvironmentSetup
+		seenAccess, err := decodeJSONField(fields, "access", "ThreadTurnToolCard.access", false, mode, decodeWireValue[string], &decoded.Access)
+		if err != nil {
+			return err
+		}
+		if !seenAccess {
+			return missingRequiredField("ThreadTurnToolCard.access")
+		}
+		seenName, err := decodeJSONField(fields, "name", "ThreadTurnToolCard.name", false, mode, decodeWireValue[string], &decoded.Name)
+		if err != nil {
+			return err
+		}
+		if !seenName {
+			return missingRequiredField("ThreadTurnToolCard.name")
+		}
+		_, err = decodeNullableJSONField[[]string](fields, "networkDomains", "ThreadTurnToolCard.networkDomains", mode, wireSliceDecoder(decodeWireValue[string]), &decoded.NetworkDomains)
+		if err != nil {
+			return err
+		}
+		seenNetworkEnabled, err := decodeJSONField(fields, "networkEnabled", "ThreadTurnToolCard.networkEnabled", false, mode, decodeWireValue[bool], &decoded.NetworkEnabled)
+		if err != nil {
+			return err
+		}
+		if !seenNetworkEnabled {
+			return missingRequiredField("ThreadTurnToolCard.networkEnabled")
+		}
+		seenRepositories, err := decodeJSONField(fields, "repositories", "ThreadTurnToolCard.repositories", false, mode, wireSliceDecoder(decodeWireValue[string]), &decoded.Repositories)
+		if err != nil {
+			return err
+		}
+		if !seenRepositories {
+			return missingRequiredField("ThreadTurnToolCard.repositories")
+		}
+		seenSecretNames, err := decodeJSONField(fields, "secretNames", "ThreadTurnToolCard.secretNames", false, mode, wireSliceDecoder(decodeWireValue[string]), &decoded.SecretNames)
+		if err != nil {
+			return err
+		}
+		if !seenSecretNames {
+			return missingRequiredField("ThreadTurnToolCard.secretNames")
+		}
+		seenSuccess, err := decodeJSONField(fields, "success", "ThreadTurnToolCard.success", false, mode, decodeWireValue[bool], &decoded.Success)
+		if err != nil {
+			return err
+		}
+		if !seenSuccess {
+			return missingRequiredField("ThreadTurnToolCard.success")
+		}
+		if err := rejectUnexpectedFieldsForMode(fields, "ThreadTurnToolCard.environmentSetup", mode); err != nil {
+			return err
+		}
+		*value = ThreadTurnToolCard{kind: ThreadTurnToolCardKindEnvironmentSetup, variantEnvironmentSetup: &decoded}
+		return nil
+	default:
+		return unknownUnionVariant("ThreadTurnToolCard", "type", variant)
+	}
+}
+
 type ThreadUnreadPositionKind string
 
 const (
@@ -68902,6 +75613,183 @@ func (value *ThreadUnreadPosition) unmarshalJSON(data []byte, mode wireDecodeMod
 		return nil
 	default:
 		return unknownUnionVariant("ThreadUnreadPosition", "type", variant)
+	}
+}
+
+type ToolSurfaceKind string
+
+const (
+	ToolSurfaceKindBrowserUse  ToolSurfaceKind = "browserUse"
+	ToolSurfaceKindComputerUse ToolSurfaceKind = "computerUse"
+)
+
+type ToolSurface struct {
+	kind               ToolSurfaceKind
+	variantBrowserUse  *ToolSurfaceBrowserUse
+	variantComputerUse *ToolSurfaceComputerUse
+}
+
+type ToolSurfaceBrowserUse struct {
+	Backend             *Nullable[string]         `json:"backend,omitempty"`
+	BrowserFamily       *Nullable[string]         `json:"browserFamily,omitempty"`
+	BrowserID           *Nullable[string]         `json:"browserId,omitempty"`
+	ExtensionInstanceID *Nullable[string]         `json:"extensionInstanceId,omitempty"`
+	History             *Nullable[BrowserHistory] `json:"history,omitempty"`
+	OpenTabs            *Nullable[[]BrowserTab]   `json:"openTabs,omitempty"`
+	SessionEnded        *Nullable[bool]           `json:"sessionEnded,omitempty"`
+	WebMCPCalls         *Nullable[[]WebMcpCall]   `json:"webMcpCalls,omitempty"`
+}
+
+type ToolSurfaceComputerUse struct {
+	App *Nullable[ComputerUseApp] `json:"app,omitempty"`
+}
+
+func NewToolSurfaceBrowserUse(payload ToolSurfaceBrowserUse) ToolSurface {
+	return ToolSurface{kind: ToolSurfaceKindBrowserUse, variantBrowserUse: &payload}
+}
+
+func NewToolSurfaceComputerUse(payload ToolSurfaceComputerUse) ToolSurface {
+	return ToolSurface{kind: ToolSurfaceKindComputerUse, variantComputerUse: &payload}
+}
+
+func (value ToolSurface) Kind() ToolSurfaceKind {
+	return value.kind
+}
+
+func (value ToolSurface) IsValid() bool {
+	switch value.kind {
+	case ToolSurfaceKindBrowserUse:
+		return value.variantBrowserUse != nil
+	case ToolSurfaceKindComputerUse:
+		return value.variantComputerUse != nil
+	default:
+		return false
+	}
+}
+
+func (value ToolSurface) AsBrowserUse() (ToolSurfaceBrowserUse, bool) {
+	if value.kind != ToolSurfaceKindBrowserUse || value.variantBrowserUse == nil {
+		return ToolSurfaceBrowserUse{}, false
+	}
+	return *value.variantBrowserUse, true
+}
+
+func (value ToolSurface) AsComputerUse() (ToolSurfaceComputerUse, bool) {
+	if value.kind != ToolSurfaceKindComputerUse || value.variantComputerUse == nil {
+		return ToolSurfaceComputerUse{}, false
+	}
+	return *value.variantComputerUse, true
+}
+
+func (value ToolSurface) MarshalJSON() ([]byte, error) {
+	switch value.kind {
+	case ToolSurfaceKindBrowserUse:
+		if value.variantBrowserUse == nil {
+			return nil, invalidUnionVariant("ToolSurface", "browserUse")
+		}
+		return json.Marshal(struct {
+			Backend             *Nullable[string]         `json:"backend,omitempty"`
+			BrowserFamily       *Nullable[string]         `json:"browserFamily,omitempty"`
+			BrowserID           *Nullable[string]         `json:"browserId,omitempty"`
+			ExtensionInstanceID *Nullable[string]         `json:"extensionInstanceId,omitempty"`
+			History             *Nullable[BrowserHistory] `json:"history,omitempty"`
+			Kind                string                    `json:"kind"`
+			OpenTabs            *Nullable[[]BrowserTab]   `json:"openTabs,omitempty"`
+			SessionEnded        *Nullable[bool]           `json:"sessionEnded,omitempty"`
+			WebMCPCalls         *Nullable[[]WebMcpCall]   `json:"webMcpCalls,omitempty"`
+		}{
+			Backend:             value.variantBrowserUse.Backend,
+			BrowserFamily:       value.variantBrowserUse.BrowserFamily,
+			BrowserID:           value.variantBrowserUse.BrowserID,
+			ExtensionInstanceID: value.variantBrowserUse.ExtensionInstanceID,
+			History:             value.variantBrowserUse.History,
+			Kind:                "browserUse",
+			OpenTabs:            value.variantBrowserUse.OpenTabs,
+			SessionEnded:        value.variantBrowserUse.SessionEnded,
+			WebMCPCalls:         value.variantBrowserUse.WebMCPCalls,
+		})
+	case ToolSurfaceKindComputerUse:
+		if value.variantComputerUse == nil {
+			return nil, invalidUnionVariant("ToolSurface", "computerUse")
+		}
+		return json.Marshal(struct {
+			App  *Nullable[ComputerUseApp] `json:"app,omitempty"`
+			Kind string                    `json:"kind"`
+		}{
+			App:  value.variantComputerUse.App,
+			Kind: "computerUse",
+		})
+	default:
+		return nil, invalidUnionValue("ToolSurface")
+	}
+}
+
+func (value *ToolSurface) UnmarshalJSON(data []byte) error {
+	return value.unmarshalJSON(data, wireDecodeClosed)
+}
+
+func (value *ToolSurface) unmarshalJSON(data []byte, mode wireDecodeMode) error {
+	fields, err := decodeObjectFields(data, "ToolSurface")
+	if err != nil {
+		return err
+	}
+	variant, err := decodeTaggedUnionDiscriminator(fields, "kind", "ToolSurface")
+	if err != nil {
+		return err
+	}
+	switch variant {
+	case "browserUse":
+		var decoded ToolSurfaceBrowserUse
+		_, err = decodeNullableJSONField[string](fields, "backend", "ToolSurface.backend", mode, decodeWireValue[string], &decoded.Backend)
+		if err != nil {
+			return err
+		}
+		_, err = decodeNullableJSONField[string](fields, "browserFamily", "ToolSurface.browserFamily", mode, decodeWireValue[string], &decoded.BrowserFamily)
+		if err != nil {
+			return err
+		}
+		_, err = decodeNullableJSONField[string](fields, "browserId", "ToolSurface.browserId", mode, decodeWireValue[string], &decoded.BrowserID)
+		if err != nil {
+			return err
+		}
+		_, err = decodeNullableJSONField[string](fields, "extensionInstanceId", "ToolSurface.extensionInstanceId", mode, decodeWireValue[string], &decoded.ExtensionInstanceID)
+		if err != nil {
+			return err
+		}
+		_, err = decodeNullableJSONField[BrowserHistory](fields, "history", "ToolSurface.history", mode, decodeWireValue[BrowserHistory], &decoded.History)
+		if err != nil {
+			return err
+		}
+		_, err = decodeNullableJSONField[[]BrowserTab](fields, "openTabs", "ToolSurface.openTabs", mode, wireSliceDecoder(decodeWireValue[BrowserTab]), &decoded.OpenTabs)
+		if err != nil {
+			return err
+		}
+		_, err = decodeNullableJSONField[bool](fields, "sessionEnded", "ToolSurface.sessionEnded", mode, decodeWireValue[bool], &decoded.SessionEnded)
+		if err != nil {
+			return err
+		}
+		_, err = decodeNullableJSONField[[]WebMcpCall](fields, "webMcpCalls", "ToolSurface.webMcpCalls", mode, wireSliceDecoder(decodeWireValue[WebMcpCall]), &decoded.WebMCPCalls)
+		if err != nil {
+			return err
+		}
+		if err := rejectUnexpectedFieldsForMode(fields, "ToolSurface.browserUse", mode); err != nil {
+			return err
+		}
+		*value = ToolSurface{kind: ToolSurfaceKindBrowserUse, variantBrowserUse: &decoded}
+		return nil
+	case "computerUse":
+		var decoded ToolSurfaceComputerUse
+		_, err = decodeNullableJSONField[ComputerUseApp](fields, "app", "ToolSurface.app", mode, decodeWireValue[ComputerUseApp], &decoded.App)
+		if err != nil {
+			return err
+		}
+		if err := rejectUnexpectedFieldsForMode(fields, "ToolSurface.computerUse", mode); err != nil {
+			return err
+		}
+		*value = ToolSurface{kind: ToolSurfaceKindComputerUse, variantComputerUse: &decoded}
+		return nil
+	default:
+		return unknownUnionVariant("ToolSurface", "kind", variant)
 	}
 }
 

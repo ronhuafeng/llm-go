@@ -309,6 +309,21 @@ recorder and changes no application acceptance or server-request authority.
 
 ## Compatibility and evidence
 
+At the `rust-v0.179.0` baseline, `Threads.ItemsList`, `ItemsRead`, and
+`TurnsList` keep their existing inline response types. Use their `Extended`
+variants with `ClientCapabilities.ExperimentalAPI` to retain image references
+and saved turn metadata. Set `DeferImages` on the extended call to defer
+eligible image data; use `Threads.ImagesRead` to retrieve a reference. An
+opaque `ItemsRevision` alone does not establish that pages can be reused across
+resume; follow the server's before/read/resume/after revision checks.
+
+`Accounts.RateLimitsRead` can now select a loaded thread by `ThreadID`.
+Without it, the result is for the default provider, not necessarily that
+thread. `SpendControlLimitSnapshot.Unit` distinguishes `usd` from `credit`;
+an omitted unit is the older credits representation. The existing no-argument
+`Accounts.VoiceSettingsRead` still works. Use `VoiceSettingsReadWithParams`
+for a spoken-language preference.
+
 At the `rust-v0.174.0` baseline, dynamic-tool replies use
 `DynamicToolCallResult`; `DynamicToolCallResponse` remains a type alias.
 Existing `ContentItems` / `Success` struct literals still work. Alternatively,

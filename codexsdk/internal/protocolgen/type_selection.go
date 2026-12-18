@@ -3,6 +3,7 @@ package protocolgen
 // typeSelection owns naming and selection only for one construction. It is never
 // retained on the mutable input plan or shared between generation calls.
 type typeSelection struct {
+	extendedHistoryViews                    map[string]string
 	plan                                    ProtocolTypePlan
 	resolver                                generatedDefinitionNameResolver
 	selectGeneratedEnums                    []EnumPlan

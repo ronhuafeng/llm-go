@@ -13,6 +13,12 @@ changes may occur in minor releases.
 
 #### Added
 
+- Synchronize the App Server protocol with Codex `rust-v0.179.0`
+  (`def35dcf1e9d26e96d542cbe87d9db15d088cb6b`). Add the account plan and spend
+  units, thread-scoped quotas, new error classification, and opt-in extended
+  history with image references. Keep existing inline history and no-argument
+  voice-settings Go methods. Existing live scenarios remain required.
+
 - Synchronize the App Server protocol with Codex `rust-v0.174.0`
   (`2d42293d1d32079068f1e4ed8aa70fdbf146ec01`), adding account voice settings,
   structured/error dynamic-tool results, Guardian root evidence and tool-call
