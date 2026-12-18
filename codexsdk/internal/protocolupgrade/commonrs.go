@@ -18,6 +18,7 @@ type requestMapping struct {
 
 var requestEntryRE = regexp.MustCompile(`(?s)(?P<prefix>(?:\s*(?:#\[[^\n]*\]|///[^\n]*|//[^\n]*)\n)*)\s*(?P<variant>[A-Za-z][A-Za-z0-9_]*)(?:\s*=>\s*"(?P<wire>[^"]+)")?\s*\{(?P<body>.*?)\n\s*\},`)
 var responseEntryRE = regexp.MustCompile(`response:\s*([^,\n]+)`)
+var stableSchemaEntryRE = regexp.MustCompile(`(?m)^\s*stable_schema:\s*([^,\n]+)`)
 
 func loadCommonRSSourceSHA(commonRS, explicit string) (string, error) {
 	if explicit != "" {
@@ -87,6 +88,11 @@ func parseRequestMappings(path string) (map[string]requestMapping, error) {
 			if response == nil {
 				continue
 			}
+			// For split history responses, both export sets use the stable
+			// schema name, not the runtime generic response type.
+			if stable := stableSchemaEntryRE.FindStringSubmatch(named["body"]); stable != nil {
+				response = stable
+			}
 			if _, duplicate := mappings[wire]; duplicate {
 				return nil, fmt.Errorf("duplicate response mapping for %q", wire)
 			}
@@ -101,16 +107,13 @@ func parseRequestMappings(path string) (map[string]requestMapping, error) {
 }
 
 func extractMacroBody(text, macroName string) (string, error) {
-	marker := macroName + "!"
-	start := strings.Index(text, marker)
-	if start < 0 {
-		return "", fmt.Errorf("macro %s not found", macroName)
+	// Ignore references to the macro inside another macro's expansion.
+	invocation := regexp.MustCompile(`(?m)^[\t ]*` + regexp.QuoteMeta(macroName) + `![\t ]*\{`)
+	match := invocation.FindStringIndex(text)
+	if match == nil {
+		return "", fmt.Errorf("macro %s invocation not found", macroName)
 	}
-	open := strings.Index(text[start:], "{")
-	if open < 0 {
-		return "", fmt.Errorf("macro %s is missing a body", macroName)
-	}
-	openIndex := start + open
+	openIndex := match[1] - 1
 	closeIndex, err := findMatchingBrace(text, openIndex)
 	if err != nil {
 		return "", err

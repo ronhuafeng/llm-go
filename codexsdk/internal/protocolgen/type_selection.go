@@ -29,7 +29,7 @@ type typeSelection struct {
 }
 
 func newTypeSelection(plan ProtocolTypePlan) (*typeSelection, error) {
-	plan = normalizeExplicitProtocolTypePlan(plan)
+	plan = normalizeExplicitProtocolTypePlan(lowerTaggedChoices(plan))
 	resolver, err := newGeneratedDefinitionNameResolver(plan)
 	if err != nil {
 		return nil, err
