@@ -556,41 +556,94 @@ func TestNotificationRetentionReplayFailureRacePreservesFirstCause(t *testing.T)
 
 func TestNotificationRetentionProcessAttachmentWithRequiredRawEvents(t *testing.T) {
 	for _, replay := range []bool{false, true} {
-		t.Run(map[bool]string{false: "attached", true: "replayed"}[replay], func(t *testing.T) {
-			options := rawOptions(t, "raw-happy", func(context.Context, RawNotification) error { return nil })
-			options.Env = []string{"CODEXSDK_FAKE_RECORD=" + tempRecord(t), "CODEX_HOME=" + t.TempDir()}
-			options.NotificationRetention = NotificationRetentionBudget{MaxCount: 128, MaxBytes: 64 << 10}
-			c, err := New(options)
-			if err != nil {
-				t.Fatal(err)
-			}
-			defer c.Close()
-			if replay {
-				ready := make(chan struct{})
-				var once sync.Once
-				c.testBeforeExactTurnAttach = func() {
+		for _, overflow := range []bool{false, true} {
+			name := map[bool]string{false: "attached", true: "replayed"}[replay] + "/" + map[bool]string{false: "fits", true: "overflow"}[overflow]
+			t.Run(name, func(t *testing.T) {
+				release := make(chan struct{})
+				var releaseOnce sync.Once
+				unblock := func() { releaseOnce.Do(func() { close(release) }) }
+				mode := "raw-happy"
+				if overflow {
+					mode = "raw-retention-overflow"
+				}
+				options := rawOptions(t, mode, func(ctx context.Context, _ RawNotification) error {
 					select {
-					case <-ready:
+					case <-release:
+					case <-ctx.Done():
+					}
+					return nil
+				})
+				options.Env = []string{"CODEXSDK_FAKE_RECORD=" + tempRecord(t), "CODEX_HOME=" + t.TempDir()}
+				// This success case owns attachment and delivery, not a fixed Go
+				// struct size. Leave finite headroom for evolving protocol types
+				// and hold the callbacks to exercise the full concurrent charge.
+				limit := int64(1 << 20)
+				if overflow {
+					// The fixture emits a 128 KiB string: its raw value alone
+					// exceeds 64 KiB, independently of generated Go layouts.
+					limit = 64 << 10
+				}
+				options.NotificationRetention = NotificationRetentionBudget{MaxCount: 128, MaxBytes: limit}
+				c, err := New(options)
+				if err != nil {
+					t.Fatal(err)
+				}
+				defer c.Close()
+				defer unblock()
+				if replay {
+					ready := make(chan struct{})
+					var once sync.Once
+					c.testBeforeExactTurnAttach = func() {
+						select {
+						case <-ready:
+						case <-c.ctx.Done():
+						}
+					}
+					c.testPendingExactNotification = func(n rpcNotification) {
+						if n.method == "turn/completed" {
+							once.Do(func() { close(ready) })
+						}
+					}
+				}
+				ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+				defer cancel()
+				stream, err := c.ThreadRunner().StartStream(ctx, StartThreadRunRequest{Turn: protocolv2.TurnStartParams{Input: []protocolv2.UserInput{}}})
+				if overflow {
+					if err == nil {
+						_, err = stream.Wait(ctx)
+					}
+					if !errors.Is(err, ErrNotificationRetention) {
+						t.Fatalf("undersized process attachment budget: %v", err)
+					}
+					requireRetentionFailure(t, c)
+					return
+				}
+				if err != nil {
+					t.Fatal(err)
+				}
+				// raw-happy emits four raw items and three typed observations.
+				// The first raw callback is executing; all six later frames must
+				// coexist in the queue before callbacks are released.
+				for len(c.notifications) != 6 {
+					select {
+					case <-ctx.Done():
+						t.Fatalf("full callback queue not admitted: %v", ctx.Err())
 					case <-c.ctx.Done():
+						t.Fatal("client failed before admitting all fixture frames")
+					case <-time.After(time.Millisecond):
 					}
 				}
-				c.testPendingExactNotification = func(n rpcNotification) {
-					if n.method == "turn/completed" {
-						once.Do(func() { close(ready) })
-					}
+				unblock()
+				result, err := stream.Wait(ctx)
+				if err != nil || len(result.Run.Notifications) != 3 || result.Run.Turn.Status != protocolv2.TurnStatusCompleted {
+					t.Fatalf("bounded process attachment: err=%v notifications=%d status=%s", err, len(result.Run.Notifications), result.Run.Turn.Status)
 				}
-			}
-			ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
-			defer cancel()
-			result, err := c.ThreadRunner().Start(ctx, StartThreadRunRequest{Turn: protocolv2.TurnStartParams{Input: []protocolv2.UserInput{}}})
-			if err != nil || len(result.Run.Notifications) != 3 || result.Run.Turn.Status != protocolv2.TurnStatusCompleted {
-				t.Fatalf("bounded process attachment: err=%v notifications=%d status=%s", err, len(result.Run.Notifications), result.Run.Turn.Status)
-			}
-			count, bytes := retentionFacts(c.retention)
-			if count > 128 || bytes > 64<<10 {
-				t.Fatal("process attachment exceeded budget")
-			}
-		})
+				count, bytes := retentionFacts(c.retention)
+				if count > 128 || bytes > limit {
+					t.Fatal("process attachment exceeded budget")
+				}
+			})
+		}
 	}
 }
 

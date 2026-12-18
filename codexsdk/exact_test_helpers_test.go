@@ -1088,7 +1088,9 @@ func runFakeAppServer(mode string, extra []string) {
 			params, _ := message["params"].(map[string]any)
 			threadID, _ := params["threadId"].(string)
 			if strings.HasPrefix(mode, "raw-") {
-				if mode != "raw-missing" {
+				if mode == "raw-retention-overflow" {
+					send(map[string]any{"method": RawResponseItemCompletedExtension, "params": map[string]any{"threadId": threadID, "turnId": turnID, "item": map[string]any{"type": "compaction", "encrypted_content": strings.Repeat("x", 128<<10)}}})
+				} else if mode != "raw-missing" {
 					sendRawItem(threadID, turnID, "before-response", false)
 				}
 				if mode == "raw-overflow" {
