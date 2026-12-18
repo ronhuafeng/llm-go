@@ -559,7 +559,9 @@ func TestNotificationRetentionProcessAttachmentWithRequiredRawEvents(t *testing.
 		for _, overflow := range []bool{false, true} {
 			name := map[bool]string{false: "attached", true: "replayed"}[replay] + "/" + map[bool]string{false: "fits", true: "overflow"}[overflow]
 			t.Run(name, func(t *testing.T) {
+				entered := make(chan struct{})
 				release := make(chan struct{})
+				var enterOnce sync.Once
 				var releaseOnce sync.Once
 				unblock := func() { releaseOnce.Do(func() { close(release) }) }
 				mode := "raw-happy"
@@ -567,6 +569,7 @@ func TestNotificationRetentionProcessAttachmentWithRequiredRawEvents(t *testing.
 					mode = "raw-retention-overflow"
 				}
 				options := rawOptions(t, mode, func(ctx context.Context, _ RawNotification) error {
+					enterOnce.Do(func() { close(entered) })
 					select {
 					case <-release:
 					case <-ctx.Done():
@@ -624,6 +627,11 @@ func TestNotificationRetentionProcessAttachmentWithRequiredRawEvents(t *testing.
 				// raw-happy emits four raw items and three typed observations.
 				// The first raw callback is executing; all six later frames must
 				// coexist in the queue before callbacks are released.
+				select {
+				case <-entered:
+				case <-ctx.Done():
+					t.Fatal("first raw callback did not start")
+				}
 				for len(c.notifications) != 6 {
 					select {
 					case <-ctx.Done():
