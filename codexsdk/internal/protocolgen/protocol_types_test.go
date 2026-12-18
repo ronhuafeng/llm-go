@@ -1966,7 +1966,7 @@ func TestFirstPassTypesIncludeReviewedRPCDependencies(t *testing.T) {
 		"PluginDetail",
 		"ScheduledTaskSummary",
 		"ThreadItemsListResponse",
-		"ThreadItemEntry",
+		"ThreadListEntry",
 		"ThreadSection",
 		"ThreadRealtimeStartParams",
 		"ThreadRealtimeInitialItem",

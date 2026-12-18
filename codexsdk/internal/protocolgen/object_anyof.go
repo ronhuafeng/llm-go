@@ -90,6 +90,18 @@ func writeTaggedVariantAnyOfValidator(out *bytes.Buffer, variant TaggedUnionVari
 		for _, field := range branch {
 			writeNamedFieldDecoder(out, TypePlan{TypeName: variant.PayloadTypeName}, field, "decoded")
 		}
+		// Observation decoding ignores unknown nested record fields. Retain the
+		// matching branch's decoded projection so later closed encoding does not
+		// resurrect those fields from the raw anyOf slots. Other open branch
+		// fields remain verbatim; normal public decoding is lossless.
+		out.WriteString("if mode == wireDecodeServerObservation {\nnormalized := map[string]JSONValue{}\n")
+		for _, field := range branch {
+			fmt.Fprintf(out, "if _, present := input[%q]; present {\n", field.FieldName)
+			fmt.Fprintf(out, "data, err := json.Marshal(decoded.%s)\nif err != nil { return err }\n", fieldGoName(field.FieldName))
+			out.WriteString("raw, err := ParseJSONValue(data)\nif err != nil { return err }\n")
+			fmt.Fprintf(out, "normalized[%q] = raw\n}\n", field.FieldName)
+		}
+		out.WriteString("for name, raw := range normalized { input[name] = raw }\n}\n")
 		out.WriteString("return nil\n}(); err == nil { return nil }\n")
 	}
 	fmt.Fprintf(out, "return fmt.Errorf(%q)\n}\n", "decode "+variant.PayloadTypeName+": no anyOf branch matches")

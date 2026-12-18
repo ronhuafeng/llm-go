@@ -84,6 +84,7 @@ func LoadCoverageSchemas(root string, matrix CoverageMatrix) ([]SchemaFile, erro
 		if err != nil {
 			return nil, fmt.Errorf("load schema %s: %w", typ.Schema, err)
 		}
+		schema = normalizeReferencedTaggedAnyOf(schema)
 		files = append(files, SchemaFile{
 			Path:      typ.Schema,
 			TypeName:  typ.Type,

@@ -18,6 +18,7 @@ type requestMapping struct {
 
 var requestEntryRE = regexp.MustCompile(`(?s)(?P<prefix>(?:\s*(?:#\[[^\n]*\]|///[^\n]*|//[^\n]*)\n)*)\s*(?P<variant>[A-Za-z][A-Za-z0-9_]*)(?:\s*=>\s*"(?P<wire>[^"]+)")?\s*\{(?P<body>.*?)\n\s*\},`)
 var responseEntryRE = regexp.MustCompile(`response:\s*([^,\n]+)`)
+var stableSchemaEntryRE = regexp.MustCompile(`\bstable_schema:\s*([^,\n]+)`)
 
 func loadCommonRSSourceSHA(commonRS, explicit string) (string, error) {
 	if explicit != "" {
@@ -87,6 +88,11 @@ func parseRequestMappings(path string) (map[string]requestMapping, error) {
 			if response == nil {
 				continue
 			}
+			// Upstream exports specialized response shapes under the stable
+			// schema name in both complete and stable export sets (0.179.0).
+			if schema := stableSchemaEntryRE.FindStringSubmatch(named["body"]); schema != nil {
+				response = schema
+			}
 			if _, duplicate := mappings[wire]; duplicate {
 				return nil, fmt.Errorf("duplicate response mapping for %q", wire)
 			}
@@ -101,16 +107,14 @@ func parseRequestMappings(path string) (map[string]requestMapping, error) {
 }
 
 func extractMacroBody(text, macroName string) (string, error) {
-	marker := macroName + "!"
-	start := strings.Index(text, marker)
-	if start < 0 {
+	// The macro definition can invoke itself with parenthesized helper arms
+	// (for example @schema in 0.179.0) before its brace-delimited wire table.
+	// Only the wire-table invocation supplies request definitions.
+	invocation := regexp.MustCompile(`\b` + regexp.QuoteMeta(macroName) + `!\s*\{`).FindStringIndex(text)
+	if invocation == nil {
 		return "", fmt.Errorf("macro %s not found", macroName)
 	}
-	open := strings.Index(text[start:], "{")
-	if open < 0 {
-		return "", fmt.Errorf("macro %s is missing a body", macroName)
-	}
-	openIndex := start + open
+	openIndex := invocation[1] - 1
 	closeIndex, err := findMatchingBrace(text, openIndex)
 	if err != nil {
 		return "", err

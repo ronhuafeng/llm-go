@@ -309,6 +309,27 @@ recorder and changes no application acceptance or server-request authority.
 
 ## Compatibility and evidence
 
+At the `rust-v0.179.0` baseline, paginated history supports deferred images.
+`ThreadItemsListResponse.Data` and `ThreadItemsReadResponse.Data` now contain
+`ThreadListEntry` (replacing `ThreadItemEntry`), whose `Item` is `ThreadListItem`.
+`ThreadTurnsListResponse.Data` contains `ThreadListTurn` instead of `Turn`.
+Use the corresponding `NewThreadListItem...` constructors and `As...` accessors.
+For overlapping image alternatives, branch-specific fields use `*JSONValue`;
+at least one complete alternative must hold, and the other branch's fields
+retain their values. `DeferImages` requests references; `Threads.ImagesRead`
+retrieves the image using its thread/turn/item/index identity. `ItemsRevision`
+and the upstream reuse conditions describe when cached pages can be reused.
+
+New facades include account-session Add, filesystem CreateUniqueDirectory,
+thread EnvironmentAttach and MetadataList. Streamed sample text notifications
+carry the initiating request ID; the final sample response owns the result.
+VoiceSettingsRead accepts zero or one optional nullable params argument for
+spoken-language selection; existing calls without params still compile.
+Other additions include search routing, isolated dynamic tools, dynamic-tool
+output schema documents, managed workspace announcements and provider limits,
+spend-control units, voice previews and turn client IDs. These additions do not
+expand the live scenario guarantee.
+
 At the `rust-v0.174.0` baseline, dynamic-tool replies use
 `DynamicToolCallResult`; `DynamicToolCallResponse` remains a type alias.
 Existing `ContentItems` / `Success` struct literals still work. Alternatively,

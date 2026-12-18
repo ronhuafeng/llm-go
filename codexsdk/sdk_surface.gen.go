@@ -324,6 +324,14 @@ func (c *Client) WindowsSandbox() WindowsSandbox {
 	return WindowsSandbox{client: c}
 }
 
+func (f AccountSession) Add(ctx context.Context, params protocolv2.AccountSessionsAddParams) (protocolv2.AccountSessionsAddResponse, error) {
+	var response protocolv2.AccountSessionsAddResponse
+	if err := f.client.callProtocol(ctx, protocolv2.MethodAccountSessionAdd, params, &response); err != nil {
+		return protocolv2.AccountSessionsAddResponse{}, err
+	}
+	return response, nil
+}
+
 func (f AccountSession) List(ctx context.Context, params protocolv2.AccountSessionsListParams) (protocolv2.AccountSessionsResponse, error) {
 	var response protocolv2.AccountSessionsResponse
 	if err := f.client.callProtocol(ctx, protocolv2.MethodAccountSessionList, params, &response); err != nil {
@@ -496,9 +504,16 @@ func (f Accounts) UsageRead(ctx context.Context, params ...*protocolv2.Nullable[
 	return response, nil
 }
 
-func (f Accounts) VoiceSettingsRead(ctx context.Context) (protocolv2.AccountVoiceSettingsReadResponse, error) {
+func (f Accounts) VoiceSettingsRead(ctx context.Context, params ...*protocolv2.Nullable[protocolv2.AccountVoiceSettingsReadParams]) (protocolv2.AccountVoiceSettingsReadResponse, error) {
 	var response protocolv2.AccountVoiceSettingsReadResponse
-	if err := f.client.callProtocolNoParams(ctx, protocolv2.MethodAccountVoiceSettingsRead, &response); err != nil {
+	if len(params) > 1 {
+		return response, fmt.Errorf("codexsdk: account/voiceSettings/read accepts at most one params value")
+	}
+	var supplied any
+	if len(params) == 1 {
+		supplied = params[0]
+	}
+	if err := f.client.callProtocol(ctx, protocolv2.MethodAccountVoiceSettingsRead, supplied, &response); err != nil {
 		return protocolv2.AccountVoiceSettingsReadResponse{}, err
 	}
 	return response, nil
@@ -708,6 +723,14 @@ func (f FS) CreateDirectory(ctx context.Context, params protocolv2.FsCreateDirec
 	var response protocolv2.FsCreateDirectoryResponse
 	if err := f.client.callProtocol(ctx, protocolv2.MethodFSCreateDirectory, params, &response); err != nil {
 		return protocolv2.FsCreateDirectoryResponse{}, err
+	}
+	return response, nil
+}
+
+func (f FS) CreateUniqueDirectory(ctx context.Context, params protocolv2.FsCreateUniqueDirectoryParams) (protocolv2.FsCreateUniqueDirectoryResponse, error) {
+	var response protocolv2.FsCreateUniqueDirectoryResponse
+	if err := f.client.callProtocol(ctx, protocolv2.MethodFSCreateUniqueDirectory, params, &response); err != nil {
+		return protocolv2.FsCreateUniqueDirectoryResponse{}, err
 	}
 	return response, nil
 }
@@ -1406,6 +1429,14 @@ func (f Threads) Delete(ctx context.Context, params protocolv2.ThreadDeleteParam
 	return response, nil
 }
 
+func (f Threads) EnvironmentAttach(ctx context.Context, params protocolv2.ThreadEnvironmentAttachParams) (protocolv2.ThreadEnvironmentAttachResponse, error) {
+	var response protocolv2.ThreadEnvironmentAttachResponse
+	if err := f.client.callProtocol(ctx, protocolv2.MethodThreadEnvironmentAttach, params, &response); err != nil {
+		return protocolv2.ThreadEnvironmentAttachResponse{}, err
+	}
+	return response, nil
+}
+
 func (f Threads) Fork(ctx context.Context, params protocolv2.ThreadForkParams) (protocolv2.ThreadForkResponse, error) {
 	var response protocolv2.ThreadForkResponse
 	if err := f.client.callProtocol(ctx, protocolv2.MethodThreadFork, params, &response); err != nil {
@@ -1442,6 +1473,14 @@ func (f Threads) GuardianReview(ctx context.Context, params protocolv2.ThreadGua
 	var response protocolv2.ThreadGuardianReviewResponse
 	if err := f.client.callProtocol(ctx, protocolv2.MethodThreadGuardianReview, params, &response); err != nil {
 		return protocolv2.ThreadGuardianReviewResponse{}, err
+	}
+	return response, nil
+}
+
+func (f Threads) ImagesRead(ctx context.Context, params protocolv2.ThreadImageReadParams) (protocolv2.ThreadImageReadResponse, error) {
+	var response protocolv2.ThreadImageReadResponse
+	if err := f.client.callProtocol(ctx, protocolv2.MethodThreadImagesRead, params, &response); err != nil {
+		return protocolv2.ThreadImageReadResponse{}, err
 	}
 	return response, nil
 }
@@ -1506,6 +1545,14 @@ func (f Threads) MemoryRead(ctx context.Context, params protocolv2.ThreadMemoryR
 	var response protocolv2.ThreadMemoryReadResponse
 	if err := f.client.callProtocol(ctx, protocolv2.MethodThreadMemoryRead, params, &response); err != nil {
 		return protocolv2.ThreadMemoryReadResponse{}, err
+	}
+	return response, nil
+}
+
+func (f Threads) MetadataList(ctx context.Context, params protocolv2.ThreadMetadataListParams) (protocolv2.ThreadMetadataListResponse, error) {
+	var response protocolv2.ThreadMetadataListResponse
+	if err := f.client.callProtocol(ctx, protocolv2.MethodThreadMetadataList, params, &response); err != nil {
+		return protocolv2.ThreadMetadataListResponse{}, err
 	}
 	return response, nil
 }

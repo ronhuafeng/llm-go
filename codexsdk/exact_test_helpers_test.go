@@ -914,8 +914,8 @@ func runFakeAppServer(mode string, extra []string) {
 			}
 			sendProtocolResult(id, protocolv2.ThreadItemsListResponse{
 				BackwardsCursor: protocolv2.Null[string](),
-				Data: []protocolv2.ThreadItemEntry{{
-					Item:   facadeThreadAgentMessageItem("item-agent-1", "final text"),
+				Data: []protocolv2.ThreadListEntry{{
+					Item:   protocolv2.NewThreadListItemAgentMessage(protocolv2.ThreadListItemAgentMessage{ID: "item-agent-1", Text: "final text"}),
 					TurnID: "turn-list-1",
 				}},
 				NextCursor: protocolv2.Value("next-item"),
@@ -927,7 +927,7 @@ func runFakeAppServer(mode string, extra []string) {
 			}
 			sendProtocolResult(id, protocolv2.ThreadTurnsListResponse{
 				BackwardsCursor: protocolv2.Null[string](),
-				Data:            []protocolv2.Turn{facadeThreadTurn("turn-list-1", []protocolv2.ThreadItem{facadeThreadAgentMessageItem("item-agent-1", "final text")})},
+				Data:            []protocolv2.ThreadListTurn{{ID: "turn-list-1", Items: []protocolv2.ThreadListItem{protocolv2.NewThreadListItemAgentMessage(protocolv2.ThreadListItemAgentMessage{ID: "item-agent-1", Text: "final text"})}, Status: protocolv2.TurnStatusCompleted}},
 				NextCursor:      protocolv2.Value("next-turn"),
 			})
 		case "thread/realtime/start":

@@ -14,17 +14,28 @@ var ExperimentalJSONFields = map[string]map[string]struct{}{
 		"workspaces":                 {},
 	},
 	"AccountSessionWorkspace": {
-		"accountId": {},
-		"imageUrl":  {},
-		"kind":      {},
-		"name":      {},
+		"accountId":                   {},
+		"canAccessWithSession":        {},
+		"imageUrl":                    {},
+		"isDeactivated":               {},
+		"isFedrampCompliantWorkspace": {},
+		"kind":                        {},
+		"name":                        {},
+	},
+	"AccountSessionsAddParams": {
+		"switchToAddedAccount": {},
+	},
+	"AccountSessionsAddResponse": {
+		"authUrl": {},
+		"loginId": {},
 	},
 	"AccountSessionsListParams": {
 		"refreshWorkspaceMetadata": {},
 	},
 	"AccountSessionsResponse": {
-		"activeSessionId": {},
-		"sessions":        {},
+		"activeSessionId":                 {},
+		"sessions":                        {},
+		"supportsChatgptAccountSwitching": {},
 	},
 	"AccountSessionsSwitchParams": {
 		"accountId":         {},
@@ -36,12 +47,19 @@ var ExperimentalJSONFields = map[string]map[string]struct{}{
 		"login_id": {},
 	},
 	"AccountSessionsSwitchResponseSessions": {
-		"activeSessionId": {},
-		"sessions":        {},
+		"activeSessionId":                 {},
+		"sessions":                        {},
+		"supportsChatgptAccountSwitching": {},
 	},
 	"AccountVoiceOption": {
-		"name":  {},
-		"voice": {},
+		"accent":      {},
+		"description": {},
+		"name":        {},
+		"previewUrl":  {},
+		"voice":       {},
+	},
+	"AccountVoiceSettingsReadParams": {
+		"spokenLanguage": {},
 	},
 	"AccountVoiceSettingsReadResponse": {
 		"selected": {},
@@ -87,6 +105,11 @@ var ExperimentalJSONFields = map[string]map[string]struct{}{
 		"enabled":                     {},
 		"open_world_enabled":          {},
 	},
+	"AutomationSnapshot": {
+		"kind":  {},
+		"name":  {},
+		"rrule": {},
+	},
 	"BedrockAwsProfile": {
 		"name":   {},
 		"region": {},
@@ -112,6 +135,16 @@ var ExperimentalJSONFields = map[string]map[string]struct{}{
 		"providerId": {},
 		"region":     {},
 	},
+	"BrowserHistory": {
+		"browser_id": {},
+		"provider":   {},
+	},
+	"BrowserTab": {
+		"faviconUrl": {},
+		"id":         {},
+		"title":      {},
+		"url":        {},
+	},
 	"CapabilityRootLocationEnvironment": {
 		"environmentId": {},
 		"path":          {},
@@ -132,6 +165,10 @@ var ExperimentalJSONFields = map[string]map[string]struct{}{
 		"id":     {},
 		"params": {},
 	},
+	"ClientRequestAccountSessionAdd": {
+		"id":     {},
+		"params": {},
+	},
 	"ClientRequestAccountSessionList": {
 		"id":     {},
 		"params": {},
@@ -141,7 +178,8 @@ var ExperimentalJSONFields = map[string]map[string]struct{}{
 		"params": {},
 	},
 	"ClientRequestAccountVoiceSettingsRead": {
-		"id": {},
+		"id":     {},
+		"params": {},
 	},
 	"ClientRequestAccountVoiceSettingsWrite": {
 		"id":     {},
@@ -160,6 +198,10 @@ var ExperimentalJSONFields = map[string]map[string]struct{}{
 		"params": {},
 	},
 	"ClientRequestEnvironmentStatus": {
+		"id":     {},
+		"params": {},
+	},
+	"ClientRequestFSCreateUniqueDirectory": {
 		"id":     {},
 		"params": {},
 	},
@@ -292,7 +334,15 @@ var ExperimentalJSONFields = map[string]map[string]struct{}{
 		"id":     {},
 		"params": {},
 	},
+	"ClientRequestThreadEnvironmentAttach": {
+		"id":     {},
+		"params": {},
+	},
 	"ClientRequestThreadGuardianReview": {
+		"id":     {},
+		"params": {},
+	},
+	"ClientRequestThreadImagesRead": {
 		"id":     {},
 		"params": {},
 	},
@@ -309,6 +359,10 @@ var ExperimentalJSONFields = map[string]map[string]struct{}{
 		"params": {},
 	},
 	"ClientRequestThreadMemoryRead": {
+		"id":     {},
+		"params": {},
+	},
+	"ClientRequestThreadMetadataList": {
 		"id":     {},
 		"params": {},
 	},
@@ -452,6 +506,12 @@ var ExperimentalJSONFields = map[string]map[string]struct{}{
 		"additionalPermissions": {},
 		"availableDecisions":    {},
 	},
+	"ComputerUseAppAppID": {
+		"appId": {},
+	},
+	"ComputerUseAppDisplayName": {
+		"displayName": {},
+	},
 	"Config": {
 		"apps": {},
 	},
@@ -469,12 +529,14 @@ var ExperimentalJSONFields = map[string]map[string]struct{}{
 		"async":                  {},
 		"command":                {},
 		"commandWindows":         {},
+		"includeWorkspaceRoots":  {},
 		"onFailure":              {},
 		"statusMessage":          {},
 		"timeoutSec":             {},
 	},
 	"ConfiguredHookHandlerMCPTool": {
 		"additionalContextLimit": {},
+		"includeWorkspaceRoots":  {},
 		"input":                  {},
 		"onFailure":              {},
 		"server":                 {},
@@ -508,12 +570,14 @@ var ExperimentalJSONFields = map[string]map[string]struct{}{
 		"description":  {},
 		"inputSchema":  {},
 		"name":         {},
+		"outputSchema": {},
 	},
 	"DynamicToolSpecFunction": {
 		"deferLoading": {},
 		"description":  {},
 		"inputSchema":  {},
 		"name":         {},
+		"outputSchema": {},
 	},
 	"DynamicToolSpecNamespace": {
 		"description": {},
@@ -548,6 +612,15 @@ var ExperimentalJSONFields = map[string]map[string]struct{}{
 	"EnvironmentStatusResponse": {
 		"error":  {},
 		"status": {},
+	},
+	"FsCreateUniqueDirectoryParams": {
+		"path":                   {},
+		"resolveSymlinksThrough": {},
+		"subdirectories":         {},
+	},
+	"FsCreateUniqueDirectoryResponse": {
+		"path":                  {},
+		"subdirectoriesCreated": {},
 	},
 	"FuzzyFileSearchSessionStartParams": {
 		"roots":     {},
@@ -994,6 +1067,60 @@ var ExperimentalJSONFields = map[string]map[string]struct{}{
 		"gauges":  {},
 		"process": {},
 	},
+	"SiteAutomation": {
+		"display_schedule": {},
+		"id":               {},
+		"is_enabled":       {},
+		"next_run_times":   {},
+		"schedule":         {},
+		"title":            {},
+	},
+	"SitePublication": {
+		"current_live_url":     {},
+		"current_preview_url":  {},
+		"deployment_url":       {},
+		"error":                {},
+		"has_mcp":              {},
+		"id":                   {},
+		"is_async_publication": {},
+		"is_current":           {},
+		"kind":                 {},
+		"mcp_connection":       {},
+		"project_id":           {},
+		"slug":                 {},
+		"status":               {},
+		"title":                {},
+		"type":                 {},
+		"updated_at":           {},
+		"url":                  {},
+		"version_id":           {},
+	},
+	"SiteReceipt": {
+		"current_live_url":     {},
+		"current_preview_url":  {},
+		"deployment":           {},
+		"deployment_url":       {},
+		"error":                {},
+		"has_mcp":              {},
+		"id":                   {},
+		"is_async_publication": {},
+		"is_current":           {},
+		"kind":                 {},
+		"mcp_connection":       {},
+		"project_id":           {},
+		"schedule_suggestion":  {},
+		"slug":                 {},
+		"status":               {},
+		"title":                {},
+		"type":                 {},
+		"updated_at":           {},
+		"url":                  {},
+		"version_id":           {},
+	},
+	"SiteScheduleSuggestion": {
+		"schedule": {},
+		"title":    {},
+	},
 	"Thread": {
 		"attachedToThreadId":                 {},
 		"canAcceptDirectInput":               {},
@@ -1045,6 +1172,12 @@ var ExperimentalJSONFields = map[string]map[string]struct{}{
 		"environmentId":         {},
 		"runtimeWorkspaceRoots": {},
 	},
+	"ThreadEnvironmentAttachParams": {
+		"cwd":           {},
+		"environmentId": {},
+		"threadId":      {},
+		"turnId":        {},
+	},
 	"ThreadForkParams": {
 		"attachToSource":                   {},
 		"beforeTurnId":                     {},
@@ -1054,6 +1187,7 @@ var ExperimentalJSONFields = map[string]map[string]struct{}{
 		"path":                             {},
 		"permissions":                      {},
 		"runtimeWorkspaceRoots":            {},
+		"useSearchMcp":                     {},
 	},
 	"ThreadForkResponse": {
 		"activePermissionProfile": {},
@@ -1076,6 +1210,27 @@ var ExperimentalJSONFields = map[string]map[string]struct{}{
 		"callId":           {},
 		"usedRootEvidence": {},
 	},
+	"ThreadImageReadParams": {
+		"index":     {},
+		"itemId":    {},
+		"sourceKey": {},
+		"threadId":  {},
+		"turnId":    {},
+	},
+	"ThreadImageReadResponseResult": {
+		"result": {},
+	},
+	"ThreadImageReadResponseURL": {
+		"url": {},
+	},
+	"ThreadImageRef": {
+		"height":    {},
+		"index":     {},
+		"itemId":    {},
+		"sourceKey": {},
+		"turnId":    {},
+		"width":     {},
+	},
 	"ThreadIncrementElicitationParams": {
 		"threadId": {},
 	},
@@ -1083,20 +1238,232 @@ var ExperimentalJSONFields = map[string]map[string]struct{}{
 		"count":  {},
 		"paused": {},
 	},
-	"ThreadItemEntry": {
-		"outputDeferred": {},
-	},
 	"ThreadItemOutputDeferral": {
 		"commandExecution": {},
 		"mcpToolCall":      {},
 	},
+	"ThreadItemsListParams": {
+		"deferImages": {},
+	},
 	"ThreadItemsReadParams": {
-		"itemIds":  {},
-		"threadId": {},
-		"turnId":   {},
+		"deferImages": {},
+		"deferOutput": {},
+		"itemIds":     {},
+		"threadId":    {},
+		"turnId":      {},
 	},
 	"ThreadItemsReadResponse": {
 		"data": {},
+	},
+	"ThreadListEntry": {
+		"completedAtMs":  {},
+		"item":           {},
+		"outputDeferred": {},
+		"startedAtMs":    {},
+		"turnId":         {},
+	},
+	"ThreadListInputAudio": {
+		"fileId": {},
+		"url":    {},
+	},
+	"ThreadListInputImage": {
+		"detail":   {},
+		"fileId":   {},
+		"imageRef": {},
+		"url":      {},
+	},
+	"ThreadListInputLocalAudio": {
+		"path": {},
+	},
+	"ThreadListInputLocalImage": {
+		"detail": {},
+		"path":   {},
+	},
+	"ThreadListInputMention": {
+		"name": {},
+		"path": {},
+	},
+	"ThreadListInputSkill": {
+		"name": {},
+		"path": {},
+	},
+	"ThreadListInputText": {
+		"text":          {},
+		"text_elements": {},
+	},
+	"ThreadListItemAgentMessage": {
+		"completedAtMs":  {},
+		"delivery":       {},
+		"id":             {},
+		"memoryCitation": {},
+		"moderation":     {},
+		"phase":          {},
+		"questions":      {},
+		"startedAtMs":    {},
+		"text":           {},
+	},
+	"ThreadListItemCollabAgentToolCall": {
+		"agentsStates":      {},
+		"completedAtMs":     {},
+		"id":                {},
+		"model":             {},
+		"prompt":            {},
+		"reasoningEffort":   {},
+		"receiverThreadIds": {},
+		"senderThreadId":    {},
+		"startedAtMs":       {},
+		"status":            {},
+		"tool":              {},
+	},
+	"ThreadListItemCommandExecution": {
+		"aggregatedOutput": {},
+		"command":          {},
+		"commandActions":   {},
+		"completedAtMs":    {},
+		"cwd":              {},
+		"durationMs":       {},
+		"exitCode":         {},
+		"id":               {},
+		"pluginId":         {},
+		"processId":        {},
+		"scriptPath":       {},
+		"source":           {},
+		"startedAtMs":      {},
+		"status":           {},
+	},
+	"ThreadListItemContextCompaction": {
+		"completedAtMs": {},
+		"id":            {},
+		"startedAtMs":   {},
+	},
+	"ThreadListItemDynamicToolCall": {
+		"arguments":     {},
+		"completedAtMs": {},
+		"contentItems":  {},
+		"durationMs":    {},
+		"id":            {},
+		"namespace":     {},
+		"startedAtMs":   {},
+		"status":        {},
+		"success":       {},
+		"tool":          {},
+	},
+	"ThreadListItemEnteredReviewMode": {
+		"completedAtMs": {},
+		"id":            {},
+		"review":        {},
+		"startedAtMs":   {},
+	},
+	"ThreadListItemExitedReviewMode": {
+		"completedAtMs": {},
+		"id":            {},
+		"review":        {},
+		"startedAtMs":   {},
+	},
+	"ThreadListItemFileChange": {
+		"changes":       {},
+		"completedAtMs": {},
+		"id":            {},
+		"startedAtMs":   {},
+		"status":        {},
+	},
+	"ThreadListItemFunctionCallOutput": {
+		"completedAtMs": {},
+		"id":            {},
+		"name":          {},
+		"namespace":     {},
+		"output":        {},
+		"startedAtMs":   {},
+	},
+	"ThreadListItemHookPrompt": {
+		"completedAtMs": {},
+		"fragments":     {},
+		"id":            {},
+		"startedAtMs":   {},
+	},
+	"ThreadListItemImageGeneration": {
+		"completedAtMs":         {},
+		"failure":               {},
+		"fileId":                {},
+		"generationId":          {},
+		"id":                    {},
+		"imageMetadata":         {},
+		"imageRef":              {},
+		"inputImages":           {},
+		"result":                {},
+		"revisedPrompt":         {},
+		"savedPath":             {},
+		"startedAtMs":           {},
+		"status":                {},
+		"transparentBackground": {},
+	},
+	"ThreadListItemImageView": {
+		"completedAtMs": {},
+		"id":            {},
+		"path":          {},
+		"startedAtMs":   {},
+	},
+	"ThreadListItemMCPToolCall": {
+		"appContext":        {},
+		"arguments":         {},
+		"completedAtMs":     {},
+		"durationMs":        {},
+		"environmentId":     {},
+		"error":             {},
+		"id":                {},
+		"mcpAppResourceUri": {},
+		"mcpAppUi":          {},
+		"pluginId":          {},
+		"readOnlyHint":      {},
+		"result":            {},
+		"server":            {},
+		"startedAtMs":       {},
+		"status":            {},
+		"tool":              {},
+	},
+	"ThreadListItemPlan": {
+		"completedAtMs": {},
+		"id":            {},
+		"startedAtMs":   {},
+		"text":          {},
+	},
+	"ThreadListItemReasoning": {
+		"completedAtMs": {},
+		"content":       {},
+		"id":            {},
+		"startedAtMs":   {},
+		"summary":       {},
+	},
+	"ThreadListItemSleep": {
+		"completedAtMs": {},
+		"durationMs":    {},
+		"id":            {},
+		"startedAtMs":   {},
+	},
+	"ThreadListItemSubAgentActivity": {
+		"agentPath":       {},
+		"agentThreadId":   {},
+		"completedAtMs":   {},
+		"id":              {},
+		"kind":            {},
+		"model":           {},
+		"reasoningEffort": {},
+		"startedAtMs":     {},
+	},
+	"ThreadListItemUserMessage": {
+		"clientId":      {},
+		"completedAtMs": {},
+		"content":       {},
+		"id":            {},
+		"startedAtMs":   {},
+	},
+	"ThreadListItemWebSearch": {
+		"action":        {},
+		"completedAtMs": {},
+		"id":            {},
+		"query":         {},
+		"results":       {},
+		"startedAtMs":   {},
 	},
 	"ThreadListParams": {
 		"ancestorThreadId":       {},
@@ -1108,6 +1475,19 @@ var ExperimentalJSONFields = map[string]map[string]struct{}{
 	"ThreadListResponse": {
 		"readStates": {},
 	},
+	"ThreadListTurn": {
+		"clientTurnId": {},
+		"completedAt":  {},
+		"durationMs":   {},
+		"error":        {},
+		"id":           {},
+		"items":        {},
+		"itemsView":    {},
+		"metadata":     {},
+		"rootTurnId":   {},
+		"startedAt":    {},
+		"status":       {},
+	},
 	"ThreadMemoryModeSetParams": {
 		"mode":     {},
 		"threadId": {},
@@ -1117,6 +1497,23 @@ var ExperimentalJSONFields = map[string]map[string]struct{}{
 	},
 	"ThreadMemoryReadResponse": {
 		"summary": {},
+	},
+	"ThreadMetadataEntry": {
+		"firstSeenOrdinal": {},
+		"record":           {},
+		"sourceItemId":     {},
+		"turnId":           {},
+	},
+	"ThreadMetadataListParams": {
+		"cursor":   {},
+		"limit":    {},
+		"threadId": {},
+		"turnId":   {},
+	},
+	"ThreadMetadataListResponse": {
+		"data":               {},
+		"nextCursor":         {},
+		"unavailableTurnIds": {},
 	},
 	"ThreadMetadataUpdateParams": {
 		"daybreakEnabled": {},
@@ -1320,6 +1717,7 @@ var ExperimentalJSONFields = map[string]map[string]struct{}{
 		"path":                  {},
 		"permissions":           {},
 		"runtimeWorkspaceRoots": {},
+		"useSearchMcp":          {},
 	},
 	"ThreadResumeResponse": {
 		"activePermissionProfile": {},
@@ -1339,6 +1737,7 @@ var ExperimentalJSONFields = map[string]map[string]struct{}{
 		"model":                      {},
 		"prompt":                     {},
 		"responsesapiClientMetadata": {},
+		"stream":                     {},
 		"threadId":                   {},
 		"threadSource":               {},
 		"turnTrigger":                {},
@@ -1420,15 +1819,18 @@ var ExperimentalJSONFields = map[string]map[string]struct{}{
 		"environments":                       {},
 		"experimentalRawEvents":              {},
 		"historyMode":                        {},
+		"isolatedDynamicTools":               {},
 		"mockExperimentalField":              {},
 		"multiAgentMode":                     {},
 		"permissions":                        {},
 		"projectId":                          {},
 		"runtimeWorkspaceRoots":              {},
 		"selectedCapabilityRoots":            {},
+		"useSearchMcp":                       {},
 	},
 	"ThreadStartResponse": {
 		"activePermissionProfile": {},
+		"isolatedDynamicTools":    {},
 		"multiAgentMode":          {},
 		"runtimeWorkspaceRoots":   {},
 	},
@@ -1464,6 +1866,168 @@ var ExperimentalJSONFields = map[string]map[string]struct{}{
 		"activeRealtimeSessionAtPageStart": {},
 		"data":                             {},
 		"nextCursor":                       {},
+	},
+	"ThreadTurnAgentActivityCollaboration": {
+		"assignmentPreview":         {},
+		"assignmentPreviewDeferred": {},
+		"model":                     {},
+		"senderThreadId":            {},
+		"status":                    {},
+		"tool":                      {},
+	},
+	"ThreadTurnAgentActivityLifecycle": {
+		"agentPath":     {},
+		"agentThreadId": {},
+		"kind":          {},
+		"model":         {},
+	},
+	"ThreadTurnAgentActivityParticipant": {
+		"receiverIndex": {},
+		"status":        {},
+		"threadId":      {},
+	},
+	"ThreadTurnMetadataExternalResource": {
+		"activities": {},
+		"id":         {},
+		"mimeType":   {},
+		"title":      {},
+		"url":        {},
+	},
+	"ThreadTurnMetadataFileEdit": {
+		"added":     {},
+		"path":      {},
+		"removed":   {},
+		"renamedTo": {},
+	},
+	"ThreadTurnMetadataPage": {
+		"data":       {},
+		"nextCursor": {},
+	},
+	"ThreadTurnMetadataRecordAgent": {
+		"activity": {},
+	},
+	"ThreadTurnMetadataRecordAttachment": {
+		"path": {},
+	},
+	"ThreadTurnMetadataRecordFileEdits": {
+		"cwd":   {},
+		"files": {},
+	},
+	"ThreadTurnMetadataRecordGeneratedImage": {
+		"failure":               {},
+		"fileId":                {},
+		"hasPanoramaPrompt":     {},
+		"savedPath":             {},
+		"status":                {},
+		"transparentBackground": {},
+	},
+	"ThreadTurnMetadataRecordMCPToolCall": {
+		"appContext":                    {},
+		"card":                          {},
+		"hasExplicitResourceActivities": {},
+		"pluginId":                      {},
+		"providers":                     {},
+		"requiresFullItem":              {},
+		"resourceUri":                   {},
+		"resources":                     {},
+		"server":                        {},
+		"tool":                          {},
+	},
+	"ThreadTurnMetadataRecordSteer": {
+		"clientId":     {},
+		"contentIndex": {},
+		"input":        {},
+	},
+	"ThreadTurnMetadataRecordSteerInlineImage": {
+		"clientId":     {},
+		"contentIndex": {},
+	},
+	"ThreadTurnMetadataRecordToolCard": {
+		"card": {},
+	},
+	"ThreadTurnMetadataRecordWebSearch": {
+		"links":     {},
+		"queries":   {},
+		"query":     {},
+		"viewedUrl": {},
+	},
+	"ThreadTurnProviderCredit": {
+		"accessMode":   {},
+		"delayMinutes": {},
+		"icons":        {},
+		"id":           {},
+		"title":        {},
+	},
+	"ThreadTurnProviderIcon": {
+		"src":   {},
+		"theme": {},
+	},
+	"ThreadTurnSearchLink": {
+		"title": {},
+		"url":   {},
+	},
+	"ThreadTurnToolCardAutomationDelete": {
+		"automationId": {},
+		"snapshot":     {},
+		"status":       {},
+	},
+	"ThreadTurnToolCardAutomationView": {
+		"automationId": {},
+	},
+	"ThreadTurnToolCardBrowserTool": {
+		"computerUseChrome": {},
+		"pageUrl":           {},
+		"surface":           {},
+		"title":             {},
+	},
+	"ThreadTurnToolCardCreatedTask": {
+		"clientThreadId": {},
+		"hostId":         {},
+		"kind":           {},
+		"target":         {},
+		"threadId":       {},
+	},
+	"ThreadTurnToolCardDrive": {
+		"mimeType": {},
+		"title":    {},
+		"urls":     {},
+	},
+	"ThreadTurnToolCardEnvironmentSetup": {
+		"access":         {},
+		"name":           {},
+		"networkDomains": {},
+		"networkEnabled": {},
+		"repositories":   {},
+		"secretNames":    {},
+		"success":        {},
+	},
+	"ThreadTurnToolCardPage": {
+		"activity": {},
+		"pageId":   {},
+		"title":    {},
+	},
+	"ThreadTurnToolCardSite": {
+		"projectId": {},
+		"receipt":   {},
+	},
+	"ThreadTurnToolCardSiteSchedule": {
+		"automation": {},
+	},
+	"ThreadTurnsListParams": {
+		"deferImages": {},
+	},
+	"ToolSurfaceBrowserUse": {
+		"backend":             {},
+		"browserFamily":       {},
+		"browserId":           {},
+		"extensionInstanceId": {},
+		"history":             {},
+		"openTabs":            {},
+		"sessionEnded":        {},
+		"webMcpCalls":         {},
+	},
+	"ToolSurfaceComputerUse": {
+		"app": {},
 	},
 	"TurnEnvironmentParams": {
 		"cwd":                   {},
@@ -1547,6 +2111,13 @@ var ExperimentalJSONFields = map[string]map[string]struct{}{
 		"biometricType": {},
 		"proof":         {},
 	},
+	"WebMcpCall": {
+		"hasDetails":     {},
+		"kind":           {},
+		"name":           {},
+		"sourceHostname": {},
+		"title":          {},
+	},
 	"WorkspaceRouting": {
 		"accountRoutingOverride": {},
 		"backendOrigin":          {},
@@ -1582,6 +2153,14 @@ var ExperimentalUnionValues = map[string]map[string]struct{}{
 		"prompt":  {},
 		"writes":  {},
 	},
+	"Automation": {
+		"cron":      {},
+		"heartbeat": {},
+	},
+	"AutomationDeleteStatus": {
+		"deleted":   {},
+		"not_found": {},
+	},
 	"AwsCredentialType": {
 		"accessKeys":    {},
 		"bedrockApiKey": {},
@@ -1600,12 +2179,14 @@ var ExperimentalUnionValues = map[string]map[string]struct{}{
 		"account/gcp/setup":                         {},
 		"account/voiceSettings/read":                {},
 		"account/voiceSettings/write":               {},
+		"accountSession/add":                        {},
 		"accountSession/list":                       {},
 		"accountSession/switch":                     {},
 		"collaborationMode/list":                    {},
 		"environment/add":                           {},
 		"environment/info":                          {},
 		"environment/status":                        {},
+		"fs/createUniqueDirectory":                  {},
 		"fuzzyFileSearch/sessionStart":              {},
 		"fuzzyFileSearch/sessionStop":               {},
 		"fuzzyFileSearch/sessionUpdate":             {},
@@ -1639,11 +2220,14 @@ var ExperimentalUnionValues = map[string]map[string]struct{}{
 		"thread/backgroundTerminals/list":           {},
 		"thread/backgroundTerminals/terminate":      {},
 		"thread/decrement_elicitation":              {},
+		"thread/environment/attach":                 {},
 		"thread/guardianReview":                     {},
+		"thread/images/read":                        {},
 		"thread/increment_elicitation":              {},
 		"thread/items/read":                         {},
 		"thread/memory/read":                        {},
 		"thread/memoryMode/set":                     {},
+		"thread/metadata/list":                      {},
 		"thread/prediction/request":                 {},
 		"thread/prepareApprovedPlan":                {},
 		"thread/queue/add":                          {},
@@ -1680,6 +2264,10 @@ var ExperimentalUnionValues = map[string]map[string]struct{}{
 		"bemTags":    {},
 		"commentary": {},
 		"thinking":   {},
+	},
+	"ComputerUseApp": {
+		"appId":       {},
+		"displayName": {},
 	},
 	"ConfiguredHookFailurePolicy": {
 		"block":    {},
@@ -1834,6 +2422,40 @@ var ExperimentalUnionValues = map[string]map[string]struct{}{
 		"other":        {},
 		"search":       {},
 	},
+	"ThreadImageReadResponse": {
+		"result": {},
+		"url":    {},
+	},
+	"ThreadListInput": {
+		"audio":      {},
+		"image":      {},
+		"localAudio": {},
+		"localImage": {},
+		"mention":    {},
+		"skill":      {},
+		"text":       {},
+	},
+	"ThreadListItem": {
+		"agentMessage":        {},
+		"collabAgentToolCall": {},
+		"commandExecution":    {},
+		"contextCompaction":   {},
+		"dynamicToolCall":     {},
+		"enteredReviewMode":   {},
+		"exitedReviewMode":    {},
+		"fileChange":          {},
+		"functionCallOutput":  {},
+		"hookPrompt":          {},
+		"imageGeneration":     {},
+		"imageView":           {},
+		"mcpToolCall":         {},
+		"plan":                {},
+		"reasoning":           {},
+		"sleep":               {},
+		"subAgentActivity":    {},
+		"userMessage":         {},
+		"webSearch":           {},
+	},
 	"ThreadMemoryMode": {
 		"disabled": {},
 		"enabled":  {},
@@ -1897,6 +2519,46 @@ var ExperimentalUnionValues = map[string]map[string]struct{}{
 		"turnCompleted": {},
 		"turnStarted":   {},
 	},
+	"ThreadTurnAgentActivity": {
+		"collaboration": {},
+		"lifecycle":     {},
+		"participant":   {},
+	},
+	"ThreadTurnMetadataRecord": {
+		"agent":            {},
+		"attachment":       {},
+		"command":          {},
+		"commentary":       {},
+		"fileEdits":        {},
+		"generatedImage":   {},
+		"mcpToolCall":      {},
+		"reasoning":        {},
+		"steer":            {},
+		"steerInlineImage": {},
+		"toolCard":         {},
+		"webSearch":        {},
+	},
+	"ThreadTurnMetadataResourceActivity": {
+		"created": {},
+		"read":    {},
+		"updated": {},
+	},
+	"ThreadTurnToolCard": {
+		"automationDelete":  {},
+		"automationView":    {},
+		"browserTool":       {},
+		"createdTask":       {},
+		"drive":             {},
+		"environmentReview": {},
+		"environmentSetup":  {},
+		"page":              {},
+		"site":              {},
+		"siteSchedule":      {},
+	},
+	"ToolSurface": {
+		"browserUse":  {},
+		"computerUse": {},
+	},
 	"TurnSettingsUpdateStatus": {
 		"applied":           {},
 		"targetUnavailable": {},
@@ -1927,6 +2589,10 @@ var ExperimentalUnionValues = map[string]map[string]struct{}{
 		"biometricsUnavailable": {},
 		"credentialMissing":     {},
 		"providerUnavailable":   {},
+	},
+	"WebMcpCall": {
+		"invokeTool": {},
+		"listTools":  {},
 	},
 }
 
@@ -2033,6 +2699,9 @@ var ExperimentalChildTypes = map[string]map[string]string{
 	"AppsReadResponse": {
 		"apps": "ConnectorMetadata",
 	},
+	"AutomationSnapshot": {
+		"kind": "AutomationKind",
+	},
 	"BedrockDiscoverResponse": {
 		"environmentCredentials": "BedrockEnvironmentCredential",
 		"profiles":               "BedrockAwsProfile",
@@ -2135,6 +2804,10 @@ var ExperimentalChildTypes = map[string]map[string]string{
 		"id":     "RequestId",
 		"params": "SendAddCreditsNudgeEmailParams",
 	},
+	"ClientRequestAccountSessionAdd": {
+		"id":     "RequestId",
+		"params": "AccountSessionsAddParams",
+	},
 	"ClientRequestAccountSessionList": {
 		"id":     "RequestId",
 		"params": "AccountSessionsListParams",
@@ -2148,7 +2821,8 @@ var ExperimentalChildTypes = map[string]map[string]string{
 		"params": "GetAccountTokenUsageParams",
 	},
 	"ClientRequestAccountVoiceSettingsRead": {
-		"id": "RequestId",
+		"id":     "RequestId",
+		"params": "AccountVoiceSettingsReadParams",
 	},
 	"ClientRequestAccountVoiceSettingsWrite": {
 		"id":     "RequestId",
@@ -2249,6 +2923,10 @@ var ExperimentalChildTypes = map[string]map[string]string{
 	"ClientRequestFSCreateDirectory": {
 		"id":     "RequestId",
 		"params": "FsCreateDirectoryParams",
+	},
+	"ClientRequestFSCreateUniqueDirectory": {
+		"id":     "RequestId",
+		"params": "FsCreateUniqueDirectoryParams",
 	},
 	"ClientRequestFSGetMetadata": {
 		"id":     "RequestId",
@@ -2575,6 +3253,10 @@ var ExperimentalChildTypes = map[string]map[string]string{
 		"id":     "RequestId",
 		"params": "ThreadDeleteParams",
 	},
+	"ClientRequestThreadEnvironmentAttach": {
+		"id":     "RequestId",
+		"params": "ThreadEnvironmentAttachParams",
+	},
 	"ClientRequestThreadFork": {
 		"id":     "RequestId",
 		"params": "ThreadForkParams",
@@ -2594,6 +3276,10 @@ var ExperimentalChildTypes = map[string]map[string]string{
 	"ClientRequestThreadGuardianReview": {
 		"id":     "RequestId",
 		"params": "ThreadGuardianReviewParams",
+	},
+	"ClientRequestThreadImagesRead": {
+		"id":     "RequestId",
+		"params": "ThreadImageReadParams",
 	},
 	"ClientRequestThreadIncrementElicitation": {
 		"id":     "RequestId",
@@ -2626,6 +3312,10 @@ var ExperimentalChildTypes = map[string]map[string]string{
 	"ClientRequestThreadMemoryRead": {
 		"id":     "RequestId",
 		"params": "ThreadMemoryReadParams",
+	},
+	"ClientRequestThreadMetadataList": {
+		"id":     "RequestId",
+		"params": "ThreadMetadataListParams",
 	},
 	"ClientRequestThreadMetadataUpdate": {
 		"id":     "RequestId",
@@ -2955,6 +3645,7 @@ var ExperimentalChildTypes = map[string]map[string]string{
 		"models":                               "ModelsRequirements",
 		"network":                              "NetworkRequirements",
 		"otel":                                 "OtelRequirements",
+		"workspaceAnnouncements":               "WorkspaceAnnouncement",
 	},
 	"ConfigRequirementsReadResponse": {
 		"requirements": "ConfigRequirements",
@@ -3869,6 +4560,9 @@ var ExperimentalChildTypes = map[string]map[string]string{
 	"ServerNotificationThreadReverted": {
 		"params": "ThreadRevertedNotification",
 	},
+	"ServerNotificationThreadSampleTextDelta": {
+		"params": "ThreadSampleTextDeltaNotification",
+	},
 	"ServerNotificationThreadSearchPartial": {
 		"params": "ThreadSearchPartialNotification",
 	},
@@ -3963,6 +4657,14 @@ var ExperimentalChildTypes = map[string]map[string]string{
 	"Settings": {
 		"reasoning_effort": "ReasoningEffort",
 	},
+	"SitePublication": {
+		"mcp_connection": "SiteMcpConnection",
+	},
+	"SiteReceipt": {
+		"deployment":          "SitePublication",
+		"mcp_connection":      "SiteMcpConnection",
+		"schedule_suggestion": "SiteScheduleSuggestion",
+	},
 	"SkillDependencies": {
 		"tools": "SkillToolDependency",
 	},
@@ -3980,6 +4682,9 @@ var ExperimentalChildTypes = map[string]map[string]string{
 	},
 	"SkillsListResponse": {
 		"data": "SkillsListEntry",
+	},
+	"SpendControlLimitSnapshot": {
+		"unit": "SpendControlUnit",
 	},
 	"TextElement": {
 		"byteRange": "ByteRange",
@@ -4084,9 +4789,6 @@ var ExperimentalChildTypes = map[string]map[string]string{
 		"contentItems": "DynamicToolCallOutputContentItem",
 		"status":       "DynamicToolCallStatus",
 	},
-	"ThreadItemEntry": {
-		"item": "ThreadItem",
-	},
 	"ThreadItemFileChange": {
 		"changes": "FileUpdateChange",
 		"status":  "PatchApplyStatus",
@@ -4124,10 +4826,74 @@ var ExperimentalChildTypes = map[string]map[string]string{
 		"sortDirection": "SortDirection",
 	},
 	"ThreadItemsListResponse": {
-		"data": "ThreadItemEntry",
+		"data": "ThreadListEntry",
+	},
+	"ThreadItemsReadParams": {
+		"deferOutput": "ThreadItemOutputDeferral",
 	},
 	"ThreadItemsReadResponse": {
-		"data": "ThreadItemEntry",
+		"data": "ThreadListEntry",
+	},
+	"ThreadListEntry": {
+		"item": "ThreadListItem",
+	},
+	"ThreadListInputImage": {
+		"detail": "ImageDetail",
+	},
+	"ThreadListInputLocalImage": {
+		"detail": "ImageDetail",
+	},
+	"ThreadListInputText": {
+		"text_elements": "TextElement",
+	},
+	"ThreadListItemAgentMessage": {
+		"delivery":       "AgentMessageDelivery",
+		"memoryCitation": "MemoryCitation",
+		"moderation":     "AgentMessageModeration",
+		"phase":          "MessagePhase",
+		"questions":      "AsyncUserInputQuestion",
+	},
+	"ThreadListItemCollabAgentToolCall": {
+		"agentsStates":    "CollabAgentState",
+		"reasoningEffort": "ReasoningEffort",
+		"status":          "CollabAgentToolCallStatus",
+		"tool":            "CollabAgentTool",
+	},
+	"ThreadListItemCommandExecution": {
+		"commandActions": "CommandAction",
+		"source":         "CommandExecutionSource",
+		"status":         "CommandExecutionStatus",
+	},
+	"ThreadListItemDynamicToolCall": {
+		"contentItems": "DynamicToolCallOutputContentItem",
+		"status":       "DynamicToolCallStatus",
+	},
+	"ThreadListItemFileChange": {
+		"changes": "FileUpdateChange",
+		"status":  "PatchApplyStatus",
+	},
+	"ThreadListItemFunctionCallOutput": {
+		"output": "FunctionCallOutputBody",
+	},
+	"ThreadListItemHookPrompt": {
+		"fragments": "HookPromptFragment",
+	},
+	"ThreadListItemImageGeneration": {
+		"inputImages": "ImageGenerationInputImage",
+	},
+	"ThreadListItemMCPToolCall": {
+		"appContext": "McpToolCallAppContext",
+		"error":      "McpToolCallError",
+		"mcpAppUi":   "McpAppUi",
+		"result":     "McpToolCallResult",
+		"status":     "McpToolCallStatus",
+	},
+	"ThreadListItemSubAgentActivity": {
+		"kind":            "SubAgentActivityKind",
+		"reasoningEffort": "ReasoningEffort",
+	},
+	"ThreadListItemWebSearch": {
+		"action": "WebSearchAction",
 	},
 	"ThreadListParams": {
 		"cwd":           "ThreadListCwdFilter",
@@ -4139,8 +4905,21 @@ var ExperimentalChildTypes = map[string]map[string]string{
 		"data":       "Thread",
 		"readStates": "ThreadReadState",
 	},
+	"ThreadListTurn": {
+		"error":     "TurnError",
+		"items":     "ThreadListItem",
+		"itemsView": "TurnItemsView",
+		"metadata":  "ThreadTurnMetadataPage",
+		"status":    "TurnStatus",
+	},
 	"ThreadMemoryModeSetParams": {
 		"mode": "ThreadMemoryMode",
+	},
+	"ThreadMetadataEntry": {
+		"record": "ThreadTurnMetadataRecord",
+	},
+	"ThreadMetadataListResponse": {
+		"data": "ThreadMetadataEntry",
 	},
 	"ThreadMetadataUpdateParams": {
 		"gitInfo": "ThreadMetadataGitInfoUpdateParams",
@@ -4277,6 +5056,9 @@ var ExperimentalChildTypes = map[string]map[string]string{
 		"effort":       "ReasoningEffort",
 		"threadSource": "ThreadSource",
 	},
+	"ThreadSampleTextDeltaNotification": {
+		"requestId": "RequestId",
+	},
 	"ThreadSearchCancelParams": {
 		"requestId": "RequestId",
 	},
@@ -4396,12 +5178,71 @@ var ExperimentalChildTypes = map[string]map[string]string{
 	"ThreadTokenUsageUpdatedNotification": {
 		"tokenUsage": "ThreadTokenUsage",
 	},
+	"ThreadTurnAgentActivityCollaboration": {
+		"status": "CollabAgentToolCallStatus",
+		"tool":   "CollabAgentTool",
+	},
+	"ThreadTurnAgentActivityLifecycle": {
+		"kind": "SubAgentActivityKind",
+	},
+	"ThreadTurnAgentActivityParticipant": {
+		"status": "CollabAgentStatus",
+	},
+	"ThreadTurnMetadataExternalResource": {
+		"activities": "ThreadTurnMetadataResourceActivity",
+	},
+	"ThreadTurnMetadataPage": {
+		"data": "ThreadMetadataEntry",
+	},
+	"ThreadTurnMetadataRecordAgent": {
+		"activity": "ThreadTurnAgentActivity",
+	},
+	"ThreadTurnMetadataRecordFileEdits": {
+		"files": "ThreadTurnMetadataFileEdit",
+	},
+	"ThreadTurnMetadataRecordGeneratedImage": {
+		"failure": "ImageGenerationFailure",
+	},
+	"ThreadTurnMetadataRecordMCPToolCall": {
+		"appContext": "McpToolCallAppContext",
+		"card":       "ThreadTurnToolCard",
+		"providers":  "ThreadTurnProviderCredit",
+		"resources":  "ThreadTurnMetadataExternalResource",
+	},
+	"ThreadTurnMetadataRecordSteer": {
+		"input": "UserInput",
+	},
+	"ThreadTurnMetadataRecordToolCard": {
+		"card": "ThreadTurnToolCard",
+	},
+	"ThreadTurnMetadataRecordWebSearch": {
+		"links": "ThreadTurnSearchLink",
+	},
+	"ThreadTurnProviderCredit": {
+		"icons": "ThreadTurnProviderIcon",
+	},
+	"ThreadTurnToolCardAutomationDelete": {
+		"snapshot": "AutomationSnapshot",
+		"status":   "AutomationDeleteStatus",
+	},
+	"ThreadTurnToolCardBrowserTool": {
+		"surface": "ToolSurface",
+	},
+	"ThreadTurnToolCardPage": {
+		"activity": "ThreadTurnMetadataResourceActivity",
+	},
+	"ThreadTurnToolCardSite": {
+		"receipt": "SiteReceipt",
+	},
+	"ThreadTurnToolCardSiteSchedule": {
+		"automation": "SiteAutomation",
+	},
 	"ThreadTurnsListParams": {
 		"itemsView":     "TurnItemsView",
 		"sortDirection": "SortDirection",
 	},
 	"ThreadTurnsListResponse": {
-		"data": "Turn",
+		"data": "ThreadListTurn",
 	},
 	"ThreadUnarchiveResponse": {
 		"thread": "Thread",
@@ -4420,6 +5261,14 @@ var ExperimentalChildTypes = map[string]map[string]string{
 	},
 	"ToolRequestUserInputResponse": {
 		"answers": "ToolRequestUserInputAnswer",
+	},
+	"ToolSurfaceBrowserUse": {
+		"history":     "BrowserHistory",
+		"openTabs":    "BrowserTab",
+		"webMcpCalls": "WebMcpCall",
+	},
+	"ToolSurfaceComputerUse": {
+		"app": "ComputerUseApp",
 	},
 	"ToolsV2": {
 		"web_search": "WebSearchToolConfig",
@@ -4517,6 +5366,9 @@ var ExperimentalChildTypes = map[string]map[string]string{
 	"UserVerificationVerifyResponse": {
 		"biometricType": "UserVerificationBiometricType",
 		"proof":         "UserVerificationProof",
+	},
+	"WebMcpCall": {
+		"kind": "WebMcpCallKind",
 	},
 	"WebSearchToolConfig": {
 		"context_size": "WebSearchContextSize",

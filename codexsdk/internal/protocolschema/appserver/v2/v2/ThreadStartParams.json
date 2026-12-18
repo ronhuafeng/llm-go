@@ -6,7 +6,7 @@
       "type": "string"
     },
     "ApprovalsReviewer": {
-      "description": "Configures who approval requests are routed to for review. Examples include sandbox escapes, blocked network access, MCP approval prompts, and ARC escalations. Defaults to `user`. `auto_review` uses a carefully prompted subagent to gather relevant context and apply a risk-based decision framework before approving or denying the request. The legacy value `guardian_subagent` is accepted for compatibility.",
+      "description": "Configures who approval requests are routed to for review. Examples include sandbox escapes, blocked network access, MCP approval prompts, and ARC escalations. Eligible OpenAI sessions default to `auto_review`. `user` requests manual review. `auto_review` uses a carefully prompted subagent to gather relevant context and apply a risk-based decision framework before approving or denying the request. The legacy value `guardian_subagent` is accepted for compatibility.",
       "enum": [
         "user",
         "auto_review",
@@ -108,6 +108,9 @@
             "name": {
               "type": "string"
             },
+            "outputSchema": {
+              "description": "JSON Schema for the `structuredContent` payload. Supply this for tools that return `structuredContent` on success and `errorMessage` on failure in Code Mode."
+            },
             "type": {
               "enum": [
                 "function"
@@ -140,6 +143,9 @@
             "inputSchema": true,
             "name": {
               "type": "string"
+            },
+            "outputSchema": {
+              "description": "JSON Schema for the `structuredContent` payload. Supply this for tools that return `structuredContent` on success and `errorMessage` on failure in Code Mode."
             },
             "type": {
               "enum": [
@@ -377,7 +383,7 @@
       ]
     },
     "environments": {
-      "description": "Optional sticky environments for this thread.\n\nOmitted selects the default environment when environment access is enabled. Empty disables environment access for turns that do not provide a turn override. Non-empty selects the first environment as the current turn environment.",
+      "description": "Optional sticky environments for this thread.\n\nOmitted selects the default environment when environment access is enabled. Empty disables environment access for turns that do not provide a turn override. Only a sole selection is the default.",
       "items": {
         "$ref": "#/definitions/TurnEnvironmentParams"
       },
@@ -406,6 +412,10 @@
         }
       ],
       "description": "Persisted thread history contract to use for this new thread."
+    },
+    "isolatedDynamicTools": {
+      "description": "Start a fresh ephemeral thread without inherited instructions, MCP or built-in tools.",
+      "type": "boolean"
     },
     "mockExperimentalField": {
       "description": "Test-only experimental field used to validate experimental gating and schema filtering behavior in a stable way.",
@@ -524,6 +534,13 @@
         }
       ],
       "description": "Optional client-supplied analytics source classification for this thread."
+    },
+    "useSearchMcp": {
+      "description": "Select MCP with true or native web search with false. If Apps is unavailable or managed settings require standalone search, Core uses native routing, including its existing hosted fallback. Omit to use existing routing.",
+      "type": [
+        "boolean",
+        "null"
+      ]
     }
   },
   "title": "ThreadStartParams",

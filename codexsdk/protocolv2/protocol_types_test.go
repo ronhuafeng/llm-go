@@ -402,7 +402,7 @@ func TestGeneratedTurnResponseCoreAdjacentPayloadsProtocolMarshalAndUnmarshal(t 
 	}
 
 	turnsListRaw, err := json.Marshal(ThreadTurnsListResponse{
-		Data:       []Turn{turn},
+		Data:       []ThreadListTurn{{ID: turn.ID, Items: []ThreadListItem{NewThreadListItemAgentMessage(ThreadListItemAgentMessage{ID: "item-1", Text: "done"})}, Status: turn.Status}},
 		NextCursor: Value("next"),
 	})
 	if err != nil {
@@ -417,8 +417,8 @@ func TestGeneratedTurnResponseCoreAdjacentPayloadsProtocolMarshalAndUnmarshal(t 
 	}
 
 	itemsListRaw, err := json.Marshal(ThreadItemsListResponse{
-		Data: []ThreadItemEntry{{
-			Item:   item,
+		Data: []ThreadListEntry{{
+			Item:   NewThreadListItemAgentMessage(ThreadListItemAgentMessage{ID: "item-1", Text: "done"}),
 			TurnID: "turn-1",
 		}},
 	})
@@ -429,7 +429,7 @@ func TestGeneratedTurnResponseCoreAdjacentPayloadsProtocolMarshalAndUnmarshal(t 
 	if err := json.Unmarshal(itemsListRaw, &decodedItemsList); err != nil {
 		t.Fatal(err)
 	}
-	if len(decodedItemsList.Data) != 1 || decodedItemsList.Data[0].TurnID != "turn-1" || decodedItemsList.Data[0].Item.Kind() != ThreadItemKindAgentMessage {
+	if len(decodedItemsList.Data) != 1 || decodedItemsList.Data[0].TurnID != "turn-1" || decodedItemsList.Data[0].Item.Kind() != ThreadListItemKindAgentMessage {
 		t.Fatalf("decoded thread turn items list response = %#v", decodedItemsList)
 	}
 

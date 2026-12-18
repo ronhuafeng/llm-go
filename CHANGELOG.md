@@ -13,6 +13,15 @@ changes may occur in minor releases.
 
 #### Added
 
+- Synchronize the App Server protocol with Codex `rust-v0.179.0`
+  (`def35dcf1e9d26e96d542cbe87d9db15d088cb6b`), adding deferred image history,
+  image and metadata reads, streamed sample text, environment attachment,
+  account-session addition and unique directory creation. Paginated responses
+  now use `ThreadListEntry` / `ThreadListItem` / `ThreadListTurn`; see the SDK
+  README for migration. Generate overlapping referenced `anyOf` alternatives
+  without intersecting their constraints, and derive response schema names from
+  the updated upstream export macro. Existing live scenarios remain required.
+
 - Synchronize the App Server protocol with Codex `rust-v0.174.0`
   (`2d42293d1d32079068f1e4ed8aa70fdbf146ec01`), adding account voice settings,
   structured/error dynamic-tool results, Guardian root evidence and tool-call

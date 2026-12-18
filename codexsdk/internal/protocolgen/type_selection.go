@@ -29,6 +29,10 @@ type typeSelection struct {
 }
 
 func newTypeSelection(plan ProtocolTypePlan) (*typeSelection, error) {
+	plan.Types = append([]TypePlan(nil), plan.Types...)
+	for i := range plan.Types {
+		plan.Types[i].Schema = normalizeReferencedTaggedAnyOf(plan.Types[i].Schema)
+	}
 	plan = normalizeExplicitProtocolTypePlan(plan)
 	resolver, err := newGeneratedDefinitionNameResolver(plan)
 	if err != nil {
