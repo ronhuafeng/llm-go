@@ -460,6 +460,23 @@ New facades include `Threads.SearchStream`, `SearchCancel`, `SearchStreamCancel`
 carry the initiating request ID; the final search response owns the final page.
 These additions do not expand the live scenario guarantee.
 
+At the `rust-v0.180.0` baseline, `ExperimentalFeatures.List` accepts `Compact`
+and a unique `Names` filter. A compact response uses `States`; inspect each
+`ExperimentalFeatureState` with `AsArray` or `AsObject`. The array alternative
+is `ExperimentalFeatureStateArray`, with `Item0` (name), `Item1` (stage), `Item2`
+(enabled), and `Item3` (default enabled), in wire order. Tuple decoding rejects
+wrong lengths and invalid positions; encoding rejects an invalid stage. Duplicate
+names are rejected on encoding and decoding.
+
+`Accounts.OrganizationMessagesDismiss` takes explicit message and scope IDs;
+workspace messages may include `Gateway` delivery state. Optional message
+`FileEnvironment` describes the originating computer's paths and grants no file
+access. Optional tool-output `Kind` classifies display and grants no authority.
+`FeedbackUploadParams.ModelRequestShare` is experimental and requires the
+existing `ClientCapabilities.ExperimentalAPI` opt-in; omit it for existing
+stable feedback calls. `ConfigReadParams.ExcludeOrigins` and telemetry
+`OtelRequirements.ResourceAttributes` retain omission versus null.
+
 The generated surface follows the selected source in
 [`baseline_metadata.json`](internal/protocolschema/appserver/v2/baseline_metadata.json).
 Live verification resolves the official latest Codex CLI once per execution and

@@ -123,6 +123,9 @@ type Schema struct {
 	EnumIsInteger        bool
 	Format               string
 	Items                *Schema
+	TupleItems           []*Schema
+	MaxItems             *uint64
+	UniqueItems          *bool
 	Minimum              *float64
 	MinItems             *uint64
 	MinLength            *uint64
@@ -159,7 +162,7 @@ func (s *Schema) UnmarshalJSON(data []byte) error {
 	// Reject that malformed input before it can look like an empty schema.
 	for keyword, value := range raw {
 		switch keyword {
-		case "$ref", "type", "enum", "anyOf", "oneOf", "allOf", "properties", "required", "items", "additionalProperties", "definitions", "minLength":
+		case "$ref", "type", "enum", "anyOf", "oneOf", "allOf", "properties", "required", "items", "additionalProperties", "definitions", "minLength", "minItems", "maxItems", "uniqueItems":
 			if strings.TrimSpace(string(value)) == "null" {
 				return fmt.Errorf("schema keyword %s cannot be null", keyword)
 			}
@@ -176,7 +179,9 @@ func (s *Schema) UnmarshalJSON(data []byte) error {
 		Description          string                `json:"description"`
 		Enum                 []json.RawMessage     `json:"enum"`
 		Format               string                `json:"format"`
-		Items                *Schema               `json:"items"`
+		Items                json.RawMessage       `json:"items"`
+		MaxItems             *uint64               `json:"maxItems"`
+		UniqueItems          *bool                 `json:"uniqueItems"`
 		Minimum              *float64              `json:"minimum"`
 		MinItems             *uint64               `json:"minItems"`
 		MinLength            *uint64               `json:"minLength"`
@@ -228,7 +233,21 @@ func (s *Schema) UnmarshalJSON(data []byte) error {
 		s.EnumIsInteger = kind == "integer" || (len(object.Enum) == 0 && object.Type.Only("integer"))
 	}
 	s.Format = object.Format
-	s.Items = object.Items
+	s.Items = nil
+	s.TupleItems = nil
+	if len(object.Items) > 0 {
+		if strings.HasPrefix(strings.TrimSpace(string(object.Items)), "[") {
+			if err := json.Unmarshal(object.Items, &s.TupleItems); err != nil {
+				return err
+			}
+		} else {
+			if err := json.Unmarshal(object.Items, &s.Items); err != nil {
+				return err
+			}
+		}
+	}
+	s.MaxItems = object.MaxItems
+	s.UniqueItems = object.UniqueItems
 	s.Minimum = object.Minimum
 	s.MinItems = object.MinItems
 	s.MinLength = object.MinLength
@@ -260,7 +279,7 @@ func (s *Schema) IsUnconstrained() bool {
 	}
 	return len(s.Const) == 0 && s.Ref == "" && s.Type.Values == nil && s.Enum == nil &&
 		s.AnyOf == nil && s.OneOf == nil && len(s.AllOf) == 0 &&
-		len(s.Properties) == 0 && len(s.Required) == 0 && s.Items == nil &&
+		len(s.Properties) == 0 && len(s.Required) == 0 && s.Items == nil && s.TupleItems == nil && s.MaxItems == nil && s.UniqueItems == nil &&
 		!s.AdditionalProperties.Present && s.Format == "" && s.Minimum == nil && s.MinItems == nil && s.MinLength == nil &&
 		len(s.UnknownKeywords) == 0
 }
@@ -429,6 +448,9 @@ func unmodeledKeywords(schema *Schema) []string {
 			seen["minLength"] = true
 		}
 		collect(current.Items)
+		for _, item := range current.TupleItems {
+			collect(item)
+		}
 		if current.AdditionalProperties.Schema != nil {
 			collect(current.AdditionalProperties.Schema)
 		}

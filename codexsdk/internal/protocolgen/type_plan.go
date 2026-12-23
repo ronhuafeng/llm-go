@@ -59,6 +59,7 @@ type FieldPlan struct {
 	FieldName       string
 	GoType          string
 	Kind            FieldPlanKind
+	UniqueItems     bool
 	MinItems        *uint64
 	Minimum         *float64
 	IntegerEnum     []string
@@ -310,6 +311,11 @@ func markReachableGeneratedDefinitions(plan *ProtocolTypePlan, manifest Manifest
 						return err
 					}
 				}
+			}
+		}
+		for index, item := range schema.TupleItems {
+			if err := walkSchema(document, fmt.Sprintf("%s/items/%d", schemaPath, index), stability, typeName, item, false); err != nil {
+				return err
 			}
 		}
 		if schema.Type.Only("array") && schema.Items != nil {
@@ -657,6 +663,7 @@ func cloneSchemaWithoutDocumentation(schema *Schema) *Schema {
 	cloned.Description = ""
 	cloned.Title = ""
 	cloned.Items = cloneSchemaWithoutDocumentation(schema.Items)
+	cloned.TupleItems = cloneSchemaSliceWithoutDocumentation(schema.TupleItems)
 	cloned.AdditionalProperties = schema.AdditionalProperties
 	cloned.AdditionalProperties.Schema = cloneSchemaWithoutDocumentation(schema.AdditionalProperties.Schema)
 	cloned.AllOf = cloneSchemaSliceWithoutDocumentation(schema.AllOf)
@@ -964,6 +971,8 @@ func isSupportedScalarUnion(variants []*Schema) bool {
 				return false
 			}
 			seen["integer"] = true
+		case isFixedTupleSchema(variant):
+			seen["array"] = true
 		case variant.Type.Only("array") && variant.Items != nil && (variant.Items.Ref != "" || variant.Items.Type.Only("string")):
 			if variant.Ref != "" ||
 				len(variant.Properties) > 0 ||
@@ -994,12 +1003,15 @@ func isBareLocalDefinitionRef(schema *Schema) bool {
 	return len(schema.Type.Values) == 0 && len(schema.Properties) == 0 &&
 		len(schema.OneOf) == 0 && len(schema.AnyOf) == 0 && len(schema.AllOf) == 0 &&
 		len(schema.Enum) == 0 && len(schema.Required) == 0 && len(schema.Definitions) == 0 &&
-		schema.Items == nil && !schema.AdditionalProperties.Present && !schema.Default.Present &&
+		schema.Items == nil && schema.TupleItems == nil && !schema.AdditionalProperties.Present && !schema.Default.Present &&
 		schema.Format == "" && schema.Minimum == nil && schema.MinItems == nil &&
 		len(unmodeledKeywords(schema)) == 0
 }
 
 func planField(coverage CoverageField, schema *Schema) (FieldPlan, error) {
+	if schema.Enum != nil && len(schema.Enum) == 0 || schema.AnyOf != nil && len(schema.AnyOf) == 0 || schema.OneOf != nil && len(schema.OneOf) == 0 {
+		return FieldPlan{}, fmt.Errorf("field %s has an empty enum or union", coverage.Path)
+	}
 	if !representableJSONTagName(coverage.Field) {
 		return FieldPlan{}, unsupportedGeneratedSchema(unsupportedPropertyPath(coverage.Path, coverage.Field), "field name %q cannot be represented by a Go JSON struct tag", coverage.Field)
 	}
@@ -1012,6 +1024,25 @@ func planField(coverage CoverageField, schema *Schema) (FieldPlan, error) {
 		TypeName:        coverage.Type,
 		WireOmitAllowed: !coverage.Required,
 		WireAllowsNull:  schemaAllowsNull(schema),
+	}
+	if schema.UniqueItems != nil {
+		copy := *schema
+		copy.UniqueItems = nil
+		copy.UnknownKeywords = nil
+		for _, key := range schema.UnknownKeywords {
+			if key != "uniqueItems" {
+				copy.UnknownKeywords = append(copy.UnknownKeywords, key)
+			}
+		}
+		field, err := planField(coverage, &copy)
+		if err != nil {
+			return FieldPlan{}, err
+		}
+		if *schema.UniqueItems && field.Kind != FieldPlanArrayString {
+			return FieldPlan{}, fmt.Errorf("field %s: uniqueItems requires a supported string array", coverage.Path)
+		}
+		field.UniqueItems = *schema.UniqueItems
+		return field, nil
 	}
 	if overlay, ok, err := overlayFieldPlan(plan, schema); ok || err != nil {
 		return overlay, err
@@ -1275,7 +1306,7 @@ func overlayFieldPlan(plan FieldPlan, schema *Schema) (FieldPlan, bool, error) {
 			len(schema.AnyOf) > 0 ||
 			len(schema.AllOf) > 0 ||
 			len(schema.Enum) > 0 ||
-			schema.Items != nil ||
+			schema.Items != nil || schema.TupleItems != nil ||
 			schema.AdditionalProperties.Present ||
 			len(unmodeledKeywords(schema)) > 0 {
 			return FieldPlan{}, true, fmt.Errorf("field %s realtime item JSONValue overlay no longer matches ThreadRealtimeItem ref shape", plan.Path)
@@ -1577,7 +1608,7 @@ func plainTypedMapSchema(schema *Schema) bool {
 	return schema.AdditionalProperties.Schema != nil &&
 		len(schema.Properties) == 0 && len(schema.Required) == 0 &&
 		len(schema.OneOf) == 0 && len(schema.AnyOf) == 0 && len(schema.AllOf) == 0 &&
-		len(schema.Enum) == 0 && schema.Items == nil &&
+		len(schema.Enum) == 0 && schema.Items == nil && schema.TupleItems == nil &&
 		len(unmodeledKeywords(schema)) == 0 && !schema.Default.Present
 }
 
@@ -1643,7 +1674,7 @@ func isPureAnyOfWrapper(schema *Schema) bool {
 		len(schema.OneOf) == 0 &&
 		len(schema.AllOf) == 0 &&
 		len(schema.Definitions) == 0 &&
-		schema.Items == nil &&
+		schema.Items == nil && schema.TupleItems == nil &&
 		!schema.Default.Present &&
 		!schema.AdditionalProperties.Present
 }
@@ -1668,7 +1699,7 @@ func hasStructuralShape(schema *Schema) bool {
 		len(schema.OneOf) > 0 ||
 		len(schema.AnyOf) > 0 ||
 		len(schema.AllOf) > 0 ||
-		schema.Items != nil ||
+		schema.Items != nil || schema.TupleItems != nil ||
 		schema.AdditionalProperties.Present
 }
 
@@ -1679,7 +1710,7 @@ func hasNonTypeShape(schema *Schema) bool {
 		len(schema.AnyOf) > 0 ||
 		len(schema.AllOf) > 0 ||
 		len(schema.Enum) > 0 ||
-		schema.Items != nil ||
+		schema.Items != nil || schema.TupleItems != nil ||
 		schema.AdditionalProperties.Present
 }
 

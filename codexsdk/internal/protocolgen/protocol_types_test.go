@@ -75,7 +75,7 @@ func TestGenerateProtocolTypesSupportsStringOrReferencedObjectCursor(t *testing.
 		"func (value ThreadItemsListCursor) AsObject() (ThreadItemsListAnchor, bool)",
 		"case JSONKindObject:",
 		"var parsed ThreadItemsListAnchor",
-		"if err := json.Unmarshal(data, &parsed); err != nil {",
+		"if err := decodeWireValue[ThreadItemsListAnchor](data, &parsed, mode); err != nil {",
 	} {
 		if !strings.Contains(string(generated), want) {
 			t.Fatalf("generated cursor lacks %q", want)

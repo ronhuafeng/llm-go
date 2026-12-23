@@ -57,6 +57,7 @@ const (
 	MethodAccountLoginCompleted                   = "account/login/completed"
 	MethodAccountLoginStart                       = "account/login/start"
 	MethodAccountLogout                           = "account/logout"
+	MethodAccountOrganizationMessagesDismiss      = "account/organizationMessages/dismiss"
 	MethodAccountRateLimitResetCreditConsume      = "account/rateLimitResetCredit/consume"
 	MethodAccountRateLimitsRead                   = "account/rateLimits/read"
 	MethodAccountRateLimitsUpdated                = "account/rateLimits/updated"
@@ -491,6 +492,17 @@ var methodRegistry = map[string]MethodInfo{
 		ResponseSchema:        "v2/LogoutAccountResponse.json",
 		ResponseSchemaStatus:  ResponseSchemaStatusDeclared,
 		FacadeTarget:          "Accounts().Logout",
+		Stability:             MethodStabilityStable,
+	},
+	MethodAccountOrganizationMessagesDismiss: {
+		Method:                MethodAccountOrganizationMessagesDismiss,
+		Direction:             MethodDirectionClientToServer,
+		Kind:                  MethodKindRequest,
+		Family:                "account",
+		ParamsOrPayloadSchema: "DismissOrganizationMessageParams",
+		ResponseSchema:        "v2/DismissOrganizationMessageResponse.json",
+		ResponseSchemaStatus:  ResponseSchemaStatusDeclared,
+		FacadeTarget:          "Accounts().OrganizationMessagesDismiss",
 		Stability:             MethodStabilityStable,
 	},
 	MethodAccountRateLimitResetCreditConsume: {

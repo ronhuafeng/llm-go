@@ -46,6 +46,12 @@ func BuildProtocolPackage(plan ProtocolTypePlan, manifest Manifest, handwrittenD
 		knownSources["protocol_types.gen.go:type:"+item.TypeName] = append(knownSources["protocol_types.gen.go:type:"+item.TypeName], item.SchemaPath)
 	}
 	for _, item := range selection.selectGeneratedScalarUnions {
+		for _, variant := range item.Variants {
+			if variant.TupleFields != nil {
+				result.TypeNames[variant.GoType] = true
+				knownSources["protocol_types.gen.go:type:"+variant.GoType] = append(knownSources["protocol_types.gen.go:type:"+variant.GoType], item.SchemaPath)
+			}
+		}
 		result.TypeNames[item.TypeName] = true
 		knownSources["protocol_types.gen.go:type:"+item.TypeName] = append(knownSources["protocol_types.gen.go:type:"+item.TypeName], item.SchemaPath)
 	}

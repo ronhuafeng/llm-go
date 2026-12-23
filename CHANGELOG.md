@@ -13,6 +13,13 @@ changes may occur in minor releases.
 
 #### Added
 
+- Synchronize the App Server protocol with Codex `rust-v0.180.0`
+  (`cc8ab2ea5654c15673ca3095fee461c88429a0c3`). Add organization-message
+  dismissal, compact feature states with typed fixed tuples and unique name
+  filters, message file environments and tool-output display classification,
+  feedback sharing, config-origin exclusion and telemetry resource attributes.
+  Existing live scenarios remain required.
+
 - Synchronize the App Server protocol with Codex `rust-v0.179.0`
   (`def35dcf1e9d26e96d542cbe87d9db15d088cb6b`). Add the account plan and spend
   units, thread-scoped quotas, new error classification, and opt-in extended

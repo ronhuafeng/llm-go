@@ -93,6 +93,8 @@ func decodeWireProtocolValue(data []byte, target any, role wirejson.Role) error 
 		return decodeWireMessageRoot(data, typed, role, wireMessageRoleServerObservation)
 	case *ConsumeAccountRateLimitResetCreditResponse:
 		return decodeWireMessageRoot(data, typed, role, wireMessageRoleServerObservation)
+	case *DismissOrganizationMessageResponse:
+		return decodeWireMessageRoot(data, typed, role, wireMessageRoleServerObservation)
 	case *DynamicToolCallResult:
 		return decodeWireMessageRoot(data, typed, role, wireMessageRoleActionBearing)
 	case *EnvironmentAddResponse:
@@ -2628,6 +2630,47 @@ func (value *ForcedLoginMethod) UnmarshalJSON(data []byte) error {
 	parsed := ForcedLoginMethod(raw)
 	if !parsed.IsValid() {
 		return invalidEnumValue("ForcedLoginMethod", raw)
+	}
+	*value = parsed
+	return nil
+}
+
+type FunctionCallOutputKind string
+
+const (
+	FunctionCallOutputKindToolResult FunctionCallOutputKind = "toolResult"
+	FunctionCallOutputKindDelegation FunctionCallOutputKind = "delegation"
+	FunctionCallOutputKindAutomation FunctionCallOutputKind = "automation"
+)
+
+func (value FunctionCallOutputKind) IsValid() bool {
+	switch value {
+	case FunctionCallOutputKindToolResult:
+		return true
+	case FunctionCallOutputKindDelegation:
+		return true
+	case FunctionCallOutputKindAutomation:
+		return true
+	default:
+		return false
+	}
+}
+
+func (value FunctionCallOutputKind) MarshalJSON() ([]byte, error) {
+	if !value.IsValid() {
+		return nil, invalidEnumValue("FunctionCallOutputKind", string(value))
+	}
+	return json.Marshal(string(value))
+}
+
+func (value *FunctionCallOutputKind) UnmarshalJSON(data []byte) error {
+	var raw string
+	if err := json.Unmarshal(data, &raw); err != nil {
+		return err
+	}
+	parsed := FunctionCallOutputKind(raw)
+	if !parsed.IsValid() {
+		return invalidEnumValue("FunctionCallOutputKind", raw)
 	}
 	*value = parsed
 	return nil
@@ -12242,8 +12285,9 @@ func (value *ConfigLayerMetadata) unmarshalJSON(data []byte, mode wireDecodeMode
 }
 
 type ConfigReadParams struct {
-	CWD           *Nullable[string] `json:"cwd,omitempty"`
-	IncludeLayers *bool             `json:"includeLayers,omitempty"`
+	CWD            *Nullable[string] `json:"cwd,omitempty"`
+	ExcludeOrigins *Nullable[bool]   `json:"excludeOrigins,omitempty"`
+	IncludeLayers  *bool             `json:"includeLayers,omitempty"`
 }
 
 func (value *ConfigReadParams) UnmarshalJSON(data []byte) error {
@@ -12257,6 +12301,10 @@ func (value *ConfigReadParams) unmarshalJSON(data []byte, mode wireDecodeMode) e
 	}
 	var decoded ConfigReadParams
 	_, err = decodeNullableJSONField[string](fields, "cwd", "ConfigReadParams.cwd", mode, decodeWireValue[string], &decoded.CWD)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[bool](fields, "excludeOrigins", "ConfigReadParams.excludeOrigins", mode, decodeWireValue[bool], &decoded.ExcludeOrigins)
 	if err != nil {
 		return err
 	}
@@ -13012,6 +13060,60 @@ func (value *DeprecationNoticeNotification) unmarshalJSON(data []byte, mode wire
 	return nil
 }
 
+type DismissOrganizationMessageParams struct {
+	MessageID string `json:"messageId"`
+	ScopeID   string `json:"scopeId"`
+}
+
+func (value *DismissOrganizationMessageParams) UnmarshalJSON(data []byte) error {
+	return value.unmarshalJSON(data, wireDecodeClosed)
+}
+
+func (value *DismissOrganizationMessageParams) unmarshalJSON(data []byte, mode wireDecodeMode) error {
+	fields, err := decodeObjectFields(data, "DismissOrganizationMessageParams")
+	if err != nil {
+		return err
+	}
+	var decoded DismissOrganizationMessageParams
+	seenMessageID, err := decodeJSONField(fields, "messageId", "DismissOrganizationMessageParams.messageId", false, mode, decodeWireValue[string], &decoded.MessageID)
+	if err != nil {
+		return err
+	}
+	if !seenMessageID {
+		return missingRequiredField("DismissOrganizationMessageParams.messageId")
+	}
+	seenScopeID, err := decodeJSONField(fields, "scopeId", "DismissOrganizationMessageParams.scopeId", false, mode, decodeWireValue[string], &decoded.ScopeID)
+	if err != nil {
+		return err
+	}
+	if !seenScopeID {
+		return missingRequiredField("DismissOrganizationMessageParams.scopeId")
+	}
+	if err := rejectUnexpectedFieldsForMode(fields, "DismissOrganizationMessageParams", mode); err != nil {
+		return err
+	}
+	*value = decoded
+	return nil
+}
+
+type DismissOrganizationMessageResponse struct{}
+
+func (value *DismissOrganizationMessageResponse) UnmarshalJSON(data []byte) error {
+	return value.unmarshalJSON(data, wireDecodeClosed)
+}
+
+func (value *DismissOrganizationMessageResponse) unmarshalJSON(data []byte, mode wireDecodeMode) error {
+	fields, err := decodeObjectFields(data, "DismissOrganizationMessageResponse")
+	if err != nil {
+		return err
+	}
+	if err := rejectUnexpectedFieldsForMode(fields, "DismissOrganizationMessageResponse", mode); err != nil {
+		return err
+	}
+	*value = DismissOrganizationMessageResponse{}
+	return nil
+}
+
 type DynamicToolCallParams struct {
 	Arguments             JSONValue                          `json:"arguments"`
 	CallID                string                             `json:"callId"`
@@ -13756,9 +13858,27 @@ func (value *ExperimentalFeatureEnablementSetResponse) unmarshalJSON(data []byte
 }
 
 type ExperimentalFeatureListParams struct {
-	Cursor   *Nullable[string] `json:"cursor,omitempty"`
-	Limit    *Nullable[uint32] `json:"limit,omitempty"`
-	ThreadID *Nullable[string] `json:"threadId,omitempty"`
+	Compact  *Nullable[bool]     `json:"compact,omitempty"`
+	Cursor   *Nullable[string]   `json:"cursor,omitempty"`
+	Limit    *Nullable[uint32]   `json:"limit,omitempty"`
+	Names    *Nullable[[]string] `json:"names,omitempty"`
+	ThreadID *Nullable[string]   `json:"threadId,omitempty"`
+}
+
+func (value ExperimentalFeatureListParams) MarshalJSON() ([]byte, error) {
+	if value.Names != nil && value.Names.Value != nil {
+		{
+			seen := map[string]bool{}
+			for _, item := range *value.Names.Value {
+				if seen[item] {
+					return nil, fmt.Errorf("encode ExperimentalFeatureListParams.names: duplicate array item")
+				}
+				seen[item] = true
+			}
+		}
+	}
+	type wire ExperimentalFeatureListParams
+	return json.Marshal(wire(value))
 }
 
 func (value *ExperimentalFeatureListParams) UnmarshalJSON(data []byte) error {
@@ -13771,6 +13891,10 @@ func (value *ExperimentalFeatureListParams) unmarshalJSON(data []byte, mode wire
 		return err
 	}
 	var decoded ExperimentalFeatureListParams
+	_, err = decodeNullableJSONField[bool](fields, "compact", "ExperimentalFeatureListParams.compact", mode, decodeWireValue[bool], &decoded.Compact)
+	if err != nil {
+		return err
+	}
 	_, err = decodeNullableJSONField[string](fields, "cursor", "ExperimentalFeatureListParams.cursor", mode, decodeWireValue[string], &decoded.Cursor)
 	if err != nil {
 		return err
@@ -13778,6 +13902,21 @@ func (value *ExperimentalFeatureListParams) unmarshalJSON(data []byte, mode wire
 	_, err = decodeNullableJSONField[uint32](fields, "limit", "ExperimentalFeatureListParams.limit", mode, decodeWireValue[uint32], &decoded.Limit)
 	if err != nil {
 		return err
+	}
+	_, err = decodeNullableJSONField[[]string](fields, "names", "ExperimentalFeatureListParams.names", mode, wireSliceDecoder(decodeWireValue[string]), &decoded.Names)
+	if err != nil {
+		return err
+	}
+	if decoded.Names != nil && decoded.Names.Value != nil {
+		{
+			seen := map[string]bool{}
+			for _, item := range *decoded.Names.Value {
+				if seen[item] {
+					return fmt.Errorf("decode ExperimentalFeatureListParams.names: duplicate array item")
+				}
+				seen[item] = true
+			}
+		}
 	}
 	_, err = decodeNullableJSONField[string](fields, "threadId", "ExperimentalFeatureListParams.threadId", mode, decodeWireValue[string], &decoded.ThreadID)
 	if err != nil {
@@ -13791,8 +13930,9 @@ func (value *ExperimentalFeatureListParams) unmarshalJSON(data []byte, mode wire
 }
 
 type ExperimentalFeatureListResponse struct {
-	Data       []ExperimentalFeature `json:"data"`
-	NextCursor *Nullable[string]     `json:"nextCursor,omitempty"`
+	Data       []ExperimentalFeature       `json:"data"`
+	NextCursor *Nullable[string]           `json:"nextCursor,omitempty"`
+	States     *[]ExperimentalFeatureState `json:"states,omitempty"`
 }
 
 func (value ExperimentalFeatureListResponse) MarshalJSON() ([]byte, error) {
@@ -13821,6 +13961,10 @@ func (value *ExperimentalFeatureListResponse) unmarshalJSON(data []byte, mode wi
 		return missingRequiredField("ExperimentalFeatureListResponse.data")
 	}
 	_, err = decodeNullableJSONField[string](fields, "nextCursor", "ExperimentalFeatureListResponse.nextCursor", mode, decodeWireValue[string], &decoded.NextCursor)
+	if err != nil {
+		return err
+	}
+	_, err = decodeJSONField(fields, "states", "ExperimentalFeatureListResponse.states", false, mode, wirePointerDecoder(wireSliceDecoder(decodeWireValue[ExperimentalFeatureState])), &decoded.States)
 	if err != nil {
 		return err
 	}
@@ -14680,6 +14824,42 @@ func (value *ExternalAgentImportedConnectorCandidate) unmarshalJSON(data []byte,
 	return nil
 }
 
+type FeedbackModelRequestShare struct {
+	ChatGPTAccountID string `json:"chatgptAccountId"`
+	UserID           string `json:"userId"`
+}
+
+func (value *FeedbackModelRequestShare) UnmarshalJSON(data []byte) error {
+	return value.unmarshalJSON(data, wireDecodeClosed)
+}
+
+func (value *FeedbackModelRequestShare) unmarshalJSON(data []byte, mode wireDecodeMode) error {
+	fields, err := decodeObjectFields(data, "FeedbackModelRequestShare")
+	if err != nil {
+		return err
+	}
+	var decoded FeedbackModelRequestShare
+	seenChatGPTAccountID, err := decodeJSONField(fields, "chatgptAccountId", "FeedbackModelRequestShare.chatgptAccountId", false, mode, decodeWireValue[string], &decoded.ChatGPTAccountID)
+	if err != nil {
+		return err
+	}
+	if !seenChatGPTAccountID {
+		return missingRequiredField("FeedbackModelRequestShare.chatgptAccountId")
+	}
+	seenUserID, err := decodeJSONField(fields, "userId", "FeedbackModelRequestShare.userId", false, mode, decodeWireValue[string], &decoded.UserID)
+	if err != nil {
+		return err
+	}
+	if !seenUserID {
+		return missingRequiredField("FeedbackModelRequestShare.userId")
+	}
+	if err := rejectUnexpectedFieldsForMode(fields, "FeedbackModelRequestShare", mode); err != nil {
+		return err
+	}
+	*value = decoded
+	return nil
+}
+
 type FeedbackRequirements struct {
 	Enabled *Nullable[bool] `json:"enabled,omitempty"`
 }
@@ -14808,12 +14988,13 @@ func (value *FeedbackSaveResponse) unmarshalJSON(data []byte, mode wireDecodeMod
 }
 
 type FeedbackUploadParams struct {
-	Classification string                       `json:"classification"`
-	ExtraLogFiles  *Nullable[[]string]          `json:"extraLogFiles,omitempty"`
-	IncludeLogs    *bool                        `json:"includeLogs,omitempty"`
-	Reason         *Nullable[string]            `json:"reason,omitempty"`
-	Tags           *Nullable[map[string]string] `json:"tags,omitempty"`
-	ThreadID       *Nullable[string]            `json:"threadId,omitempty"`
+	Classification    string                               `json:"classification"`
+	ExtraLogFiles     *Nullable[[]string]                  `json:"extraLogFiles,omitempty"`
+	IncludeLogs       *bool                                `json:"includeLogs,omitempty"`
+	ModelRequestShare *Nullable[FeedbackModelRequestShare] `json:"modelRequestShare,omitempty"`
+	Reason            *Nullable[string]                    `json:"reason,omitempty"`
+	Tags              *Nullable[map[string]string]         `json:"tags,omitempty"`
+	ThreadID          *Nullable[string]                    `json:"threadId,omitempty"`
 }
 
 func (value *FeedbackUploadParams) UnmarshalJSON(data []byte) error {
@@ -14838,6 +15019,10 @@ func (value *FeedbackUploadParams) unmarshalJSON(data []byte, mode wireDecodeMod
 		return err
 	}
 	_, err = decodeJSONField(fields, "includeLogs", "FeedbackUploadParams.includeLogs", false, mode, wirePointerDecoder(decodeWireValue[bool]), &decoded.IncludeLogs)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[FeedbackModelRequestShare](fields, "modelRequestShare", "FeedbackUploadParams.modelRequestShare", mode, decodeWireValue[FeedbackModelRequestShare], &decoded.ModelRequestShare)
 	if err != nil {
 		return err
 	}
@@ -16529,6 +16714,39 @@ func (value *GatewayOAuthReadResponse) unmarshalJSON(data []byte, mode wireDecod
 	return nil
 }
 
+type GatewayOrganizationMessageState struct {
+	DismissedMessageID *Nullable[string] `json:"dismissedMessageId,omitempty"`
+	ScopeID            string            `json:"scopeId"`
+}
+
+func (value *GatewayOrganizationMessageState) UnmarshalJSON(data []byte) error {
+	return value.unmarshalJSON(data, wireDecodeClosed)
+}
+
+func (value *GatewayOrganizationMessageState) unmarshalJSON(data []byte, mode wireDecodeMode) error {
+	fields, err := decodeObjectFields(data, "GatewayOrganizationMessageState")
+	if err != nil {
+		return err
+	}
+	var decoded GatewayOrganizationMessageState
+	_, err = decodeNullableJSONField[string](fields, "dismissedMessageId", "GatewayOrganizationMessageState.dismissedMessageId", mode, decodeWireValue[string], &decoded.DismissedMessageID)
+	if err != nil {
+		return err
+	}
+	seenScopeID, err := decodeJSONField(fields, "scopeId", "GatewayOrganizationMessageState.scopeId", false, mode, decodeWireValue[string], &decoded.ScopeID)
+	if err != nil {
+		return err
+	}
+	if !seenScopeID {
+		return missingRequiredField("GatewayOrganizationMessageState.scopeId")
+	}
+	if err := rejectUnexpectedFieldsForMode(fields, "GatewayOrganizationMessageState", mode); err != nil {
+		return err
+	}
+	*value = decoded
+	return nil
+}
+
 type GcpSetupParams struct {
 	CredentialFile *Nullable[string] `json:"credentialFile,omitempty"`
 	Location       *Nullable[string] `json:"location,omitempty"`
@@ -16830,8 +17048,9 @@ func (value *GetAccountTokenUsageResponse) unmarshalJSON(data []byte, mode wireD
 }
 
 type GetWorkspaceMessagesResponse struct {
-	FeatureEnabled bool               `json:"featureEnabled"`
-	Messages       []WorkspaceMessage `json:"messages"`
+	FeatureEnabled bool                                       `json:"featureEnabled"`
+	Gateway        *Nullable[GatewayOrganizationMessageState] `json:"gateway,omitempty"`
+	Messages       []WorkspaceMessage                         `json:"messages"`
 }
 
 func (value GetWorkspaceMessagesResponse) MarshalJSON() ([]byte, error) {
@@ -16858,6 +17077,10 @@ func (value *GetWorkspaceMessagesResponse) unmarshalJSON(data []byte, mode wireD
 	}
 	if !seenFeatureEnabled {
 		return missingRequiredField("GetWorkspaceMessagesResponse.featureEnabled")
+	}
+	_, err = decodeNullableJSONField[GatewayOrganizationMessageState](fields, "gateway", "GetWorkspaceMessagesResponse.gateway", mode, decodeWireValue[GatewayOrganizationMessageState], &decoded.Gateway)
+	if err != nil {
+		return err
 	}
 	seenMessages, err := decodeJSONField(fields, "messages", "GetWorkspaceMessagesResponse.messages", false, mode, wireSliceDecoder(decodeWireValue[WorkspaceMessage]), &decoded.Messages)
 	if err != nil {
@@ -20048,6 +20271,55 @@ func (value *MemoryStatusResponse) unmarshalJSON(data []byte, mode wireDecodeMod
 	return nil
 }
 
+type MessageFileEnvironment struct {
+	CWD            *Nullable[string] `json:"cwd,omitempty"`
+	EnvironmentID  string            `json:"environmentId"`
+	WorkspaceRoots []string          `json:"workspaceRoots"`
+}
+
+func (value MessageFileEnvironment) MarshalJSON() ([]byte, error) {
+	if value.WorkspaceRoots == nil {
+		return nil, fmt.Errorf("encode MessageFileEnvironment.workspaceRoots: nil is not allowed")
+	}
+	type wire MessageFileEnvironment
+	return json.Marshal(wire(value))
+}
+
+func (value *MessageFileEnvironment) UnmarshalJSON(data []byte) error {
+	return value.unmarshalJSON(data, wireDecodeClosed)
+}
+
+func (value *MessageFileEnvironment) unmarshalJSON(data []byte, mode wireDecodeMode) error {
+	fields, err := decodeObjectFields(data, "MessageFileEnvironment")
+	if err != nil {
+		return err
+	}
+	var decoded MessageFileEnvironment
+	_, err = decodeNullableJSONField[string](fields, "cwd", "MessageFileEnvironment.cwd", mode, decodeWireValue[string], &decoded.CWD)
+	if err != nil {
+		return err
+	}
+	seenEnvironmentID, err := decodeJSONField(fields, "environmentId", "MessageFileEnvironment.environmentId", false, mode, decodeWireValue[string], &decoded.EnvironmentID)
+	if err != nil {
+		return err
+	}
+	if !seenEnvironmentID {
+		return missingRequiredField("MessageFileEnvironment.environmentId")
+	}
+	seenWorkspaceRoots, err := decodeJSONField(fields, "workspaceRoots", "MessageFileEnvironment.workspaceRoots", false, mode, wireSliceDecoder(decodeWireValue[string]), &decoded.WorkspaceRoots)
+	if err != nil {
+		return err
+	}
+	if !seenWorkspaceRoots {
+		return missingRequiredField("MessageFileEnvironment.workspaceRoots")
+	}
+	if err := rejectUnexpectedFieldsForMode(fields, "MessageFileEnvironment", mode); err != nil {
+		return err
+	}
+	*value = decoded
+	return nil
+}
+
 type MigrationDetails struct {
 	Commands   *[]CommandMigration   `json:"commands,omitempty"`
 	Hooks      *[]HookMigration      `json:"hooks,omitempty"`
@@ -21308,6 +21580,7 @@ type OtelRequirements struct {
 	LogSseDeltas                   *Nullable[bool]                         `json:"log_sse_deltas,omitempty"`
 	LogUserPrompt                  *Nullable[bool]                         `json:"log_user_prompt,omitempty"`
 	MetricsExporter                *Nullable[OtelExporter]                 `json:"metrics_exporter,omitempty"`
+	ResourceAttributes             *Nullable[map[string]string]            `json:"resource_attributes,omitempty"`
 	SpanAttributes                 *Nullable[map[string]string]            `json:"span_attributes,omitempty"`
 	ToolResult                     *Nullable[OtelToolResultLogConfig]      `json:"tool_result,omitempty"`
 	TraceExporter                  *Nullable[OtelExporter]                 `json:"trace_exporter,omitempty"`
@@ -21368,6 +21641,10 @@ func (value *OtelRequirements) unmarshalJSON(data []byte, mode wireDecodeMode) e
 		return err
 	}
 	_, err = decodeNullableJSONField[OtelExporter](fields, "metrics_exporter", "OtelRequirements.metrics_exporter", mode, decodeWireValue[OtelExporter], &decoded.MetricsExporter)
+	if err != nil {
+		return err
+	}
+	_, err = decodeNullableJSONField[map[string]string](fields, "resource_attributes", "OtelRequirements.resource_attributes", mode, wireMapDecoder(decodeWireValue[string]), &decoded.ResourceAttributes)
 	if err != nil {
 		return err
 	}
@@ -37690,10 +37967,11 @@ func (value *TurnSteerResponse) unmarshalJSON(data []byte, mode wireDecodeMode) 
 }
 
 type TurnToolOutput struct {
-	Name      string                 `json:"name"`
-	Namespace *Nullable[string]      `json:"namespace,omitempty"`
-	Output    FunctionCallOutputBody `json:"output"`
-	Retain    *bool                  `json:"retain,omitempty"`
+	Kind      *Nullable[FunctionCallOutputKind] `json:"kind,omitempty"`
+	Name      string                            `json:"name"`
+	Namespace *Nullable[string]                 `json:"namespace,omitempty"`
+	Output    FunctionCallOutputBody            `json:"output"`
+	Retain    *bool                             `json:"retain,omitempty"`
 }
 
 func (value *TurnToolOutput) UnmarshalJSON(data []byte) error {
@@ -37706,6 +37984,10 @@ func (value *TurnToolOutput) unmarshalJSON(data []byte, mode wireDecodeMode) err
 		return err
 	}
 	var decoded TurnToolOutput
+	_, err = decodeNullableJSONField[FunctionCallOutputKind](fields, "kind", "TurnToolOutput.kind", mode, decodeWireValue[FunctionCallOutputKind], &decoded.Kind)
+	if err != nil {
+		return err
+	}
 	seenName, err := decodeJSONField(fields, "name", "TurnToolOutput.name", false, mode, decodeWireValue[string], &decoded.Name)
 	if err != nil {
 		return err
@@ -38644,6 +38926,166 @@ func (value *WorkspaceRouting) unmarshalJSON(data []byte, mode wireDecodeMode) e
 	return nil
 }
 
+// ExperimentalFeatureStateArray preserves the fixed wire positions in its Item fields.
+type ExperimentalFeatureStateArray struct {
+	Item0 string
+	Item1 ExperimentalFeatureStage
+	Item2 bool
+	Item3 bool
+}
+
+func (value ExperimentalFeatureStateArray) MarshalJSON() ([]byte, error) {
+	data, err := json.Marshal([]any{value.Item0, value.Item1, value.Item2, value.Item3})
+	if err != nil {
+		return nil, err
+	}
+	var checked ExperimentalFeatureStateArray
+	if err := checked.unmarshalJSON(data, wireDecodeClosed); err != nil {
+		return nil, err
+	}
+	return data, nil
+}
+func (value *ExperimentalFeatureStateArray) UnmarshalJSON(data []byte) error {
+	return value.unmarshalJSON(data, wireDecodeClosed)
+}
+func (value *ExperimentalFeatureStateArray) unmarshalJSON(data []byte, mode wireDecodeMode) error {
+	raw, err := ParseJSONValue(data)
+	if err != nil {
+		return err
+	}
+	items, ok := raw.AsArray()
+	if !ok || len(items) != 4 {
+		return fmt.Errorf("decode ExperimentalFeatureStateArray: expected fixed-length tuple")
+	}
+	fields := map[string]JSONValue{
+		"item0": items[0],
+		"item1": items[1],
+		"item2": items[2],
+		"item3": items[3],
+	}
+	var decoded ExperimentalFeatureStateArray
+	seenItem0, err := decodeJSONField(fields, "item0", "ExperimentalFeatureStateArray.item0", false, mode, decodeWireValue[string], &decoded.Item0)
+	if err != nil {
+		return err
+	}
+	if !seenItem0 {
+		return missingRequiredField("ExperimentalFeatureStateArray.item0")
+	}
+	seenItem1, err := decodeJSONField(fields, "item1", "ExperimentalFeatureStateArray.item1", false, mode, decodeWireValue[ExperimentalFeatureStage], &decoded.Item1)
+	if err != nil {
+		return err
+	}
+	if !seenItem1 {
+		return missingRequiredField("ExperimentalFeatureStateArray.item1")
+	}
+	seenItem2, err := decodeJSONField(fields, "item2", "ExperimentalFeatureStateArray.item2", false, mode, decodeWireValue[bool], &decoded.Item2)
+	if err != nil {
+		return err
+	}
+	if !seenItem2 {
+		return missingRequiredField("ExperimentalFeatureStateArray.item2")
+	}
+	seenItem3, err := decodeJSONField(fields, "item3", "ExperimentalFeatureStateArray.item3", false, mode, decodeWireValue[bool], &decoded.Item3)
+	if err != nil {
+		return err
+	}
+	if !seenItem3 {
+		return missingRequiredField("ExperimentalFeatureStateArray.item3")
+	}
+	*value = decoded
+	return nil
+}
+
+type ExperimentalFeatureStateKind string
+
+const (
+	ExperimentalFeatureStateKindArray  ExperimentalFeatureStateKind = "array"
+	ExperimentalFeatureStateKindObject ExperimentalFeatureStateKind = "object"
+)
+
+type ExperimentalFeatureState struct {
+	kind          ExperimentalFeatureStateKind
+	array         ExperimentalFeatureStateArray
+	variantObject ExperimentalFeature
+}
+
+func NewExperimentalFeatureStateArray(value ExperimentalFeatureStateArray) ExperimentalFeatureState {
+	return ExperimentalFeatureState{kind: ExperimentalFeatureStateKindArray, array: value}
+}
+
+func NewExperimentalFeatureStateObject(value ExperimentalFeature) ExperimentalFeatureState {
+	return ExperimentalFeatureState{kind: ExperimentalFeatureStateKindObject, variantObject: value}
+}
+
+func (value ExperimentalFeatureState) Kind() ExperimentalFeatureStateKind {
+	return value.kind
+}
+
+func (value ExperimentalFeatureState) IsValid() bool {
+	switch value.kind {
+	case ExperimentalFeatureStateKindArray:
+		return true
+	case ExperimentalFeatureStateKindObject:
+		return true
+	default:
+		return false
+	}
+}
+
+func (value ExperimentalFeatureState) AsArray() (ExperimentalFeatureStateArray, bool) {
+	if value.kind != ExperimentalFeatureStateKindArray {
+		return ExperimentalFeatureStateArray{}, false
+	}
+	return value.array, true
+}
+
+func (value ExperimentalFeatureState) AsObject() (ExperimentalFeature, bool) {
+	if value.kind != ExperimentalFeatureStateKindObject {
+		return ExperimentalFeature{}, false
+	}
+	return value.variantObject, true
+}
+
+func (value ExperimentalFeatureState) MarshalJSON() ([]byte, error) {
+	switch value.kind {
+	case ExperimentalFeatureStateKindArray:
+		return json.Marshal(value.array)
+	case ExperimentalFeatureStateKindObject:
+		return json.Marshal(value.variantObject)
+	default:
+		return nil, invalidUnionValue("ExperimentalFeatureState")
+	}
+}
+
+func (value *ExperimentalFeatureState) UnmarshalJSON(data []byte) error {
+	return value.unmarshalJSON(data, wireDecodeClosed)
+}
+
+func (value *ExperimentalFeatureState) unmarshalJSON(data []byte, mode wireDecodeMode) error {
+	decoded, err := ParseJSONValue(data)
+	if err != nil {
+		return fmt.Errorf("decode ExperimentalFeatureState: %w", err)
+	}
+	switch decoded.Kind() {
+	case JSONKindArray:
+		var parsed ExperimentalFeatureStateArray
+		if err := decodeWireValue[ExperimentalFeatureStateArray](data, &parsed, mode); err != nil {
+			return fmt.Errorf("decode ExperimentalFeatureState: expected array: %w", err)
+		}
+		*value = NewExperimentalFeatureStateArray(parsed)
+		return nil
+	case JSONKindObject:
+		var parsed ExperimentalFeature
+		if err := decodeWireValue[ExperimentalFeature](data, &parsed, mode); err != nil {
+			return fmt.Errorf("decode ExperimentalFeatureState: expected object: %w", err)
+		}
+		*value = NewExperimentalFeatureStateObject(parsed)
+		return nil
+	default:
+		return fmt.Errorf("decode ExperimentalFeatureState: expected array or object")
+	}
+}
+
 type ForcedChatgptWorkspaceIdsKind string
 
 const (
@@ -38709,6 +39151,10 @@ func (value ForcedChatgptWorkspaceIds) MarshalJSON() ([]byte, error) {
 }
 
 func (value *ForcedChatgptWorkspaceIds) UnmarshalJSON(data []byte) error {
+	return value.unmarshalJSON(data, wireDecodeClosed)
+}
+
+func (value *ForcedChatgptWorkspaceIds) unmarshalJSON(data []byte, mode wireDecodeMode) error {
 	decoded, err := ParseJSONValue(data)
 	if err != nil {
 		return fmt.Errorf("decode ForcedChatgptWorkspaceIds: %w", err)
@@ -38800,6 +39246,10 @@ func (value FunctionCallOutputBody) MarshalJSON() ([]byte, error) {
 }
 
 func (value *FunctionCallOutputBody) UnmarshalJSON(data []byte) error {
+	return value.unmarshalJSON(data, wireDecodeClosed)
+}
+
+func (value *FunctionCallOutputBody) unmarshalJSON(data []byte, mode wireDecodeMode) error {
 	decoded, err := ParseJSONValue(data)
 	if err != nil {
 		return fmt.Errorf("decode FunctionCallOutputBody: %w", err)
@@ -38807,7 +39257,7 @@ func (value *FunctionCallOutputBody) UnmarshalJSON(data []byte) error {
 	switch decoded.Kind() {
 	case JSONKindArray:
 		var parsed []FunctionCallOutputContentItem
-		if err := json.Unmarshal(data, &parsed); err != nil {
+		if err := wireSliceDecoder(decodeWireValue[FunctionCallOutputContentItem])(data, &parsed, mode); err != nil {
 			return fmt.Errorf("decode FunctionCallOutputBody: expected array: %w", err)
 		}
 		*value = NewFunctionCallOutputBodyArray(parsed)
@@ -38883,6 +39333,10 @@ func (value RequestId) MarshalJSON() ([]byte, error) {
 }
 
 func (value *RequestId) UnmarshalJSON(data []byte) error {
+	return value.unmarshalJSON(data, wireDecodeClosed)
+}
+
+func (value *RequestId) unmarshalJSON(data []byte, mode wireDecodeMode) error {
 	decoded, err := ParseJSONValue(data)
 	if err != nil {
 		return fmt.Errorf("decode RequestId: %w", err)
@@ -38967,6 +39421,10 @@ func (value ThreadItemsListCursor) MarshalJSON() ([]byte, error) {
 }
 
 func (value *ThreadItemsListCursor) UnmarshalJSON(data []byte) error {
+	return value.unmarshalJSON(data, wireDecodeClosed)
+}
+
+func (value *ThreadItemsListCursor) unmarshalJSON(data []byte, mode wireDecodeMode) error {
 	decoded, err := ParseJSONValue(data)
 	if err != nil {
 		return fmt.Errorf("decode ThreadItemsListCursor: %w", err)
@@ -38974,7 +39432,7 @@ func (value *ThreadItemsListCursor) UnmarshalJSON(data []byte) error {
 	switch decoded.Kind() {
 	case JSONKindObject:
 		var parsed ThreadItemsListAnchor
-		if err := json.Unmarshal(data, &parsed); err != nil {
+		if err := decodeWireValue[ThreadItemsListAnchor](data, &parsed, mode); err != nil {
 			return fmt.Errorf("decode ThreadItemsListCursor: expected object: %w", err)
 		}
 		*value = NewThreadItemsListCursorObject(parsed)
@@ -39053,6 +39511,10 @@ func (value ThreadListCwdFilter) MarshalJSON() ([]byte, error) {
 }
 
 func (value *ThreadListCwdFilter) UnmarshalJSON(data []byte) error {
+	return value.unmarshalJSON(data, wireDecodeClosed)
+}
+
+func (value *ThreadListCwdFilter) unmarshalJSON(data []byte, mode wireDecodeMode) error {
 	decoded, err := ParseJSONValue(data)
 	if err != nil {
 		return fmt.Errorf("decode ThreadListCwdFilter: %w", err)
@@ -43770,6 +44232,7 @@ const (
 	ClientRequestKindAccountVoiceSettingsRead                ClientRequestKind = "account/voiceSettings/read"
 	ClientRequestKindAccountVoiceSettingsWrite               ClientRequestKind = "account/voiceSettings/write"
 	ClientRequestKindAccountWorkspaceMessagesRead            ClientRequestKind = "account/workspaceMessages/read"
+	ClientRequestKindAccountOrganizationMessagesDismiss      ClientRequestKind = "account/organizationMessages/dismiss"
 	ClientRequestKindAccountSendAddCreditsNudgeEmail         ClientRequestKind = "account/sendAddCreditsNudgeEmail"
 	ClientRequestKindFeedbackUpload                          ClientRequestKind = "feedback/upload"
 	ClientRequestKindFeedbackSave                            ClientRequestKind = "feedback/save"
@@ -43970,6 +44433,7 @@ type ClientRequest struct {
 	variantAccountVoiceSettingsRead                *ClientRequestAccountVoiceSettingsRead
 	variantAccountVoiceSettingsWrite               *ClientRequestAccountVoiceSettingsWrite
 	variantAccountWorkspaceMessagesRead            *ClientRequestAccountWorkspaceMessagesRead
+	variantAccountOrganizationMessagesDismiss      *ClientRequestAccountOrganizationMessagesDismiss
 	variantAccountSendAddCreditsNudgeEmail         *ClientRequestAccountSendAddCreditsNudgeEmail
 	variantFeedbackUpload                          *ClientRequestFeedbackUpload
 	variantFeedbackSave                            *ClientRequestFeedbackSave
@@ -44847,6 +45311,11 @@ type ClientRequestAccountWorkspaceMessagesRead struct {
 	ID RequestId `json:"id"`
 }
 
+type ClientRequestAccountOrganizationMessagesDismiss struct {
+	ID     RequestId                        `json:"id"`
+	Params DismissOrganizationMessageParams `json:"params"`
+}
+
 type ClientRequestAccountSendAddCreditsNudgeEmail struct {
 	ID     RequestId                      `json:"id"`
 	Params SendAddCreditsNudgeEmailParams `json:"params"`
@@ -45653,6 +46122,10 @@ func NewClientRequestAccountWorkspaceMessagesRead(payload ClientRequestAccountWo
 	return ClientRequest{kind: ClientRequestKindAccountWorkspaceMessagesRead, variantAccountWorkspaceMessagesRead: &payload}
 }
 
+func NewClientRequestAccountOrganizationMessagesDismiss(payload ClientRequestAccountOrganizationMessagesDismiss) ClientRequest {
+	return ClientRequest{kind: ClientRequestKindAccountOrganizationMessagesDismiss, variantAccountOrganizationMessagesDismiss: &payload}
+}
+
 func NewClientRequestAccountSendAddCreditsNudgeEmail(payload ClientRequestAccountSendAddCreditsNudgeEmail) ClientRequest {
 	return ClientRequest{kind: ClientRequestKindAccountSendAddCreditsNudgeEmail, variantAccountSendAddCreditsNudgeEmail: &payload}
 }
@@ -46099,6 +46572,8 @@ func (value ClientRequest) IsValid() bool {
 		return value.variantAccountVoiceSettingsWrite != nil
 	case ClientRequestKindAccountWorkspaceMessagesRead:
 		return value.variantAccountWorkspaceMessagesRead != nil
+	case ClientRequestKindAccountOrganizationMessagesDismiss:
+		return value.variantAccountOrganizationMessagesDismiss != nil
 	case ClientRequestKindAccountSendAddCreditsNudgeEmail:
 		return value.variantAccountSendAddCreditsNudgeEmail != nil
 	case ClientRequestKindFeedbackUpload:
@@ -47354,6 +47829,13 @@ func (value ClientRequest) AsAccountWorkspaceMessagesRead() (ClientRequestAccoun
 		return ClientRequestAccountWorkspaceMessagesRead{}, false
 	}
 	return *value.variantAccountWorkspaceMessagesRead, true
+}
+
+func (value ClientRequest) AsAccountOrganizationMessagesDismiss() (ClientRequestAccountOrganizationMessagesDismiss, bool) {
+	if value.kind != ClientRequestKindAccountOrganizationMessagesDismiss || value.variantAccountOrganizationMessagesDismiss == nil {
+		return ClientRequestAccountOrganizationMessagesDismiss{}, false
+	}
+	return *value.variantAccountOrganizationMessagesDismiss, true
 }
 
 func (value ClientRequest) AsAccountSendAddCreditsNudgeEmail() (ClientRequestAccountSendAddCreditsNudgeEmail, bool) {
@@ -49743,6 +50225,19 @@ func (value ClientRequest) MarshalJSON() ([]byte, error) {
 		}{
 			ID:     value.variantAccountWorkspaceMessagesRead.ID,
 			Method: "account/workspaceMessages/read",
+		})
+	case ClientRequestKindAccountOrganizationMessagesDismiss:
+		if value.variantAccountOrganizationMessagesDismiss == nil {
+			return nil, invalidUnionVariant("ClientRequest", "account/organizationMessages/dismiss")
+		}
+		return json.Marshal(struct {
+			ID     RequestId                        `json:"id"`
+			Method string                           `json:"method"`
+			Params DismissOrganizationMessageParams `json:"params"`
+		}{
+			ID:     value.variantAccountOrganizationMessagesDismiss.ID,
+			Method: "account/organizationMessages/dismiss",
+			Params: value.variantAccountOrganizationMessagesDismiss.Params,
 		})
 	case ClientRequestKindAccountSendAddCreditsNudgeEmail:
 		if value.variantAccountSendAddCreditsNudgeEmail == nil {
@@ -53661,6 +54156,27 @@ func (value *ClientRequest) unmarshalJSON(data []byte, mode wireDecodeMode) erro
 			return err
 		}
 		*value = ClientRequest{kind: ClientRequestKindAccountWorkspaceMessagesRead, variantAccountWorkspaceMessagesRead: &decoded}
+		return nil
+	case "account/organizationMessages/dismiss":
+		var decoded ClientRequestAccountOrganizationMessagesDismiss
+		seenID, err := decodeJSONField(fields, "id", "ClientRequest.id", false, mode, decodeWireValue[RequestId], &decoded.ID)
+		if err != nil {
+			return err
+		}
+		if !seenID {
+			return missingRequiredField("ClientRequest.id")
+		}
+		seenParams, err := decodeJSONField(fields, "params", "ClientRequest.params", false, mode, decodeWireValue[DismissOrganizationMessageParams], &decoded.Params)
+		if err != nil {
+			return err
+		}
+		if !seenParams {
+			return missingRequiredField("ClientRequest.params")
+		}
+		if err := rejectUnexpectedFieldsForMode(fields, "ClientRequest.account/organizationMessages/dismiss", mode); err != nil {
+			return err
+		}
+		*value = ClientRequest{kind: ClientRequestKindAccountOrganizationMessagesDismiss, variantAccountOrganizationMessagesDismiss: &decoded}
 		return nil
 	case "account/sendAddCreditsNudgeEmail":
 		var decoded ClientRequestAccountSendAddCreditsNudgeEmail
@@ -68243,20 +68759,23 @@ type ThreadItemHookPrompt struct {
 }
 
 type ThreadItemAgentMessage struct {
-	Delivery       *Nullable[AgentMessageDelivery]     `json:"delivery,omitempty"`
-	ID             string                              `json:"id"`
-	MemoryCitation *Nullable[MemoryCitation]           `json:"memoryCitation,omitempty"`
-	Moderation     *Nullable[AgentMessageModeration]   `json:"moderation,omitempty"`
-	Phase          *Nullable[MessagePhase]             `json:"phase,omitempty"`
-	Questions      *Nullable[[]AsyncUserInputQuestion] `json:"questions,omitempty"`
-	Text           string                              `json:"text"`
+	Delivery        *Nullable[AgentMessageDelivery]     `json:"delivery,omitempty"`
+	FileEnvironment *Nullable[MessageFileEnvironment]   `json:"fileEnvironment,omitempty"`
+	ID              string                              `json:"id"`
+	MemoryCitation  *Nullable[MemoryCitation]           `json:"memoryCitation,omitempty"`
+	Moderation      *Nullable[AgentMessageModeration]   `json:"moderation,omitempty"`
+	Phase           *Nullable[MessagePhase]             `json:"phase,omitempty"`
+	Questions       *Nullable[[]AsyncUserInputQuestion] `json:"questions,omitempty"`
+	Text            string                              `json:"text"`
 }
 
 type ThreadItemFunctionCallOutput struct {
-	ID        string                 `json:"id"`
-	Name      string                 `json:"name"`
-	Namespace *Nullable[string]      `json:"namespace,omitempty"`
-	Output    FunctionCallOutputBody `json:"output"`
+	ID        string                            `json:"id"`
+	IsSteer   *bool                             `json:"isSteer,omitempty"`
+	Kind      *Nullable[FunctionCallOutputKind] `json:"kind,omitempty"`
+	Name      string                            `json:"name"`
+	Namespace *Nullable[string]                 `json:"namespace,omitempty"`
+	Output    FunctionCallOutputBody            `json:"output"`
 }
 
 type ThreadItemPlan struct {
@@ -68730,43 +69249,49 @@ func (value ThreadItem) MarshalJSON() ([]byte, error) {
 			return nil, invalidUnionVariant("ThreadItem", "agentMessage")
 		}
 		return json.Marshal(struct {
-			CompletedAtMS  *Nullable[int64]                    `json:"completedAtMs,omitempty"`
-			Delivery       *Nullable[AgentMessageDelivery]     `json:"delivery,omitempty"`
-			ID             string                              `json:"id"`
-			MemoryCitation *Nullable[MemoryCitation]           `json:"memoryCitation,omitempty"`
-			Moderation     *Nullable[AgentMessageModeration]   `json:"moderation,omitempty"`
-			Phase          *Nullable[MessagePhase]             `json:"phase,omitempty"`
-			Questions      *Nullable[[]AsyncUserInputQuestion] `json:"questions,omitempty"`
-			StartedAtMS    *Nullable[int64]                    `json:"startedAtMs,omitempty"`
-			Text           string                              `json:"text"`
-			Type           string                              `json:"type"`
+			CompletedAtMS   *Nullable[int64]                    `json:"completedAtMs,omitempty"`
+			Delivery        *Nullable[AgentMessageDelivery]     `json:"delivery,omitempty"`
+			FileEnvironment *Nullable[MessageFileEnvironment]   `json:"fileEnvironment,omitempty"`
+			ID              string                              `json:"id"`
+			MemoryCitation  *Nullable[MemoryCitation]           `json:"memoryCitation,omitempty"`
+			Moderation      *Nullable[AgentMessageModeration]   `json:"moderation,omitempty"`
+			Phase           *Nullable[MessagePhase]             `json:"phase,omitempty"`
+			Questions       *Nullable[[]AsyncUserInputQuestion] `json:"questions,omitempty"`
+			StartedAtMS     *Nullable[int64]                    `json:"startedAtMs,omitempty"`
+			Text            string                              `json:"text"`
+			Type            string                              `json:"type"`
 		}{
-			CompletedAtMS:  value.CompletedAtMS,
-			Delivery:       value.variantAgentMessage.Delivery,
-			ID:             value.variantAgentMessage.ID,
-			MemoryCitation: value.variantAgentMessage.MemoryCitation,
-			Moderation:     value.variantAgentMessage.Moderation,
-			Phase:          value.variantAgentMessage.Phase,
-			Questions:      value.variantAgentMessage.Questions,
-			StartedAtMS:    value.StartedAtMS,
-			Text:           value.variantAgentMessage.Text,
-			Type:           "agentMessage",
+			CompletedAtMS:   value.CompletedAtMS,
+			Delivery:        value.variantAgentMessage.Delivery,
+			FileEnvironment: value.variantAgentMessage.FileEnvironment,
+			ID:              value.variantAgentMessage.ID,
+			MemoryCitation:  value.variantAgentMessage.MemoryCitation,
+			Moderation:      value.variantAgentMessage.Moderation,
+			Phase:           value.variantAgentMessage.Phase,
+			Questions:       value.variantAgentMessage.Questions,
+			StartedAtMS:     value.StartedAtMS,
+			Text:            value.variantAgentMessage.Text,
+			Type:            "agentMessage",
 		})
 	case ThreadItemKindFunctionCallOutput:
 		if value.variantFunctionCallOutput == nil {
 			return nil, invalidUnionVariant("ThreadItem", "functionCallOutput")
 		}
 		return json.Marshal(struct {
-			CompletedAtMS *Nullable[int64]       `json:"completedAtMs,omitempty"`
-			ID            string                 `json:"id"`
-			Name          string                 `json:"name"`
-			Namespace     *Nullable[string]      `json:"namespace,omitempty"`
-			Output        FunctionCallOutputBody `json:"output"`
-			StartedAtMS   *Nullable[int64]       `json:"startedAtMs,omitempty"`
-			Type          string                 `json:"type"`
+			CompletedAtMS *Nullable[int64]                  `json:"completedAtMs,omitempty"`
+			ID            string                            `json:"id"`
+			IsSteer       *bool                             `json:"isSteer,omitempty"`
+			Kind          *Nullable[FunctionCallOutputKind] `json:"kind,omitempty"`
+			Name          string                            `json:"name"`
+			Namespace     *Nullable[string]                 `json:"namespace,omitempty"`
+			Output        FunctionCallOutputBody            `json:"output"`
+			StartedAtMS   *Nullable[int64]                  `json:"startedAtMs,omitempty"`
+			Type          string                            `json:"type"`
 		}{
 			CompletedAtMS: value.CompletedAtMS,
 			ID:            value.variantFunctionCallOutput.ID,
+			IsSteer:       value.variantFunctionCallOutput.IsSteer,
+			Kind:          value.variantFunctionCallOutput.Kind,
 			Name:          value.variantFunctionCallOutput.Name,
 			Namespace:     value.variantFunctionCallOutput.Namespace,
 			Output:        value.variantFunctionCallOutput.Output,
@@ -69233,6 +69758,10 @@ func (value *ThreadItem) unmarshalJSON(data []byte, mode wireDecodeMode) error {
 		if err != nil {
 			return err
 		}
+		_, err = decodeNullableJSONField[MessageFileEnvironment](fields, "fileEnvironment", "ThreadItem.fileEnvironment", mode, decodeWireValue[MessageFileEnvironment], &decoded.FileEnvironment)
+		if err != nil {
+			return err
+		}
 		seenID, err := decodeJSONField(fields, "id", "ThreadItem.id", false, mode, decodeWireValue[string], &decoded.ID)
 		if err != nil {
 			return err
@@ -69276,6 +69805,14 @@ func (value *ThreadItem) unmarshalJSON(data []byte, mode wireDecodeMode) error {
 		}
 		if !seenID {
 			return missingRequiredField("ThreadItem.id")
+		}
+		_, err = decodeJSONField(fields, "isSteer", "ThreadItem.isSteer", false, mode, wirePointerDecoder(decodeWireValue[bool]), &decoded.IsSteer)
+		if err != nil {
+			return err
+		}
+		_, err = decodeNullableJSONField[FunctionCallOutputKind](fields, "kind", "ThreadItem.kind", mode, decodeWireValue[FunctionCallOutputKind], &decoded.Kind)
+		if err != nil {
+			return err
 		}
 		seenName, err := decodeJSONField(fields, "name", "ThreadItem.name", false, mode, decodeWireValue[string], &decoded.Name)
 		if err != nil {
@@ -70586,20 +71123,23 @@ type ThreadListItemHookPrompt struct {
 }
 
 type ThreadListItemAgentMessage struct {
-	Delivery       *Nullable[AgentMessageDelivery]     `json:"delivery,omitempty"`
-	ID             string                              `json:"id"`
-	MemoryCitation *Nullable[MemoryCitation]           `json:"memoryCitation,omitempty"`
-	Moderation     *Nullable[AgentMessageModeration]   `json:"moderation,omitempty"`
-	Phase          *Nullable[MessagePhase]             `json:"phase,omitempty"`
-	Questions      *Nullable[[]AsyncUserInputQuestion] `json:"questions,omitempty"`
-	Text           string                              `json:"text"`
+	Delivery        *Nullable[AgentMessageDelivery]     `json:"delivery,omitempty"`
+	FileEnvironment *Nullable[MessageFileEnvironment]   `json:"fileEnvironment,omitempty"`
+	ID              string                              `json:"id"`
+	MemoryCitation  *Nullable[MemoryCitation]           `json:"memoryCitation,omitempty"`
+	Moderation      *Nullable[AgentMessageModeration]   `json:"moderation,omitempty"`
+	Phase           *Nullable[MessagePhase]             `json:"phase,omitempty"`
+	Questions       *Nullable[[]AsyncUserInputQuestion] `json:"questions,omitempty"`
+	Text            string                              `json:"text"`
 }
 
 type ThreadListItemFunctionCallOutput struct {
-	ID        string                 `json:"id"`
-	Name      string                 `json:"name"`
-	Namespace *Nullable[string]      `json:"namespace,omitempty"`
-	Output    FunctionCallOutputBody `json:"output"`
+	ID        string                            `json:"id"`
+	IsSteer   *bool                             `json:"isSteer,omitempty"`
+	Kind      *Nullable[FunctionCallOutputKind] `json:"kind,omitempty"`
+	Name      string                            `json:"name"`
+	Namespace *Nullable[string]                 `json:"namespace,omitempty"`
+	Output    FunctionCallOutputBody            `json:"output"`
 }
 
 type ThreadListItemPlan struct {
@@ -71129,43 +71669,49 @@ func (value ThreadListItem) MarshalJSON() ([]byte, error) {
 			return nil, invalidUnionVariant("ThreadListItem", "agentMessage")
 		}
 		return json.Marshal(struct {
-			CompletedAtMS  *Nullable[int64]                    `json:"completedAtMs,omitempty"`
-			Delivery       *Nullable[AgentMessageDelivery]     `json:"delivery,omitempty"`
-			ID             string                              `json:"id"`
-			MemoryCitation *Nullable[MemoryCitation]           `json:"memoryCitation,omitempty"`
-			Moderation     *Nullable[AgentMessageModeration]   `json:"moderation,omitempty"`
-			Phase          *Nullable[MessagePhase]             `json:"phase,omitempty"`
-			Questions      *Nullable[[]AsyncUserInputQuestion] `json:"questions,omitempty"`
-			StartedAtMS    *Nullable[int64]                    `json:"startedAtMs,omitempty"`
-			Text           string                              `json:"text"`
-			Type           string                              `json:"type"`
+			CompletedAtMS   *Nullable[int64]                    `json:"completedAtMs,omitempty"`
+			Delivery        *Nullable[AgentMessageDelivery]     `json:"delivery,omitempty"`
+			FileEnvironment *Nullable[MessageFileEnvironment]   `json:"fileEnvironment,omitempty"`
+			ID              string                              `json:"id"`
+			MemoryCitation  *Nullable[MemoryCitation]           `json:"memoryCitation,omitempty"`
+			Moderation      *Nullable[AgentMessageModeration]   `json:"moderation,omitempty"`
+			Phase           *Nullable[MessagePhase]             `json:"phase,omitempty"`
+			Questions       *Nullable[[]AsyncUserInputQuestion] `json:"questions,omitempty"`
+			StartedAtMS     *Nullable[int64]                    `json:"startedAtMs,omitempty"`
+			Text            string                              `json:"text"`
+			Type            string                              `json:"type"`
 		}{
-			CompletedAtMS:  value.CompletedAtMS,
-			Delivery:       value.variantAgentMessage.Delivery,
-			ID:             value.variantAgentMessage.ID,
-			MemoryCitation: value.variantAgentMessage.MemoryCitation,
-			Moderation:     value.variantAgentMessage.Moderation,
-			Phase:          value.variantAgentMessage.Phase,
-			Questions:      value.variantAgentMessage.Questions,
-			StartedAtMS:    value.StartedAtMS,
-			Text:           value.variantAgentMessage.Text,
-			Type:           "agentMessage",
+			CompletedAtMS:   value.CompletedAtMS,
+			Delivery:        value.variantAgentMessage.Delivery,
+			FileEnvironment: value.variantAgentMessage.FileEnvironment,
+			ID:              value.variantAgentMessage.ID,
+			MemoryCitation:  value.variantAgentMessage.MemoryCitation,
+			Moderation:      value.variantAgentMessage.Moderation,
+			Phase:           value.variantAgentMessage.Phase,
+			Questions:       value.variantAgentMessage.Questions,
+			StartedAtMS:     value.StartedAtMS,
+			Text:            value.variantAgentMessage.Text,
+			Type:            "agentMessage",
 		})
 	case ThreadListItemKindFunctionCallOutput:
 		if value.variantFunctionCallOutput == nil {
 			return nil, invalidUnionVariant("ThreadListItem", "functionCallOutput")
 		}
 		return json.Marshal(struct {
-			CompletedAtMS *Nullable[int64]       `json:"completedAtMs,omitempty"`
-			ID            string                 `json:"id"`
-			Name          string                 `json:"name"`
-			Namespace     *Nullable[string]      `json:"namespace,omitempty"`
-			Output        FunctionCallOutputBody `json:"output"`
-			StartedAtMS   *Nullable[int64]       `json:"startedAtMs,omitempty"`
-			Type          string                 `json:"type"`
+			CompletedAtMS *Nullable[int64]                  `json:"completedAtMs,omitempty"`
+			ID            string                            `json:"id"`
+			IsSteer       *bool                             `json:"isSteer,omitempty"`
+			Kind          *Nullable[FunctionCallOutputKind] `json:"kind,omitempty"`
+			Name          string                            `json:"name"`
+			Namespace     *Nullable[string]                 `json:"namespace,omitempty"`
+			Output        FunctionCallOutputBody            `json:"output"`
+			StartedAtMS   *Nullable[int64]                  `json:"startedAtMs,omitempty"`
+			Type          string                            `json:"type"`
 		}{
 			CompletedAtMS: value.CompletedAtMS,
 			ID:            value.variantFunctionCallOutput.ID,
+			IsSteer:       value.variantFunctionCallOutput.IsSteer,
+			Kind:          value.variantFunctionCallOutput.Kind,
 			Name:          value.variantFunctionCallOutput.Name,
 			Namespace:     value.variantFunctionCallOutput.Namespace,
 			Output:        value.variantFunctionCallOutput.Output,
@@ -71634,6 +72180,10 @@ func (value *ThreadListItem) unmarshalJSON(data []byte, mode wireDecodeMode) err
 		if err != nil {
 			return err
 		}
+		_, err = decodeNullableJSONField[MessageFileEnvironment](fields, "fileEnvironment", "ThreadListItem.fileEnvironment", mode, decodeWireValue[MessageFileEnvironment], &decoded.FileEnvironment)
+		if err != nil {
+			return err
+		}
 		seenID, err := decodeJSONField(fields, "id", "ThreadListItem.id", false, mode, decodeWireValue[string], &decoded.ID)
 		if err != nil {
 			return err
@@ -71677,6 +72227,14 @@ func (value *ThreadListItem) unmarshalJSON(data []byte, mode wireDecodeMode) err
 		}
 		if !seenID {
 			return missingRequiredField("ThreadListItem.id")
+		}
+		_, err = decodeJSONField(fields, "isSteer", "ThreadListItem.isSteer", false, mode, wirePointerDecoder(decodeWireValue[bool]), &decoded.IsSteer)
+		if err != nil {
+			return err
+		}
+		_, err = decodeNullableJSONField[FunctionCallOutputKind](fields, "kind", "ThreadListItem.kind", mode, decodeWireValue[FunctionCallOutputKind], &decoded.Kind)
+		if err != nil {
+			return err
 		}
 		seenName, err := decodeJSONField(fields, "name", "ThreadListItem.name", false, mode, decodeWireValue[string], &decoded.Name)
 		if err != nil {

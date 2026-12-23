@@ -2537,6 +2537,19 @@
       "type": "ConfigReadParams"
     },
     {
+      "exit_condition": "Regenerate if upstream schema drift changes ConfigReadParams.excludeOrigins semantics.",
+      "field": "excludeOrigins",
+      "owner": "codex-go-sdk",
+      "path": "v2/ConfigReadParams.json#/properties/excludeOrigins",
+      "reason": "Generated as a strict typed ConfigReadParams field.",
+      "required": false,
+      "revisit_trigger": "protocolv2 generation or upstream schema drift",
+      "schema": "v2/ConfigReadParams.json",
+      "stability": "stable",
+      "status": "supported-generated",
+      "type": "ConfigReadParams"
+    },
+    {
       "exit_condition": "Regenerate if upstream schema drift changes config payload field shapes, nullable semantics, JSONValue locations, or dependent generated protocol types.",
       "field": "includeLayers",
       "owner": "codex-go-sdk",
@@ -2875,6 +2888,32 @@
       "type": "DeprecationNoticeNotification"
     },
     {
+      "exit_condition": "Regenerate if upstream schema drift changes DismissOrganizationMessageParams.messageId semantics.",
+      "field": "messageId",
+      "owner": "codex-go-sdk",
+      "path": "v2/DismissOrganizationMessageParams.json#/properties/messageId",
+      "reason": "Generated as a strict typed DismissOrganizationMessageParams field.",
+      "required": true,
+      "revisit_trigger": "protocolv2 generation or upstream schema drift",
+      "schema": "v2/DismissOrganizationMessageParams.json",
+      "stability": "stable",
+      "status": "supported-generated",
+      "type": "DismissOrganizationMessageParams"
+    },
+    {
+      "exit_condition": "Regenerate if upstream schema drift changes DismissOrganizationMessageParams.scopeId semantics.",
+      "field": "scopeId",
+      "owner": "codex-go-sdk",
+      "path": "v2/DismissOrganizationMessageParams.json#/properties/scopeId",
+      "reason": "Generated as a strict typed DismissOrganizationMessageParams field.",
+      "required": true,
+      "revisit_trigger": "protocolv2 generation or upstream schema drift",
+      "schema": "v2/DismissOrganizationMessageParams.json",
+      "stability": "stable",
+      "status": "supported-generated",
+      "type": "DismissOrganizationMessageParams"
+    },
+    {
       "exit_condition": "Regenerate if upstream schema drift changes EnvironmentAddParams.authBearerToken semantics.",
       "field": "authBearerToken",
       "owner": "codex-go-sdk",
@@ -3135,6 +3174,19 @@
       "type": "ExperimentalFeatureEnablementSetResponse"
     },
     {
+      "exit_condition": "Regenerate if upstream schema drift changes ExperimentalFeatureListParams.compact semantics.",
+      "field": "compact",
+      "owner": "codex-go-sdk",
+      "path": "v2/ExperimentalFeatureListParams.json#/properties/compact",
+      "reason": "Generated as a strict typed ExperimentalFeatureListParams field.",
+      "required": false,
+      "revisit_trigger": "protocolv2 generation or upstream schema drift",
+      "schema": "v2/ExperimentalFeatureListParams.json",
+      "stability": "stable",
+      "status": "supported-generated",
+      "type": "ExperimentalFeatureListParams"
+    },
+    {
       "exit_condition": "Regenerate if upstream small utility field drift changes type, requiredness, typed map, or omit/null/value semantics.",
       "field": "cursor",
       "owner": "codex-go-sdk",
@@ -3153,6 +3205,19 @@
       "owner": "codex-go-sdk",
       "path": "v2/ExperimentalFeatureListParams.json#/properties/limit",
       "reason": "Generated as a nullable limit field preserving omit/null/value semantics.",
+      "required": false,
+      "revisit_trigger": "protocolv2 generation or upstream schema drift",
+      "schema": "v2/ExperimentalFeatureListParams.json",
+      "stability": "stable",
+      "status": "supported-generated",
+      "type": "ExperimentalFeatureListParams"
+    },
+    {
+      "exit_condition": "Regenerate if upstream schema drift changes ExperimentalFeatureListParams.names semantics.",
+      "field": "names",
+      "owner": "codex-go-sdk",
+      "path": "v2/ExperimentalFeatureListParams.json#/properties/names",
+      "reason": "Generated as a strict typed ExperimentalFeatureListParams field.",
       "required": false,
       "revisit_trigger": "protocolv2 generation or upstream schema drift",
       "schema": "v2/ExperimentalFeatureListParams.json",
@@ -3192,6 +3257,19 @@
       "owner": "codex-go-sdk",
       "path": "v2/ExperimentalFeatureListResponse.json#/properties/nextCursor",
       "reason": "Generated as a nullable cursor field preserving omit/null/value semantics with focused marshal/unmarshal coverage.",
+      "required": false,
+      "revisit_trigger": "protocolv2 generation or upstream schema drift",
+      "schema": "v2/ExperimentalFeatureListResponse.json",
+      "stability": "stable",
+      "status": "supported-generated",
+      "type": "ExperimentalFeatureListResponse"
+    },
+    {
+      "exit_condition": "Regenerate if upstream schema drift changes ExperimentalFeatureListResponse.states semantics.",
+      "field": "states",
+      "owner": "codex-go-sdk",
+      "path": "v2/ExperimentalFeatureListResponse.json#/properties/states",
+      "reason": "Generated as a strict typed ExperimentalFeatureListResponse field.",
       "required": false,
       "revisit_trigger": "protocolv2 generation or upstream schema drift",
       "schema": "v2/ExperimentalFeatureListResponse.json",
@@ -3651,6 +3729,19 @@
       "revisit_trigger": "protocolv2 generation or upstream schema drift",
       "schema": "v2/FeedbackUploadParams.json",
       "stability": "stable",
+      "status": "supported-generated",
+      "type": "FeedbackUploadParams"
+    },
+    {
+      "exit_condition": "Regenerate if upstream schema drift changes FeedbackUploadParams.modelRequestShare semantics.",
+      "field": "modelRequestShare",
+      "owner": "codex-go-sdk",
+      "path": "v2/FeedbackUploadParams.json#/properties/modelRequestShare",
+      "reason": "Generated as a strict typed FeedbackUploadParams field.",
+      "required": false,
+      "revisit_trigger": "protocolv2 generation or upstream schema drift",
+      "schema": "v2/FeedbackUploadParams.json",
+      "stability": "experimental",
       "status": "supported-generated",
       "type": "FeedbackUploadParams"
     },
@@ -4636,6 +4727,19 @@
       "path": "v2/GetWorkspaceMessagesResponse.json#/properties/featureEnabled",
       "reason": "Generated as a strict typed GetWorkspaceMessagesResponse field.",
       "required": true,
+      "revisit_trigger": "protocolv2 generation or upstream schema drift",
+      "schema": "v2/GetWorkspaceMessagesResponse.json",
+      "stability": "stable",
+      "status": "supported-generated",
+      "type": "GetWorkspaceMessagesResponse"
+    },
+    {
+      "exit_condition": "Regenerate if upstream schema drift changes GetWorkspaceMessagesResponse.gateway semantics.",
+      "field": "gateway",
+      "owner": "codex-go-sdk",
+      "path": "v2/GetWorkspaceMessagesResponse.json#/properties/gateway",
+      "reason": "Generated as a strict typed GetWorkspaceMessagesResponse field.",
+      "required": false,
       "revisit_trigger": "protocolv2 generation or upstream schema drift",
       "schema": "v2/GetWorkspaceMessagesResponse.json",
       "stability": "stable",
@@ -16985,6 +17089,18 @@
       "direction": "client_to_server",
       "exit_condition": "Regenerate method registry and add handwritten facade coverage only if this upstream method becomes part of the public SDK surface.",
       "kind": "request",
+      "method": "account/organizationMessages/dismiss",
+      "owner": "codex-go-sdk",
+      "reason": "Generated protocolv2 method registry coverage for client_to_server request method; no handwritten facade is claimed until explicitly added.",
+      "revisit_trigger": "protocolv2 generation or upstream schema drift",
+      "source_schema": "ClientRequest.json",
+      "stability": "stable",
+      "status": "supported-generated"
+    },
+    {
+      "direction": "client_to_server",
+      "exit_condition": "Regenerate method registry and add handwritten facade coverage only if this upstream method becomes part of the public SDK surface.",
+      "kind": "request",
       "method": "account/rateLimitResetCredit/consume",
       "owner": "codex-go-sdk",
       "reason": "Generated protocolv2 method registry coverage for client_to_server request method; no handwritten facade is claimed until explicitly added.",
@@ -21338,6 +21454,26 @@
       "stability": "stable",
       "status": "supported-generated",
       "type": "DeprecationNoticeNotification"
+    },
+    {
+      "exit_condition": "Regenerate if upstream schema drift changes this generated protocol type.",
+      "owner": "codex-go-sdk",
+      "reason": "Generated from the checked-in upstream app-server schema baseline.",
+      "revisit_trigger": "protocolv2 generation or upstream schema drift",
+      "schema": "v2/DismissOrganizationMessageParams.json",
+      "stability": "stable",
+      "status": "supported-generated",
+      "type": "DismissOrganizationMessageParams"
+    },
+    {
+      "exit_condition": "Regenerate if upstream schema drift changes this generated protocol type.",
+      "owner": "codex-go-sdk",
+      "reason": "Generated from the checked-in upstream app-server schema baseline.",
+      "revisit_trigger": "protocolv2 generation or upstream schema drift",
+      "schema": "v2/DismissOrganizationMessageResponse.json",
+      "stability": "stable",
+      "status": "supported-generated",
+      "type": "DismissOrganizationMessageResponse"
     },
     {
       "exit_condition": "Regenerate if upstream schema drift changes this type shape, requiredness, enum values, or omit/null/value semantics.",

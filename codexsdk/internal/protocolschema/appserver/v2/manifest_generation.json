@@ -65,9 +65,9 @@
     "experimental_baseline": "internal/protocolschema/appserver/v2",
     "experimental_schema_command": "codex app-server generate-json-schema --experimental --out <tmpdir>",
     "response_mapping_source": "codex-rs/app-server-protocol/src/protocol/common.rs",
-    "source_commit": "def35dcf1e9d26e96d542cbe87d9db15d088cb6b",
+    "source_commit": "cc8ab2ea5654c15673ca3095fee461c88429a0c3",
     "source_ref_kind": "stable_rust_tag",
-    "source_ref_name": "rust-v0.179.0",
+    "source_ref_name": "rust-v0.180.0",
     "source_repo": "https://github.com/openai/codex",
     "stable_schema_command": "codex app-server generate-json-schema --out <tmpdir>"
   },

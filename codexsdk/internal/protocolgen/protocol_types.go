@@ -230,7 +230,7 @@ func needsCustomStructMarshal(typ TypePlan) bool {
 		return true
 	}
 	for _, field := range typ.Fields {
-		if fieldNeedsMarshalNilCheck(field) || field.MinItems != nil || field.Minimum != nil || len(field.IntegerEnum) > 0 {
+		if fieldNeedsMarshalNilCheck(field) || field.MinItems != nil || field.Minimum != nil || field.UniqueItems || len(field.IntegerEnum) > 0 {
 			return true
 		}
 	}
@@ -250,6 +250,7 @@ type ScalarUnionPlan struct {
 }
 
 type ScalarUnionVariantPlan struct {
+	TupleFields        []FieldPlan
 	AccessorName       string
 	ConstructorName    string
 	DiscriminatorValue string
@@ -1509,6 +1510,16 @@ func scalarUnionVariantPlan(typ TypePlan, schema *Schema, definitions map[string
 			JSONKind:           "number",
 			PrivateFieldName:   unexportedIdentifier(goName),
 		}, nil
+	case isFixedTupleSchema(schema):
+		fields, err := planTupleFields(typ, schema, resolver)
+		if err != nil {
+			return ScalarUnionVariantPlan{}, err
+		}
+		return ScalarUnionVariantPlan{
+			AccessorName: "AsArray", ConstructorName: "New" + typ.TypeName + "Array",
+			DiscriminatorValue: "array", GoName: "Array", GoType: typ.TypeName + "Array",
+			JSONKind: "array", PrivateFieldName: "array", TupleFields: fields,
+		}, nil
 	case schema.Type.Only("array") && schema.Items != nil && (schema.Items.Ref != "" || schema.Items.Type.Only("string")):
 		if schema.Ref != "" ||
 			len(schema.Properties) > 0 ||
@@ -2356,7 +2367,7 @@ func writeStructMarshal(out *bytes.Buffer, typ TypePlan, fields []FieldPlan) {
 	fmt.Fprintf(out, "func (value %s) MarshalJSON() ([]byte, error) {\n", typ.TypeName)
 	writeExclusiveObjectValidation(out, typ, "value", "encode ", "nil, ")
 	for _, field := range fields {
-		writeIntegerEnumValidation(out, field, "value."+fieldGoName(field.FieldName), "encode "+typ.TypeName+"."+field.FieldName, "nil, ")
+		writeFieldValueValidation(out, field, "value."+fieldGoName(field.FieldName), "encode "+typ.TypeName+"."+field.FieldName, "nil, ")
 	}
 	for _, field := range guardedFields {
 		fmt.Fprintf(out, "\tif value.%s == nil {\n", fieldGoName(field.FieldName))
@@ -2478,6 +2489,11 @@ func minItemsViolationCondition(target string, goType string, minItems string) s
 }
 
 func writeScalarUnionType(out *bytes.Buffer, union ScalarUnionPlan) {
+	for _, variant := range union.Variants {
+		if variant.TupleFields != nil {
+			writeTupleType(out, variant)
+		}
+	}
 	kindTypeName := union.TypeName + "Kind"
 	fmt.Fprintf(out, "type %s string\n\n", kindTypeName)
 	out.WriteString("const (\n")
@@ -2539,6 +2555,7 @@ func writeScalarUnionType(out *bytes.Buffer, union ScalarUnionPlan) {
 	out.WriteString("}\n\n")
 
 	fmt.Fprintf(out, "func (value *%s) UnmarshalJSON(data []byte) error {\n", union.TypeName)
+	fmt.Fprintf(out, "return value.unmarshalJSON(data, wireDecodeClosed)\n}\n\nfunc (value *%s) unmarshalJSON(data []byte, mode wireDecodeMode) error {\n", union.TypeName)
 	out.WriteString("\tdecoded, err := ParseJSONValue(data)\n")
 	out.WriteString("\tif err != nil {\n")
 	fmt.Fprintf(out, "\t\treturn fmt.Errorf(\"decode %s: %%w\", err)\n", union.TypeName)
@@ -2574,7 +2591,7 @@ func writeScalarUnionType(out *bytes.Buffer, union ScalarUnionPlan) {
 				out.WriteString("\t\t}\n")
 			} else {
 				fmt.Fprintf(out, "\t\tvar parsed %s\n", variant.GoType)
-				out.WriteString("\t\tif err := json.Unmarshal(data, &parsed); err != nil {\n")
+				fmt.Fprintf(out, "\t\tif err := %s(data, &parsed, mode); err != nil {\n", wireDecoderExpression(variant.GoType))
 				fmt.Fprintf(out, "\t\t\treturn fmt.Errorf(\"decode %s: expected array: %%w\", err)\n", union.TypeName)
 				out.WriteString("\t\t}\n")
 			}
@@ -2583,7 +2600,7 @@ func writeScalarUnionType(out *bytes.Buffer, union ScalarUnionPlan) {
 		case "object":
 			out.WriteString("\tcase JSONKindObject:\n")
 			fmt.Fprintf(out, "\t\tvar parsed %s\n", variant.GoType)
-			out.WriteString("\t\tif err := json.Unmarshal(data, &parsed); err != nil {\n")
+			fmt.Fprintf(out, "\t\tif err := %s(data, &parsed, mode); err != nil {\n", wireDecoderExpression(variant.GoType))
 			fmt.Fprintf(out, "\t\t\treturn fmt.Errorf(\"decode %s: expected object: %%w\", err)\n", union.TypeName)
 			out.WriteString("\t\t}\n")
 			fmt.Fprintf(out, "\t\t*value = %s(parsed)\n", variant.ConstructorName)
@@ -3179,7 +3196,7 @@ func writeTaggedUnionVariantMarshal(out *bytes.Buffer, union TaggedUnionPlan, va
 	wireFields = sortedFields(wireFields)
 	for _, field := range sortedFields(union.SharedFields) {
 		fieldName := fieldGoName(field.FieldName)
-		writeIntegerEnumValidation(out, field, "value."+fieldName, "encode "+union.TypeName+"."+field.FieldName, "nil, ")
+		writeFieldValueValidation(out, field, "value."+fieldName, "encode "+union.TypeName+"."+field.FieldName, "nil, ")
 		if fieldNeedsMarshalNilCheck(field) {
 			fmt.Fprintf(out, "\t\tif value.%s == nil {\n", fieldName)
 			fmt.Fprintf(out, "\t\t\treturn nil, fmt.Errorf(\"encode %s.%s: nil is not allowed\")\n", union.TypeName, field.FieldName)
@@ -3188,7 +3205,7 @@ func writeTaggedUnionVariantMarshal(out *bytes.Buffer, union TaggedUnionPlan, va
 	}
 	for _, field := range sortedFields(variant.Fields) {
 		fieldName := fieldGoName(field.FieldName)
-		writeIntegerEnumValidation(out, field, "value."+variant.PrivateFieldName+"."+fieldName, "encode "+union.TypeName+"."+variant.DiscriminatorValue+"."+field.FieldName, "nil, ")
+		writeFieldValueValidation(out, field, "value."+variant.PrivateFieldName+"."+fieldName, "encode "+union.TypeName+"."+variant.DiscriminatorValue+"."+field.FieldName, "nil, ")
 		if fieldNeedsMarshalNilCheck(field) {
 			fmt.Fprintf(out, "\t\tif value.%s.%s == nil {\n", variant.PrivateFieldName, fieldName)
 			fmt.Fprintf(out, "\t\t\treturn nil, fmt.Errorf(\"encode %s.%s.%s: nil is not allowed\")\n", union.TypeName, variant.DiscriminatorValue, field.FieldName)
@@ -3661,7 +3678,7 @@ func writeNamedFieldDecoder(out *bytes.Buffer, typ TypePlan, field FieldPlan, ta
 		fmt.Fprintf(out, "\t\treturn fmt.Errorf(\"decode %s: must contain at least %s item\")\n", fieldPath, minItemsLiteral(field))
 		out.WriteString("\t}\n")
 	}
-	writeIntegerEnumValidation(out, field, target+"."+fieldGoName(field.FieldName), "decode "+fieldPath, "")
+	writeFieldValueValidation(out, field, target+"."+fieldGoName(field.FieldName), "decode "+fieldPath, "")
 	if field.Minimum != nil {
 		condition := minimumViolationCondition(target+"."+fieldGoName(field.FieldName), field.GoType, minimumLiteral(field))
 		fmt.Fprintf(out, "\tif %s {\n", condition)
@@ -3732,6 +3749,11 @@ func jsonTagOmitEmpty(field FieldPlan) string {
 		return ""
 	}
 	return ",omitempty"
+}
+
+func writeFieldValueValidation(out *bytes.Buffer, field FieldPlan, target, path, errorPrefix string) {
+	writeUniqueItemsValidation(out, field, target, path, errorPrefix)
+	writeIntegerEnumValidation(out, field, target, path, errorPrefix)
 }
 
 // Validate the exact allowed integer literals without a floating-point conversion.

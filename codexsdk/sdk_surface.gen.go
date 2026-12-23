@@ -442,6 +442,14 @@ func (f Accounts) Logout(ctx context.Context) (protocolv2.LogoutAccountResponse,
 	return response, nil
 }
 
+func (f Accounts) OrganizationMessagesDismiss(ctx context.Context, params protocolv2.DismissOrganizationMessageParams) (protocolv2.DismissOrganizationMessageResponse, error) {
+	var response protocolv2.DismissOrganizationMessageResponse
+	if err := f.client.callProtocol(ctx, protocolv2.MethodAccountOrganizationMessagesDismiss, params, &response); err != nil {
+		return protocolv2.DismissOrganizationMessageResponse{}, err
+	}
+	return response, nil
+}
+
 func (f Accounts) RateLimitResetCreditConsume(ctx context.Context, params protocolv2.ConsumeAccountRateLimitResetCreditParams) (protocolv2.ConsumeAccountRateLimitResetCreditResponse, error) {
 	var response protocolv2.ConsumeAccountRateLimitResetCreditResponse
 	if err := f.client.callProtocol(ctx, protocolv2.MethodAccountRateLimitResetCreditConsume, params, &response); err != nil {

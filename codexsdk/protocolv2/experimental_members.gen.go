@@ -617,6 +617,13 @@ var ExperimentalJSONFields = map[string]map[string]struct{}{
 		"error":  {},
 		"status": {},
 	},
+	"FeedbackModelRequestShare": {
+		"chatgptAccountId": {},
+		"userId":           {},
+	},
+	"FeedbackUploadParams": {
+		"modelRequestShare": {},
+	},
 	"FsCreateUniqueDirectoryParams": {
 		"path":                   {},
 		"resolveSymlinksThrough": {},
@@ -1311,13 +1318,14 @@ var ExperimentalJSONFields = map[string]map[string]struct{}{
 		"startedAtMs":   {},
 	},
 	"ThreadListItemAgentMessage": {
-		"delivery":       {},
-		"id":             {},
-		"memoryCitation": {},
-		"moderation":     {},
-		"phase":          {},
-		"questions":      {},
-		"text":           {},
+		"delivery":        {},
+		"fileEnvironment": {},
+		"id":              {},
+		"memoryCitation":  {},
+		"moderation":      {},
+		"phase":           {},
+		"questions":       {},
+		"text":            {},
 	},
 	"ThreadListItemCollabAgentToolCall": {
 		"agentsStates":      {},
@@ -1372,6 +1380,8 @@ var ExperimentalJSONFields = map[string]map[string]struct{}{
 	},
 	"ThreadListItemFunctionCallOutput": {
 		"id":        {},
+		"isSteer":   {},
+		"kind":      {},
 		"name":      {},
 		"namespace": {},
 		"output":    {},
@@ -2775,6 +2785,10 @@ var ExperimentalChildTypes = map[string]map[string]string{
 	"ClientRequestAccountLogout": {
 		"id": "RequestId",
 	},
+	"ClientRequestAccountOrganizationMessagesDismiss": {
+		"id":     "RequestId",
+		"params": "DismissOrganizationMessageParams",
+	},
 	"ClientRequestAccountRateLimitResetCreditConsume": {
 		"id":     "RequestId",
 		"params": "ConsumeAccountRateLimitResetCreditParams",
@@ -3707,7 +3721,8 @@ var ExperimentalChildTypes = map[string]map[string]string{
 		"stage": "ExperimentalFeatureStage",
 	},
 	"ExperimentalFeatureListResponse": {
-		"data": "ExperimentalFeature",
+		"data":   "ExperimentalFeature",
+		"states": "ExperimentalFeatureState",
 	},
 	"ExternalAgentConfigDetectResponse": {
 		"connectors": "ExternalAgentDetectedConnectorCandidate",
@@ -3761,6 +3776,9 @@ var ExperimentalChildTypes = map[string]map[string]string{
 	},
 	"ExternalAgentImportedConnectorCandidate": {
 		"source": "ExternalAgentImportedConnectorSource",
+	},
+	"FeedbackUploadParams": {
+		"modelRequestShare": "FeedbackModelRequestShare",
 	},
 	"FileChangePatchUpdatedNotification": {
 		"changes": "FileUpdateChange",
@@ -3823,6 +3841,7 @@ var ExperimentalChildTypes = map[string]map[string]string{
 		"threadUsage":       "ThreadUsage",
 	},
 	"GetWorkspaceMessagesResponse": {
+		"gateway":  "GatewayOrganizationMessageState",
 		"messages": "WorkspaceMessage",
 	},
 	"GrantedPermissionProfile": {
@@ -4762,11 +4781,12 @@ var ExperimentalChildTypes = map[string]map[string]string{
 		"assessment": "ThreadGuardianAssessment",
 	},
 	"ThreadItemAgentMessage": {
-		"delivery":       "AgentMessageDelivery",
-		"memoryCitation": "MemoryCitation",
-		"moderation":     "AgentMessageModeration",
-		"phase":          "MessagePhase",
-		"questions":      "AsyncUserInputQuestion",
+		"delivery":        "AgentMessageDelivery",
+		"fileEnvironment": "MessageFileEnvironment",
+		"memoryCitation":  "MemoryCitation",
+		"moderation":      "AgentMessageModeration",
+		"phase":           "MessagePhase",
+		"questions":       "AsyncUserInputQuestion",
 	},
 	"ThreadItemCollabAgentToolCall": {
 		"agentsStates":    "CollabAgentState",
@@ -4791,6 +4811,7 @@ var ExperimentalChildTypes = map[string]map[string]string{
 		"status":  "PatchApplyStatus",
 	},
 	"ThreadItemFunctionCallOutput": {
+		"kind":   "FunctionCallOutputKind",
 		"output": "FunctionCallOutputBody",
 	},
 	"ThreadItemHookPrompt": {
@@ -4850,11 +4871,12 @@ var ExperimentalChildTypes = map[string]map[string]string{
 		"text_elements": "TextElement",
 	},
 	"ThreadListItemAgentMessage": {
-		"delivery":       "AgentMessageDelivery",
-		"memoryCitation": "MemoryCitation",
-		"moderation":     "AgentMessageModeration",
-		"phase":          "MessagePhase",
-		"questions":      "AsyncUserInputQuestion",
+		"delivery":        "AgentMessageDelivery",
+		"fileEnvironment": "MessageFileEnvironment",
+		"memoryCitation":  "MemoryCitation",
+		"moderation":      "AgentMessageModeration",
+		"phase":           "MessagePhase",
+		"questions":       "AsyncUserInputQuestion",
 	},
 	"ThreadListItemCollabAgentToolCall": {
 		"agentsStates":    "CollabAgentState",
@@ -4876,6 +4898,7 @@ var ExperimentalChildTypes = map[string]map[string]string{
 		"status":  "PatchApplyStatus",
 	},
 	"ThreadListItemFunctionCallOutput": {
+		"kind":   "FunctionCallOutputKind",
 		"output": "FunctionCallOutputBody",
 	},
 	"ThreadListItemHookPrompt": {
@@ -5334,6 +5357,7 @@ var ExperimentalChildTypes = map[string]map[string]string{
 		"input":             "UserInput",
 	},
 	"TurnToolOutput": {
+		"kind":   "FunctionCallOutputKind",
 		"output": "FunctionCallOutputBody",
 	},
 	"TurnsPage": {
