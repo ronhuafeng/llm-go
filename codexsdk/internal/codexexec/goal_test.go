@@ -288,7 +288,7 @@ func TestGoalAppServerChild(t *testing.T) {
 		if request.Method == "" {
 			if strings.HasPrefix(scenario, "verify-") {
 				_ = os.WriteFile(".tool-response", scanner.Bytes(), 0600)
-				var response protocolv2.DynamicToolCallResponse
+				var response protocolv2.DynamicToolCallResult
 				if json.Unmarshal(request.Result, &response) == nil && response.Success {
 					goalEvent(protocolv2.ThreadGoalStatusComplete)
 					endTurn("one", protocolv2.TurnStatusCompleted)
@@ -533,7 +533,7 @@ func TestRunGoalVerificationBridge(t *testing.T) {
 					t.Fatal(readErr)
 				}
 				var frame struct {
-					Result protocolv2.DynamicToolCallResponse `json:"result"`
+					Result protocolv2.DynamicToolCallResult `json:"result"`
 				}
 				if json.Unmarshal(data, &frame) != nil || !frame.Result.Success || len(frame.Result.ContentItems) != 1 {
 					t.Fatalf("bad tool response: %s", data)

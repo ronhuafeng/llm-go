@@ -33,6 +33,13 @@ or `exclude` directives.
 
 ## Preserve facts and meaning
 
+The Codex protocol and its generated Go surface follow one exact current
+official stable release (latest-only). Retire shims for superseded Go names,
+signatures and wire representations; do not make a new runtime or SDK revision
+serve historical contracts. Record intentional source-breaking migrations in
+the changelog. This is not permission to change independent application
+authority, lifecycle or provider-neutral contracts.
+
 Report only what was observed. Requested configuration, a model name, an
 adapter name, or a successful call is not proof of the serving model, provider,
 or whole-surface compatibility. Keep generated-baseline provenance, runtime

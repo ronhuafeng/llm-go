@@ -22,7 +22,7 @@ func PermissionsApprovalResponse(value protocolv2.PermissionsRequestApprovalResp
 	return serverResponse(protocolv2.ServerRequestKindItemPermissionsRequestApproval, value)
 }
 
-func DynamicToolResponse(value protocolv2.DynamicToolCallResponse) ServerRequestResponse {
+func DynamicToolResponse(value protocolv2.DynamicToolCallResult) ServerRequestResponse {
 	return serverResponse(protocolv2.ServerRequestKindItemToolCall, value)
 }
 

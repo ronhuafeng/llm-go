@@ -27,6 +27,11 @@ It launches `codex app-server` and communicates over local stdio; it does not
 install Codex, embed Codex Core, or own Core's internal behavior. Applications
 own configuration, credentials, approval, sandbox, and side-effect policy.
 
+**Latest-only policy:** new SDK revisions target the latest official stable Codex
+protocol, not older Codex binaries or Go facade signatures. Upgrade SDK and
+Codex together; pin a prior released module version for a prior contract.
+Upstream-driven source breaks are documented in the changelog.
+
 The selected protocol source is recorded in
 [`baseline_metadata.json`](codexsdk/internal/protocolschema/appserver/v2/baseline_metadata.json).
 Live verification resolves the official latest Codex CLI once per execution and

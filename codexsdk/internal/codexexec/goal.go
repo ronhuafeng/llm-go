@@ -370,7 +370,7 @@ func (s *goalObservation) verifier(parent context.Context, verify func(context.C
 			s.mu.Unlock()
 			path = "verification_feedback_unavailable"
 		}
-		return codexsdk.DynamicToolResponse(protocolv2.DynamicToolCallResponse{
+		return codexsdk.DynamicToolResponse(protocolv2.DynamicToolCallResult{
 			Success: delivered,
 			ContentItems: []protocolv2.DynamicToolCallOutputContentItem{
 				protocolv2.NewDynamicToolCallOutputContentItemInputText(protocolv2.DynamicToolCallOutputContentItemInputText{Text: path}),

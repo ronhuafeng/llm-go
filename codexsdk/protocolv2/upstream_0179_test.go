@@ -45,25 +45,18 @@ func TestHistory0179SourceContract(t *testing.T) {
 	const user = `{"turnId":"t","item":{"type":"userMessage","id":"user","content":[{"type":"image","url":"data:image/png;base64,AA=="},{"type":"image","imageRef":{"turnId":"t","itemId":"user","index":1}}]}}`
 	const mixed = `{"data":[` + agent + `,` + generated + `,` + user + `],"nextCursor":"next"}`
 	const broken = `{"data":[{"turnId":"t","item":{"type":"imageGeneration","id":"img","status":"completed","imageRef":{"turnId":"t","itemId":"img"}}}]}`
-	check0172Contract[ThreadItemsListResponseExtended](t, compile0167Source(t, "ThreadItemsListResponse.json"), []string{
+	check0172Contract[ThreadItemsListResponse](t, compile0167Source(t, "ThreadItemsListResponse.json"), []string{
 		`{"data":[]}`, `{"data":[` + agent + `]}`, mixed,
 	}, []string{broken, `{"data":null}`}, "")
-	var inline ThreadItemsListResponse
-	if err := unmarshalServerObservation([]byte(`{"data":[`+agent+`]}`), &inline); err != nil || len(inline.Data) != 1 || inline.Data[0].Item.Kind() != ThreadItemKindAgentMessage {
-		t.Fatalf("legacy view: %+v, %v", inline, err)
+	var history ThreadItemsListResponse
+	if err := unmarshalServerObservation([]byte(mixed), &history); err != nil || len(history.Data) != 3 {
+		t.Fatalf("history view: %+v, %v", history, err)
 	}
-	if err := unmarshalServerObservation([]byte(mixed), &inline); err == nil {
-		t.Fatal("inline view accepted a page with unrepresented references")
-	}
-	var extended ThreadItemsListResponseExtended
-	if err := unmarshalServerObservation([]byte(mixed), &extended); err != nil || len(extended.Data) != 3 {
-		t.Fatalf("extended view: %+v, %v", extended, err)
-	}
-	payload, ok := extended.Data[1].Item.AsImageGeneration()
+	payload, ok := history.Data[1].Item.AsImageGeneration()
 	if !ok || payload.ImageRef == nil || payload.Result != nil {
 		t.Fatalf("reference became a different image payload: %+v", payload)
 	}
-	var turns ThreadTurnsListResponseExtended
+	var turns ThreadTurnsListResponse
 	const turnPage = `{"data":[{"id":"t","status":"completed","items":[]}],"itemsRevision":"opaque"}`
 	if err := unmarshalServerObservation([]byte(turnPage), &turns); err != nil || turns.ItemsRevision == nil || turns.ItemsRevision.Value == nil || *turns.ItemsRevision.Value != "opaque" {
 		t.Fatalf("turn page revision lost: %+v, %v", turns, err)
@@ -71,7 +64,7 @@ func TestHistory0179SourceContract(t *testing.T) {
 }
 
 func TestHistory0179NoUnrecognizedFieldsInStandaloneValue(t *testing.T) {
-	var result ThreadItemsListResponseExtended
+	var result ThreadItemsListResponse
 	err := json.Unmarshal([]byte(`{"data":[],"future":true}`), &result)
 	if err == nil || !strings.Contains(err.Error(), "future") {
 		t.Fatalf("expected explicit unknown field error, got %v", err)

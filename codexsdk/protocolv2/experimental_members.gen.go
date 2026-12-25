@@ -1249,20 +1249,12 @@ var ExperimentalJSONFields = map[string]map[string]struct{}{
 		"count":  {},
 		"paused": {},
 	},
-	"ThreadItemEntry": {
-		"outputDeferred": {},
-	},
 	"ThreadItemOutputDeferral": {
 		"commandExecution": {},
 		"mcpToolCall":      {},
 	},
 	"ThreadItemsListParams": {
 		"deferImages": {},
-	},
-	"ThreadItemsListResponseExtended": {
-		"backwardsCursor": {},
-		"data":            {},
-		"nextCursor":      {},
 	},
 	"ThreadItemsReadParams": {
 		"deferImages": {},
@@ -1272,9 +1264,6 @@ var ExperimentalJSONFields = map[string]map[string]struct{}{
 		"turnId":      {},
 	},
 	"ThreadItemsReadResponse": {
-		"data": {},
-	},
-	"ThreadItemsReadResponseExtended": {
 		"data": {},
 	},
 	"ThreadListEntry": {
@@ -2006,12 +1995,6 @@ var ExperimentalJSONFields = map[string]map[string]struct{}{
 	},
 	"ThreadTurnsListParams": {
 		"deferImages": {},
-	},
-	"ThreadTurnsListResponseExtended": {
-		"backwardsCursor": {},
-		"data":            {},
-		"itemsRevision":   {},
-		"nextCursor":      {},
 	},
 	"ToolSurfaceBrowserUse": {
 		"backend":             {},
@@ -4803,9 +4786,6 @@ var ExperimentalChildTypes = map[string]map[string]string{
 		"contentItems": "DynamicToolCallOutputContentItem",
 		"status":       "DynamicToolCallStatus",
 	},
-	"ThreadItemEntry": {
-		"item": "ThreadItem",
-	},
 	"ThreadItemFileChange": {
 		"changes": "FileUpdateChange",
 		"status":  "PatchApplyStatus",
@@ -4844,18 +4824,12 @@ var ExperimentalChildTypes = map[string]map[string]string{
 		"sortDirection": "SortDirection",
 	},
 	"ThreadItemsListResponse": {
-		"data": "ThreadItemEntry",
-	},
-	"ThreadItemsListResponseExtended": {
 		"data": "ThreadListEntry",
 	},
 	"ThreadItemsReadParams": {
 		"deferOutput": "ThreadItemOutputDeferral",
 	},
 	"ThreadItemsReadResponse": {
-		"data": "ThreadItemEntry",
-	},
-	"ThreadItemsReadResponseExtended": {
 		"data": "ThreadListEntry",
 	},
 	"ThreadListEntry": {
@@ -5268,9 +5242,6 @@ var ExperimentalChildTypes = map[string]map[string]string{
 		"sortDirection": "SortDirection",
 	},
 	"ThreadTurnsListResponse": {
-		"data": "Turn",
-	},
-	"ThreadTurnsListResponseExtended": {
 		"data": "ThreadListTurn",
 	},
 	"ThreadUnarchiveResponse": {

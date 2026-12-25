@@ -402,7 +402,7 @@ func TestGeneratedTurnResponseCoreAdjacentPayloadsProtocolMarshalAndUnmarshal(t 
 	}
 
 	turnsListRaw, err := json.Marshal(ThreadTurnsListResponse{
-		Data:       []Turn{turn},
+		Data:       []ThreadListTurn{{ID: turn.ID, Status: turn.Status, Items: []ThreadListItem{NewThreadListItemAgentMessage(ThreadListItemAgentMessage{ID: "item-1", Text: "done"})}}},
 		NextCursor: Value("next"),
 	})
 	if err != nil {
@@ -417,8 +417,8 @@ func TestGeneratedTurnResponseCoreAdjacentPayloadsProtocolMarshalAndUnmarshal(t 
 	}
 
 	itemsListRaw, err := json.Marshal(ThreadItemsListResponse{
-		Data: []ThreadItemEntry{{
-			Item:   item,
+		Data: []ThreadListEntry{{
+			Item:   NewThreadListItemAgentMessage(ThreadListItemAgentMessage{ID: "item-1", Text: "done"}),
 			TurnID: "turn-1",
 		}},
 	})
@@ -429,7 +429,7 @@ func TestGeneratedTurnResponseCoreAdjacentPayloadsProtocolMarshalAndUnmarshal(t 
 	if err := json.Unmarshal(itemsListRaw, &decodedItemsList); err != nil {
 		t.Fatal(err)
 	}
-	if len(decodedItemsList.Data) != 1 || decodedItemsList.Data[0].TurnID != "turn-1" || decodedItemsList.Data[0].Item.Kind() != ThreadItemKindAgentMessage {
+	if len(decodedItemsList.Data) != 1 || decodedItemsList.Data[0].TurnID != "turn-1" || decodedItemsList.Data[0].Item.Kind() != ThreadListItemKindAgentMessage {
 		t.Fatalf("decoded thread turn items list response = %#v", decodedItemsList)
 	}
 
@@ -6745,8 +6745,8 @@ func TestGeneratedDynamicToolCallParamsRejectsMalformedProtocol(t *testing.T) {
 	}
 }
 
-func TestGeneratedDynamicToolCallResponseMarshalContentItems(t *testing.T) {
-	response := DynamicToolCallResponse{
+func TestGeneratedDynamicToolCallResultMarshalContentItems(t *testing.T) {
+	response := DynamicToolCallResult{
 		ContentItems: []DynamicToolCallOutputContentItem{
 			NewDynamicToolCallOutputContentItemInputText(DynamicToolCallOutputContentItemInputText{
 				Text: "hello",
@@ -6763,12 +6763,12 @@ func TestGeneratedDynamicToolCallResponseMarshalContentItems(t *testing.T) {
 	}
 	want := `{"contentItems":[{"text":"hello","type":"inputText"},{"imageUrl":"https://example.test/image.png","type":"inputImage"}],"success":true}`
 	if got := string(raw); got != want {
-		t.Fatalf("DynamicToolCallResponse JSON = %s, want %s", got, want)
+		t.Fatalf("DynamicToolCallResult JSON = %s, want %s", got, want)
 	}
 }
 
-func TestGeneratedDynamicToolCallResponseUnmarshalContentItems(t *testing.T) {
-	var response DynamicToolCallResponse
+func TestGeneratedDynamicToolCallResultUnmarshalContentItems(t *testing.T) {
+	var response DynamicToolCallResult
 	if err := json.Unmarshal([]byte(`{
 		"contentItems":[
 			{"text":"hello","type":"inputText"},
@@ -6791,8 +6791,8 @@ func TestGeneratedDynamicToolCallResponseUnmarshalContentItems(t *testing.T) {
 	}
 }
 
-func TestGeneratedDynamicToolCallResponseRejectsMalformedProtocol(t *testing.T) {
-	var response DynamicToolCallResponse
+func TestGeneratedDynamicToolCallResultRejectsMalformedProtocol(t *testing.T) {
+	var response DynamicToolCallResult
 	err := json.Unmarshal([]byte(`{"success":true}`), &response)
 	if err == nil {
 		t.Fatal("expected missing contentItems to fail")
@@ -6850,7 +6850,7 @@ func TestGeneratedDynamicToolCallResponseRejectsMalformedProtocol(t *testing.T) 
 		t.Fatalf("unexpected unknown inputImage field error: %v", err)
 	}
 
-	_, err = json.Marshal(DynamicToolCallResponse{
+	_, err = json.Marshal(DynamicToolCallResult{
 		Success: true,
 	})
 	if err == nil {

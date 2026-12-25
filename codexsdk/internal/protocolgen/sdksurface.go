@@ -22,7 +22,6 @@ type surfaceMethod struct {
 	paramsOptional bool
 	paramsNullable bool
 	responseType   string
-	historyView    string
 }
 
 // GenerateSDKSurface derives the public facade from current manifest routing facts and generated protocol prerequisites.
@@ -90,35 +89,6 @@ func GenerateSDKSurface(handwrittenDir string, manifest Manifest, methodConsts m
 			paramsNullable: entry.ParamsNullable,
 			responseType:   entry.ResponseType,
 		}
-		if accessor == "Threads" && typeNames[entry.ResponseType+"Extended"] {
-			switch entry.Method {
-			case "thread/items/list", "thread/items/read", "thread/turns/list":
-				inline := item
-				inline.historyView = "inline"
-				methods = append(methods, inline)
-				item.historyView = "extended"
-				item.operation += "Extended"
-				item.responseType += "Extended"
-				extendedKey := accessor + "\x00" + item.operation
-				if previous := seen[extendedKey]; previous != "" {
-					return nil, unsupportedGeneratedSchema(item.sourcePath, "extended history operation %s().%s maps both %q and %q", accessor, item.operation, previous, item.method)
-				}
-				seen[extendedKey] = item.method
-			}
-		}
-		// The upstream optional language preference does not change the
-		// existing no-argument Go method's function type.
-		if entry.Method == "account/voiceSettings/read" && item.paramsType == "AccountVoiceSettingsReadParams" && item.paramsOptional && item.paramsNullable {
-			plain := item
-			plain.paramsType, plain.paramsOptional, plain.paramsNullable = "", false, false
-			methods = append(methods, plain)
-			item.operation += "WithParams"
-			key := accessor + "\x00" + item.operation
-			if previous := seen[key]; previous != "" {
-				return nil, unsupportedGeneratedSchema(item.sourcePath, "voice settings operation %s().%s maps both %q and %q", accessor, item.operation, previous, item.method)
-			}
-			seen[key] = item.method
-		}
 		methods = append(methods, item)
 	}
 	sort.Slice(methods, func(i, j int) bool {
@@ -137,7 +107,7 @@ func GenerateSDKSurface(handwrittenDir string, manifest Manifest, methodConsts m
 	b.WriteString("import (\n")
 	b.WriteString("\t\"context\"\n")
 	for _, method := range methods {
-		if method.paramsOptional || method.historyView != "" {
+		if method.paramsOptional {
 			b.WriteString("\t\"fmt\"\n")
 			break
 		}
@@ -172,9 +142,6 @@ func GenerateSDKSurface(handwrittenDir string, manifest Manifest, methodConsts m
 	for _, method := range methods {
 		knownSources["sdk_surface.gen.go:func:"+method.accessor+"."+method.operation] = []string{method.sourcePath}
 		if method.paramsType != "" {
-			if method.historyView == "extended" {
-				fmt.Fprintf(&b, "// %s reads the experimental history view; set DeferImages to receive image references.\n", method.operation)
-			}
 			paramsType := "protocolv2." + method.paramsType
 			if method.paramsNullable {
 				paramsType = "*protocolv2.Nullable[" + paramsType + "]"
@@ -184,15 +151,6 @@ func GenerateSDKSurface(handwrittenDir string, manifest Manifest, methodConsts m
 			}
 			fmt.Fprintf(&b, "func (f %s) %s(ctx context.Context, params %s) (protocolv2.%s, error) {\n", method.accessor, method.operation, paramsType, method.responseType)
 			fmt.Fprintf(&b, "\tvar response protocolv2.%s\n", method.responseType)
-			if method.historyView != "" {
-				b.WriteString("\tif err := f.client.checkOpen(); err != nil { return response, err }\n")
-			}
-			switch method.historyView {
-			case "inline":
-				fmt.Fprintf(&b, "\tif params.DeferImages != nil && *params.DeferImages { return response, fmt.Errorf(\"codexsdk: use %sExtended for deferred images\") }\n", method.operation)
-			case "extended":
-				b.WriteString("\tif !f.client.experimentalAPIEnabled() { return response, fmt.Errorf(\"codexsdk: extended history requires ClientCapabilities.ExperimentalAPI\") }\n")
-			}
 			argument := "params"
 			if method.paramsOptional {
 				fmt.Fprintf(&b, "\tif len(params) > 1 { return response, fmt.Errorf(\"codexsdk: %s accepts at most one params value\") }\n", method.method)

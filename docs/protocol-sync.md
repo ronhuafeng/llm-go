@@ -16,6 +16,26 @@ trusted completion and final exact-head acceptance permit the controller handoff
 to Ready and existing Auto-forward. A green workflow implementation alone does
 not establish a completed upgrade.
 
+## Latest-only protocol contract
+
+One accepted SDK baseline targets one exact official stable Codex release.
+The current target schema and mapping own the generated Go wire types and
+facades. Report removals and changed signatures as breaking changes, migrate
+current in-repository callers and tests, and record the replacement APIs in the
+changelog. Do not retain aliases, parallel legacy facades, older wire shapes,
+version branching, or old-runtime tests merely for historical compatibility.
+Consumers that require the old contract can pin its published module revision.
+
+Prior baseline identities still bind publication, drift reports and convergence;
+previous source regressions remain valuable when the invariant is still current.
+Preserve the application-facing behavior independent of upstream protocol
+shape: authority, lifecycle, presence and nullability, transport validation,
+provider-neutral contracts and the active live scenarios. Do not relax those
+checks to obtain a green upgrade. The read-only plan compilation detects when
+handwritten callers/tests need migration; it is not a requirement to keep old
+signatures. Accept only a consistent current candidate and all four exact-head
+gates.
+
 ## Scheduled detection
 
 The accepted main workflow checks upstream on weekdays at 10:00 UTC and keeps
@@ -58,8 +78,8 @@ The fixed no-argument `verify_upstream` tool:
 
 1. Freezes tracked and intended untracked candidate content. It runs source,
    generated and exact-source provenance checks without credentials or network,
-   using trusted prewarmed inputs. Target-schema probes and original-baseline
-   public regressions remain real checks; candidate verifier changes execute
+   using trusted prewarmed inputs. Target-schema probes and current behavioral
+   regressions remain real checks; candidate verifier changes execute
    inside the same existing isolation boundary.
 2. On local success, validates the fixed repository, Draft PR, App actor, branch,
    original base, exact target and snapshot. It appends one normal commit
@@ -195,7 +215,7 @@ recovers B/U/PR/deadline from those records rather than operator guesses. It
 checks the current App-owned Draft and exact head, fixed target, accepted main
 and linear fast-forward ancestry before any schema build, credentials or model
 execution. The current accepted controller M executes; original B remains a
-separate immutable compatibility input. Fresh launch records preserve that B/U
+separate immutable target-policy and publication input. Fresh launch records preserve that B/U
 and use the admitted existing PR, never `goal-prepare` to allocate another one.
 
 An expired attempt requires explicit `authorize_new_bounded_execution`; its new bounded
@@ -260,8 +280,9 @@ meaning. Application authority, lifecycle correlation, command argv, service-tie
 presence, nested elicitation schema documents, and opaque realtime lifecycle
 representations retain their focused owner tests and existing public contracts.
 A new protocol instance is not itself a reason for a handwritten checkpoint.
-Changing an established public representation requires an explicit migration;
-repository search cannot establish every external consumer.
+Follow the current upstream representation and document source-breaking migration;
+old public names and signatures are not a preservation requirement. Repository
+search cannot establish every external consumer.
 
 Decoding policy follows the entry point. Standalone public `json.Unmarshal`
 and transport `ActionBearingMessage` decoding reject undeclared record fields.
@@ -278,9 +299,9 @@ policies. Upgrade-specific examples come from the selected upstream source, not
 from expectations inferred from the generated implementation.
 
 A schema change may require its tests to evolve in the same reviewed proposal.
-Keep positive evolution examples and concrete defect counterexamples. Removing
-or narrowing a documented public behavior remains an explicit compatibility
-decision. Do not rewrite upstream schemas into a universal strict-object dialect
+Keep positive evolution examples and concrete defect counterexamples. Changing historical protocol representations is expected under latest-only.
+Removing or narrowing current SDK-owned behavior or a live scenario remains
+an explicit review decision. Do not rewrite upstream schemas into a universal strict-object dialect
 or treat an exhaustive-looking synthetic sample stream as proof of runtime
 compatibility. A finite test suite proves its assertions, not all possible JSON.
 
@@ -381,8 +402,8 @@ Agent, accepted-worktree Apply, commit, PR mutation, tag or release.
 
 Record actual base/target/head/PR/run and all four results. A base moving during
 a verification attempt blocks that attempt; the same native goal can request
-fresh verification against current main while preserving original-baseline
-obligations. A late result cannot overwrite newer work. The trusted completion
+fresh verification against current main while preserving target identity and
+independent current behavioral obligations. A late result cannot overwrite newer work. The trusted completion
 handoff uses the protected exact-head route in [auto-forward.md](auto-forward.md).
 Implementation tests do not authorize a production merge or establish rollout evidence.
 
@@ -413,8 +434,9 @@ for target policy and publication rebinding; it does not combine either baseline
 implementation. The complete reconciled candidate owns one matching implementation,
 generated baseline and native test suite. All four current exact-head CI contexts
 must pass again after every candidate change; old H's results never certify H′.
-Compatibility obligations from either baseline must be retained or explicitly
-changed through review in that candidate, not enforced by mixing versions.
+Current SDK-owned behavior from either baseline must be retained or explicitly
+changed through review in that candidate. Historical wire and Go signatures
+are not obligations and must not be enforced by mixing versions.
 
 During an active goal, each `verify_upstream` call refreshes an immutable accepted
 M checkout and evaluates its baseline against fixed U. If M advanced legitimately,
@@ -433,5 +455,5 @@ B/verified-M/current-M ancestry, and requires current main to equal the last
 actually verified baseline before writing main. A later M can still receive a
 legitimate completion/Ready handoff, but integration reports reconciliation
 required until convergence verifies the consistent H′ candidate, preserves
-reviewed compatibility obligations and obtains all four fresh H′ checks. Branch cleanup also retains the
+reviewed current behavioral obligations and obtains all four fresh H′ checks. Branch cleanup also retains the
 same inherited deadline.

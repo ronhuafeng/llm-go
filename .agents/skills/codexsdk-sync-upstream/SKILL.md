@@ -13,7 +13,12 @@ role switch, or separately published verifier change.
 
 The trusted launcher supplies the base, exact upstream ref and peeled SHA,
 workspace, runtime and deadline. These are inputs, not decisions for the Agent.
-Preserve unrelated work and the existing application-facing contracts.
+Preserve unrelated work and current SDK-owned application contracts. The
+latest-only policy in docs/protocol-sync.md
+means target schema facts own the generated Go protocol API. Retire pure
+historical aliases, alternate legacy facades, and obsolete wire representations;
+update current callers and tests and document intentional source breaks. Do not
+retain older Codex versions or Go signatures just to pass an old test.
 
 ## Work to the exact upstream contract
 
@@ -24,11 +29,12 @@ unknown shapes to make generation pass.
 
 Adapt the handwritten implementation and focused tests as required. Verifier
 assumptions may evolve in this same proposal when the exact upstream source and
-accepted SDK contract justify the change. Include a legitimate-evolution example
+current SDK-owned contract justify the change. Include a legitimate-evolution example
 that passes and a real-defect example that still fails. Expected behavior must
 come from those independent contracts, not reflection over your implementation.
-Do not delete tests, reduce coverage, or relax a stable type, authority or
-lifecycle invariant merely to obtain a pass. If the authorities genuinely
+Update tests for deliberate target-schema migration, preserving positive and
+negative controls. Do not reduce current coverage or relax type meaning,
+authority or lifecycle invariants merely to obtain a pass. If the authorities genuinely
 conflict, report the specific decision required.
 
 When adapting `anyOf`, preserve each branch's constraints and accept a value

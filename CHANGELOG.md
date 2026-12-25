@@ -11,6 +11,18 @@ changes may occur in minor releases.
 
 ### codexsdk
 
+#### Changed
+
+- Adopt latest-only Codex protocol adaptation. New revisions track the exact
+  official stable target without a historical Go source/API compatibility
+  promise. Retire the duplicate `Extended` history methods and inline-only
+  history response views: use `ItemsList`, `ItemsRead`, and `TurnsList` with
+  their current schema-defined list entries/items/turns; deferred images still
+  require experimental capability. Use `VoiceSettingsRead` with its optional
+  params in place of `VoiceSettingsReadWithParams`, and `DynamicToolCallResult`
+  instead of the removed alias `DynamicToolCallResponse`. The current protocol
+  semantics, authority/lifecycle and active Live gates are unchanged.
+
 #### Added
 
 - Synchronize the App Server protocol with Codex `rust-v0.180.0`

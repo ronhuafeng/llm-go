@@ -1499,7 +1499,7 @@ func TestServerRequestResponseConstructorsCoverGeneratedRequestKinds(t *testing.
 		ToolUserInputResponse(protocolv2.ToolRequestUserInputResponse{}),
 		MCPElicitationResponse(protocolv2.McpServerElicitationRequestResponse{}),
 		PermissionsApprovalResponse(protocolv2.PermissionsRequestApprovalResponse{}),
-		DynamicToolResponse(protocolv2.DynamicToolCallResponse{}),
+		DynamicToolResponse(protocolv2.DynamicToolCallResult{}),
 		ChatGPTAuthRefreshResponse(protocolv2.ChatgptAuthTokensRefreshResponse{}),
 		AttestationResponse(protocolv2.AttestationGenerateResponse{}),
 		ApplyPatchApprovalResponse(protocolv2.ApplyPatchApprovalResponse{}),

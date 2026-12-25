@@ -35,8 +35,8 @@ func TestDynamicToolResult0174SourceContract(t *testing.T) {
 			t.Fatalf("invalid result encoded: %#v", value)
 		}
 	}
-	// The pre-upgrade public name and its content-item struct literal still work.
-	if _, err := json.Marshal(DynamicToolCallResponse{ContentItems: []DynamicToolCallOutputContentItem{}, Success: true}); err != nil {
+	// A content-item struct literal continues to encode the current result.
+	if _, err := json.Marshal(DynamicToolCallResult{ContentItems: []DynamicToolCallOutputContentItem{}, Success: true}); err != nil {
 		t.Fatal(err)
 	}
 	check0172Contract[DynamicToolCallParams](t, compile0167Source(t, "../DynamicToolCallParams.json"), []string{

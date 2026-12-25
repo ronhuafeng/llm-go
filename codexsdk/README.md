@@ -307,26 +307,31 @@ limits. The existing 16 MiB ingress-frame bound limits transient decoding;
 retention limits constrain cumulative stored observations. This adds no durable
 recorder and changes no application acceptance or server-request authority.
 
-## Compatibility and evidence
+## Latest-only compatibility and evidence
 
-At the `rust-v0.179.0` baseline, `Threads.ItemsList`, `ItemsRead`, and
-`TurnsList` keep their existing inline response types. Use their `Extended`
-variants with `ClientCapabilities.ExperimentalAPI` to retain image references
-and saved turn metadata. Set `DeferImages` on the extended call to defer
-eligible image data; use `Threads.ImagesRead` to retrieve a reference. An
+The SDK targets the one recorded latest official stable Codex protocol. New
+SDK releases may change Go signatures or remove historical shims as upstream
+evolves. Pin an earlier module version if you need its historical contract.
+
+`Threads.ItemsList`, `ItemsRead`, and `TurnsList` now return the full current
+source-defined history view (including `ThreadListEntry`, `ThreadListItem` and
+`ThreadListTurn`). The former `Extended` variants and legacy inline-only
+response types are removed. Set `DeferImages` with
+`ClientCapabilities.ExperimentalAPI` to defer eligible image data; use
+`Threads.ImagesRead` to retrieve a reference. An
 opaque `ItemsRevision` alone does not establish that pages can be reused across
 resume; follow the server's before/read/resume/after revision checks.
 
 `Accounts.RateLimitsRead` can now select a loaded thread by `ThreadID`.
 Without it, the result is for the default provider, not necessarily that
 thread. `SpendControlLimitSnapshot.Unit` distinguishes `usd` from `credit`;
-an omitted unit is the older credits representation. The existing no-argument
-`Accounts.VoiceSettingsRead` still works. Use `VoiceSettingsReadWithParams`
-for a spoken-language preference.
+an omitted unit is the older credits representation. `Accounts.VoiceSettingsRead` uses the current optional nullable params
+signature; call it with no params or with the spoken-language preference.
+The historical `VoiceSettingsReadWithParams` duplicate is removed.
 
 At the `rust-v0.174.0` baseline, dynamic-tool replies use
-`DynamicToolCallResult`; `DynamicToolCallResponse` remains a type alias.
-Existing `ContentItems` / `Success` struct literals still work. Alternatively,
+`DynamicToolCallResult`; migrate the removed historical `DynamicToolCallResponse`
+alias to that name. `ContentItems` / `Success` struct literals still work. Alternatively,
 set `StructuredContent` to a `*JSONValue` (including `JSONNull()` for an explicit
 null), or set `ErrorMessage` to a `*string` with `Success: false`. Exactly one
 of these three result fields must be present; nil `ContentItems` means absent,

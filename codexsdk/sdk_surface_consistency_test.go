@@ -61,7 +61,7 @@ func TestGeneratedSDKFacadeMatchesClassifiedManifest(t *testing.T) {
 
 	expectedCalls := map[string]bool{}
 	generatedEntries := 0
-	for _, entry := range expectedFacadeViews(manifest) {
+	for _, entry := range manifest.Entries {
 		if entry.Direction != "client_to_server" || entry.Kind != "request" || strings.HasPrefix(entry.FacadeTarget, "internal.") {
 			continue
 		}
@@ -113,37 +113,6 @@ func TestGeneratedSDKFacadeMatchesClassifiedManifest(t *testing.T) {
 			t.Errorf("sdk_surface.gen.go contains generated operation %s absent from public manifest targets", key)
 		}
 	}
-}
-
-// The wire manifest lists one row per RPC. The public SDK has an explicit
-// opt-in view when upstream adds a second response schema or optional params.
-func expectedFacadeViews(manifest generatedFacadeManifest) []generatedFacadeEntry {
-	types := map[string]bool{}
-	for _, symbol := range manifest.Surface {
-		if symbol.Kind == "type" {
-			types[symbol.Name] = true
-		}
-	}
-	out := make([]generatedFacadeEntry, 0, len(manifest.Entries))
-	for _, entry := range manifest.Entries {
-		switch entry.Method {
-		case "account/voiceSettings/read":
-			if entry.ParamsOrPayloadSchema == "AccountVoiceSettingsReadParams" {
-				legacy := entry
-				legacy.ParamsOrPayloadSchema, legacy.ParamsOptional, legacy.ParamsNullable = "", false, false
-				out = append(out, legacy)
-				entry.FacadeTarget += "WithParams"
-			}
-		case "thread/items/list", "thread/items/read", "thread/turns/list":
-			if types[entry.ResponseType+"Extended"] {
-				out = append(out, entry)
-				entry.FacadeTarget += "Extended"
-				entry.ResponseType += "Extended"
-			}
-		}
-		out = append(out, entry)
-	}
-	return out
 }
 
 func assertGeneratedFacadeSignature(t *testing.T, key string, signature *types.Signature, entry generatedFacadeEntry) {

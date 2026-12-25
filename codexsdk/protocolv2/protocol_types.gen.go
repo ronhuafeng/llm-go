@@ -341,11 +341,7 @@ func decodeWireProtocolValue(data []byte, target any, role wirejson.Role) error 
 		return decodeWireMessageRoot(data, typed, role, wireMessageRoleServerObservation)
 	case *ThreadItemsListResponse:
 		return decodeWireMessageRoot(data, typed, role, wireMessageRoleServerObservation)
-	case *ThreadItemsListResponseExtended:
-		return decodeWireMessageRoot(data, typed, role, wireMessageRoleServerObservation)
 	case *ThreadItemsReadResponse:
-		return decodeWireMessageRoot(data, typed, role, wireMessageRoleServerObservation)
-	case *ThreadItemsReadResponseExtended:
 		return decodeWireMessageRoot(data, typed, role, wireMessageRoleServerObservation)
 	case *ThreadListResponse:
 		return decodeWireMessageRoot(data, typed, role, wireMessageRoleServerObservation)
@@ -428,8 +424,6 @@ func decodeWireProtocolValue(data []byte, target any, role wirejson.Role) error 
 	case *ThreadTimelineListResponse:
 		return decodeWireMessageRoot(data, typed, role, wireMessageRoleServerObservation)
 	case *ThreadTurnsListResponse:
-		return decodeWireMessageRoot(data, typed, role, wireMessageRoleServerObservation)
-	case *ThreadTurnsListResponseExtended:
 		return decodeWireMessageRoot(data, typed, role, wireMessageRoleServerObservation)
 	case *ThreadUnarchiveResponse:
 		return decodeWireMessageRoot(data, typed, role, wireMessageRoleServerObservation)
@@ -30482,57 +30476,6 @@ func (value *ThreadInjectItemsResponse) unmarshalJSON(data []byte, mode wireDeco
 	return nil
 }
 
-type ThreadItemEntry struct {
-	CompletedAtMS  *Nullable[int64] `json:"completedAtMs,omitempty"`
-	Item           ThreadItem       `json:"item"`
-	OutputDeferred *bool            `json:"outputDeferred,omitempty"`
-	StartedAtMS    *Nullable[int64] `json:"startedAtMs,omitempty"`
-	TurnID         string           `json:"turnId"`
-}
-
-func (value *ThreadItemEntry) UnmarshalJSON(data []byte) error {
-	return value.unmarshalJSON(data, wireDecodeClosed)
-}
-
-func (value *ThreadItemEntry) unmarshalJSON(data []byte, mode wireDecodeMode) error {
-	fields, err := decodeObjectFields(data, "ThreadItemEntry")
-	if err != nil {
-		return err
-	}
-	var decoded ThreadItemEntry
-	_, err = decodeNullableJSONField[int64](fields, "completedAtMs", "ThreadItemEntry.completedAtMs", mode, decodeWireValue[int64], &decoded.CompletedAtMS)
-	if err != nil {
-		return err
-	}
-	seenItem, err := decodeJSONField(fields, "item", "ThreadItemEntry.item", false, mode, decodeWireValue[ThreadItem], &decoded.Item)
-	if err != nil {
-		return err
-	}
-	if !seenItem {
-		return missingRequiredField("ThreadItemEntry.item")
-	}
-	_, err = decodeJSONField(fields, "outputDeferred", "ThreadItemEntry.outputDeferred", false, mode, wirePointerDecoder(decodeWireValue[bool]), &decoded.OutputDeferred)
-	if err != nil {
-		return err
-	}
-	_, err = decodeNullableJSONField[int64](fields, "startedAtMs", "ThreadItemEntry.startedAtMs", mode, decodeWireValue[int64], &decoded.StartedAtMS)
-	if err != nil {
-		return err
-	}
-	seenTurnID, err := decodeJSONField(fields, "turnId", "ThreadItemEntry.turnId", false, mode, decodeWireValue[string], &decoded.TurnID)
-	if err != nil {
-		return err
-	}
-	if !seenTurnID {
-		return missingRequiredField("ThreadItemEntry.turnId")
-	}
-	if err := rejectUnexpectedFieldsForMode(fields, "ThreadItemEntry", mode); err != nil {
-		return err
-	}
-	*value = decoded
-	return nil
-}
-
 type ThreadItemOutputDeferral struct {
 	CommandExecution *bool `json:"commandExecution,omitempty"`
 	MCPToolCall      *bool `json:"mcpToolCall,omitempty"`
@@ -30623,7 +30566,7 @@ func (value *ThreadItemsListParams) unmarshalJSON(data []byte, mode wireDecodeMo
 
 type ThreadItemsListResponse struct {
 	BackwardsCursor *Nullable[string] `json:"backwardsCursor,omitempty"`
-	Data            []ThreadItemEntry `json:"data"`
+	Data            []ThreadListEntry `json:"data"`
 	NextCursor      *Nullable[string] `json:"nextCursor,omitempty"`
 }
 
@@ -30649,7 +30592,7 @@ func (value *ThreadItemsListResponse) unmarshalJSON(data []byte, mode wireDecode
 	if err != nil {
 		return err
 	}
-	seenData, err := decodeJSONField(fields, "data", "ThreadItemsListResponse.data", false, mode, wireSliceDecoder(decodeWireValue[ThreadItemEntry]), &decoded.Data)
+	seenData, err := decodeJSONField(fields, "data", "ThreadItemsListResponse.data", false, mode, wireSliceDecoder(decodeWireValue[ThreadListEntry]), &decoded.Data)
 	if err != nil {
 		return err
 	}
@@ -30661,52 +30604,6 @@ func (value *ThreadItemsListResponse) unmarshalJSON(data []byte, mode wireDecode
 		return err
 	}
 	if err := rejectUnexpectedFieldsForMode(fields, "ThreadItemsListResponse", mode); err != nil {
-		return err
-	}
-	*value = decoded
-	return nil
-}
-
-type ThreadItemsListResponseExtended struct {
-	BackwardsCursor *Nullable[string] `json:"backwardsCursor,omitempty"`
-	Data            []ThreadListEntry `json:"data"`
-	NextCursor      *Nullable[string] `json:"nextCursor,omitempty"`
-}
-
-func (value ThreadItemsListResponseExtended) MarshalJSON() ([]byte, error) {
-	if value.Data == nil {
-		return nil, fmt.Errorf("encode ThreadItemsListResponseExtended.data: nil is not allowed")
-	}
-	type wire ThreadItemsListResponseExtended
-	return json.Marshal(wire(value))
-}
-
-func (value *ThreadItemsListResponseExtended) UnmarshalJSON(data []byte) error {
-	return value.unmarshalJSON(data, wireDecodeClosed)
-}
-
-func (value *ThreadItemsListResponseExtended) unmarshalJSON(data []byte, mode wireDecodeMode) error {
-	fields, err := decodeObjectFields(data, "ThreadItemsListResponseExtended")
-	if err != nil {
-		return err
-	}
-	var decoded ThreadItemsListResponseExtended
-	_, err = decodeNullableJSONField[string](fields, "backwardsCursor", "ThreadItemsListResponseExtended.backwardsCursor", mode, decodeWireValue[string], &decoded.BackwardsCursor)
-	if err != nil {
-		return err
-	}
-	seenData, err := decodeJSONField(fields, "data", "ThreadItemsListResponseExtended.data", false, mode, wireSliceDecoder(decodeWireValue[ThreadListEntry]), &decoded.Data)
-	if err != nil {
-		return err
-	}
-	if !seenData {
-		return missingRequiredField("ThreadItemsListResponseExtended.data")
-	}
-	_, err = decodeNullableJSONField[string](fields, "nextCursor", "ThreadItemsListResponseExtended.nextCursor", mode, decodeWireValue[string], &decoded.NextCursor)
-	if err != nil {
-		return err
-	}
-	if err := rejectUnexpectedFieldsForMode(fields, "ThreadItemsListResponseExtended", mode); err != nil {
 		return err
 	}
 	*value = decoded
@@ -30776,7 +30673,7 @@ func (value *ThreadItemsReadParams) unmarshalJSON(data []byte, mode wireDecodeMo
 }
 
 type ThreadItemsReadResponse struct {
-	Data []ThreadItemEntry `json:"data"`
+	Data []ThreadListEntry `json:"data"`
 }
 
 func (value ThreadItemsReadResponse) MarshalJSON() ([]byte, error) {
@@ -30797,7 +30694,7 @@ func (value *ThreadItemsReadResponse) unmarshalJSON(data []byte, mode wireDecode
 		return err
 	}
 	var decoded ThreadItemsReadResponse
-	seenData, err := decodeJSONField(fields, "data", "ThreadItemsReadResponse.data", false, mode, wireSliceDecoder(decodeWireValue[ThreadItemEntry]), &decoded.Data)
+	seenData, err := decodeJSONField(fields, "data", "ThreadItemsReadResponse.data", false, mode, wireSliceDecoder(decodeWireValue[ThreadListEntry]), &decoded.Data)
 	if err != nil {
 		return err
 	}
@@ -30805,42 +30702,6 @@ func (value *ThreadItemsReadResponse) unmarshalJSON(data []byte, mode wireDecode
 		return missingRequiredField("ThreadItemsReadResponse.data")
 	}
 	if err := rejectUnexpectedFieldsForMode(fields, "ThreadItemsReadResponse", mode); err != nil {
-		return err
-	}
-	*value = decoded
-	return nil
-}
-
-type ThreadItemsReadResponseExtended struct {
-	Data []ThreadListEntry `json:"data"`
-}
-
-func (value ThreadItemsReadResponseExtended) MarshalJSON() ([]byte, error) {
-	if value.Data == nil {
-		return nil, fmt.Errorf("encode ThreadItemsReadResponseExtended.data: nil is not allowed")
-	}
-	type wire ThreadItemsReadResponseExtended
-	return json.Marshal(wire(value))
-}
-
-func (value *ThreadItemsReadResponseExtended) UnmarshalJSON(data []byte) error {
-	return value.unmarshalJSON(data, wireDecodeClosed)
-}
-
-func (value *ThreadItemsReadResponseExtended) unmarshalJSON(data []byte, mode wireDecodeMode) error {
-	fields, err := decodeObjectFields(data, "ThreadItemsReadResponseExtended")
-	if err != nil {
-		return err
-	}
-	var decoded ThreadItemsReadResponseExtended
-	seenData, err := decodeJSONField(fields, "data", "ThreadItemsReadResponseExtended.data", false, mode, wireSliceDecoder(decodeWireValue[ThreadListEntry]), &decoded.Data)
-	if err != nil {
-		return err
-	}
-	if !seenData {
-		return missingRequiredField("ThreadItemsReadResponseExtended.data")
-	}
-	if err := rejectUnexpectedFieldsForMode(fields, "ThreadItemsReadResponseExtended", mode); err != nil {
 		return err
 	}
 	*value = decoded
@@ -36326,7 +36187,7 @@ func (value *ThreadTurnsListParams) unmarshalJSON(data []byte, mode wireDecodeMo
 
 type ThreadTurnsListResponse struct {
 	BackwardsCursor *Nullable[string] `json:"backwardsCursor,omitempty"`
-	Data            []Turn            `json:"data"`
+	Data            []ThreadListTurn  `json:"data"`
 	ItemsRevision   *Nullable[string] `json:"itemsRevision,omitempty"`
 	NextCursor      *Nullable[string] `json:"nextCursor,omitempty"`
 }
@@ -36353,7 +36214,7 @@ func (value *ThreadTurnsListResponse) unmarshalJSON(data []byte, mode wireDecode
 	if err != nil {
 		return err
 	}
-	seenData, err := decodeJSONField(fields, "data", "ThreadTurnsListResponse.data", false, mode, wireSliceDecoder(decodeWireValue[Turn]), &decoded.Data)
+	seenData, err := decodeJSONField(fields, "data", "ThreadTurnsListResponse.data", false, mode, wireSliceDecoder(decodeWireValue[ThreadListTurn]), &decoded.Data)
 	if err != nil {
 		return err
 	}
@@ -36369,57 +36230,6 @@ func (value *ThreadTurnsListResponse) unmarshalJSON(data []byte, mode wireDecode
 		return err
 	}
 	if err := rejectUnexpectedFieldsForMode(fields, "ThreadTurnsListResponse", mode); err != nil {
-		return err
-	}
-	*value = decoded
-	return nil
-}
-
-type ThreadTurnsListResponseExtended struct {
-	BackwardsCursor *Nullable[string] `json:"backwardsCursor,omitempty"`
-	Data            []ThreadListTurn  `json:"data"`
-	ItemsRevision   *Nullable[string] `json:"itemsRevision,omitempty"`
-	NextCursor      *Nullable[string] `json:"nextCursor,omitempty"`
-}
-
-func (value ThreadTurnsListResponseExtended) MarshalJSON() ([]byte, error) {
-	if value.Data == nil {
-		return nil, fmt.Errorf("encode ThreadTurnsListResponseExtended.data: nil is not allowed")
-	}
-	type wire ThreadTurnsListResponseExtended
-	return json.Marshal(wire(value))
-}
-
-func (value *ThreadTurnsListResponseExtended) UnmarshalJSON(data []byte) error {
-	return value.unmarshalJSON(data, wireDecodeClosed)
-}
-
-func (value *ThreadTurnsListResponseExtended) unmarshalJSON(data []byte, mode wireDecodeMode) error {
-	fields, err := decodeObjectFields(data, "ThreadTurnsListResponseExtended")
-	if err != nil {
-		return err
-	}
-	var decoded ThreadTurnsListResponseExtended
-	_, err = decodeNullableJSONField[string](fields, "backwardsCursor", "ThreadTurnsListResponseExtended.backwardsCursor", mode, decodeWireValue[string], &decoded.BackwardsCursor)
-	if err != nil {
-		return err
-	}
-	seenData, err := decodeJSONField(fields, "data", "ThreadTurnsListResponseExtended.data", false, mode, wireSliceDecoder(decodeWireValue[ThreadListTurn]), &decoded.Data)
-	if err != nil {
-		return err
-	}
-	if !seenData {
-		return missingRequiredField("ThreadTurnsListResponseExtended.data")
-	}
-	_, err = decodeNullableJSONField[string](fields, "itemsRevision", "ThreadTurnsListResponseExtended.itemsRevision", mode, decodeWireValue[string], &decoded.ItemsRevision)
-	if err != nil {
-		return err
-	}
-	_, err = decodeNullableJSONField[string](fields, "nextCursor", "ThreadTurnsListResponseExtended.nextCursor", mode, decodeWireValue[string], &decoded.NextCursor)
-	if err != nil {
-		return err
-	}
-	if err := rejectUnexpectedFieldsForMode(fields, "ThreadTurnsListResponseExtended", mode); err != nil {
 		return err
 	}
 	*value = decoded

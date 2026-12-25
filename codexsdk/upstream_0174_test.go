@@ -11,8 +11,9 @@ import (
 )
 
 func TestAccountVoiceSettings0174WireContract(t *testing.T) {
-	for _, write := range []bool{false, true} {
-		t.Run(map[bool]string{false: "read", true: "write"}[write], func(t *testing.T) {
+	for _, mode := range []string{"read", "read-language", "write"} {
+		t.Run(mode, func(t *testing.T) {
+			write := mode == "write"
 			c := newTransportHarness()
 			defer c.cancel()
 			for _, method := range []string{"account/voiceSettings/read", "account/voiceSettings/write"} {
@@ -37,7 +38,11 @@ func TestAccountVoiceSettings0174WireContract(t *testing.T) {
 					done <- err
 					return
 				}
-				response, err := c.Accounts().VoiceSettingsRead(ctx)
+				var params []*protocolv2.Nullable[protocolv2.AccountVoiceSettingsReadParams]
+				if mode == "read-language" {
+					params = append(params, protocolv2.Value(protocolv2.AccountVoiceSettingsReadParams{SpokenLanguage: protocolv2.Value("zh-CN")}))
+				}
+				response, err := c.Accounts().VoiceSettingsRead(ctx, params...)
 				if err == nil && (response.Selected != "marin" || len(response.Voices) != 1 || response.Voices[0].Voice != "marin") {
 					t.Error("read response lost voice settings")
 				}
@@ -52,6 +57,10 @@ func TestAccountVoiceSettings0174WireContract(t *testing.T) {
 			if write {
 				if string(envelope["params"]) != `{"voice":"marin"}` {
 					t.Fatalf("write params=%s", envelope["params"])
+				}
+			} else if mode == "read-language" {
+				if string(envelope["params"]) != `{"spokenLanguage":"zh-CN"}` {
+					t.Fatalf("read params=%s", envelope["params"])
 				}
 			} else if _, present := envelope["params"]; present {
 				t.Fatal("read sent unexpected params")
